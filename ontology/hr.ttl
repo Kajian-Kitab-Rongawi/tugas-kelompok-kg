@@ -1,0 +1,116 @@
+@prefix hr:   <https://example.org/hr#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+hr:Employee a owl:Class ;
+    rdfs:label "Employee" ;
+    rdfs:comment "An employee (brief: Employee)." .
+
+hr:OrgUnit a owl:Class ;
+    rdfs:label "Organisational unit" ;
+    rdfs:comment "A department or organisational unit (brief: BELONGS_TO)." .
+
+hr:Company a owl:Class ;
+    rdfs:label "Company" ;
+    rdfs:comment "A company where an employee has worked (brief: WORKED_AT)." .
+
+hr:Employment a owl:Class ;
+    rdfs:label "Employment" ;
+    rdfs:comment "One period of work by an Employee at a Company. Duration is derived from startDate/endDate and never stored." .
+
+hr:Position a owl:Class ;
+    rdfs:label "Position" ;
+    rdfs:comment "A position that can be marked as key and can require skills." .
+
+hr:Project a owl:Class ;
+    rdfs:label "Project" ;
+    rdfs:comment "A project on which employees collaborate (brief: COLLABORATED_ON)." .
+
+hr:Skill a owl:Class ;
+    rdfs:label "Skill" ;
+    rdfs:comment "A skill held by an employee or required by a position (brief: HAS_SKILL)." .
+
+hr:reportsTo a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "reports to" ;
+    rdfs:comment "The direct manager of an Employee; indirect reporting uses hr:reportsTo+. (Brief: REPORTS_TO)" ;
+    rdfs:domain hr:Employee ;
+    rdfs:range hr:Employee .
+
+hr:belongsTo a owl:ObjectProperty ;
+    rdfs:label "belongs to" ;
+    rdfs:comment "The organisational unit to which an Employee belongs. (Brief: BELONGS_TO)" ;
+    rdfs:domain hr:Employee ;
+    rdfs:range hr:OrgUnit .
+
+hr:hasEmployment a owl:ObjectProperty ;
+    rdfs:label "has employment" ;
+    rdfs:comment "An Employment period belonging to an Employee; part of the brief's WORKED_AT relation." ;
+    rdfs:domain hr:Employee ;
+    rdfs:range hr:Employment .
+
+hr:atCompany a owl:ObjectProperty ;
+    rdfs:label "at company" ;
+    rdfs:comment "The Company for an Employment period; part of the brief's WORKED_AT relation." ;
+    rdfs:domain hr:Employment ;
+    rdfs:range hr:Company .
+
+hr:hasPosition a owl:ObjectProperty ;
+    rdfs:label "has position" ;
+    rdfs:comment "The Position carried by an Employment period." ;
+    rdfs:domain hr:Employment ;
+    rdfs:range hr:Position .
+
+hr:collaboratedOn a owl:ObjectProperty ;
+    rdfs:label "collaborated on" ;
+    rdfs:comment "A Project on which an Employee collaborated. (Brief: COLLABORATED_ON)" ;
+    rdfs:domain hr:Employee ;
+    rdfs:range hr:Project .
+
+hr:hasLead a owl:ObjectProperty ;
+    rdfs:label "has lead" ;
+    rdfs:comment "The Employee leading a Project; the lead also collaborates on that Project." ;
+    rdfs:domain hr:Project ;
+    rdfs:range hr:Employee .
+
+hr:hasSkill a owl:ObjectProperty ;
+    rdfs:label "has skill" ;
+    rdfs:comment "A Skill held by an Employee. (Brief: HAS_SKILL)" ;
+    rdfs:domain hr:Employee ;
+    rdfs:range hr:Skill .
+
+hr:requiresSkill a owl:ObjectProperty ;
+    rdfs:label "requires skill" ;
+    rdfs:comment "A Skill required by a Position." ;
+    rdfs:domain hr:Position ;
+    rdfs:range hr:Skill .
+
+hr:jobTitle a owl:DatatypeProperty ;
+    rdfs:label "job title" ;
+    rdfs:comment "The job title recorded for an Employment period." ;
+    rdfs:domain hr:Employment ;
+    rdfs:range xsd:string .
+
+hr:startDate a owl:DatatypeProperty ;
+    rdfs:label "start date" ;
+    rdfs:comment "The start date of an Employment period." ;
+    rdfs:domain hr:Employment ;
+    rdfs:range xsd:date .
+
+hr:endDate a owl:DatatypeProperty ;
+    rdfs:label "end date" ;
+    rdfs:comment "The optional end date of an Employment period; absence means still employed." ;
+    rdfs:domain hr:Employment ;
+    rdfs:range xsd:date .
+
+hr:isManagerial a owl:DatatypeProperty ;
+    rdfs:label "is managerial" ;
+    rdfs:comment "Whether an Employment period is managerial." ;
+    rdfs:domain hr:Employment ;
+    rdfs:range xsd:boolean .
+
+hr:isKeyPosition a owl:DatatypeProperty ;
+    rdfs:label "is key position" ;
+    rdfs:comment "Whether a Position is a key position." ;
+    rdfs:domain hr:Position ;
+    rdfs:range xsd:boolean .

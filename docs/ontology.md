@@ -1,0 +1,27 @@
+# Ontology
+
+The schema in [`ontology/hr.ttl`](../ontology/hr.ttl) defines the terms used by the HR knowledge graph. The approved [`ontology spec`](../specs/SPEC-ontology.md) is authoritative; the CQ table below maps its inventory to the fixture in [`ontology/examples/sample.ttl`](../ontology/examples/sample.ttl).
+
+## CQ-to-term coverage
+
+| CQ | Schema terms | Fixture example |
+|---|---|---|
+| CQ1 | `hr:Employee`, `hr:reportsTo` | Three-level chain: Casey → Blake → Alex. |
+| CQ2 | `hr:Employee`, `hr:Employment`, `hr:Company`, `hr:hasEmployment`, `hr:atCompany`, `hr:jobTitle`, `hr:startDate`, `hr:endDate` | Dated Acme Systems employment periods with job titles. |
+| CQ3 | `hr:Employee`, `hr:Employment`, `hr:Company`, `hr:Project`, `hr:reportsTo`, `hr:hasEmployment`, `hr:atCompany`, `hr:collaboratedOn`, `hr:startDate`, `hr:endDate` | Reporting links and shared Project Atlas participation; work-history dates are represented on Employment. |
+| CQ4 | `hr:Employee`, `hr:Employment`, `hr:Company`, `hr:hasEmployment`, `hr:atCompany`, `hr:startDate`, `hr:endDate` | Blake and Casey have overlapping Acme Systems employment; current employment omits `hr:endDate`. |
+| CQ5 | `hr:Employee`, `hr:Employment`, `hr:Position`, `hr:Project`, `hr:Skill`, `hr:reportsTo`, `hr:hasEmployment`, `hr:hasPosition`, `hr:collaboratedOn`, `hr:hasLead`, `hr:hasSkill`, `hr:requiresSkill`, `hr:isManagerial`, `hr:isKeyPosition` | Engineering Manager is a key position requiring Data Engineering; Blake has the skill, a managerial employment, and leads Project Atlas as a collaborator. |
+
+`hr:OrgUnit` and `hr:belongsTo` are retained without a CQ under approved decision 3 in the spec. The fixture uses both so no schema term is orphaned.
+
+## Modelling conventions
+
+1. **Reified work history:** `hr:hasEmployment` links an Employee to an Employment period, and `hr:atCompany` links that period to a Company. No direct `WORKED_AT` edge is stored.
+2. **Ongoing employment:** absence of `hr:endDate` means the Employment period is current.
+3. **Derived duration:** experience is computed from `hr:startDate` and optional `hr:endDate`; duration is not stored.
+4. **Reporting hierarchy:** `hr:reportsTo` records only the direct manager (at most one). Indirect reporting uses `hr:reportsTo+`; no inverse is materialised.
+5. **Current position:** an Employment at the organisation's own Company with no `hr:endDate` carries `hr:hasPosition`.
+6. **Project lead invariant:** a Project's `hr:hasLead` Employee must also have `hr:collaboratedOn` for that Project.
+7. **No reasoner:** `rdfs:domain` and `rdfs:range` document constraints and are checked directly by tests; they are not used for inference.
+
+Generative AI assisted in drafting this document and the ontology artifacts from the approved spec and plan.

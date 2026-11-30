@@ -1,0 +1,97 @@
+@prefix hr:   <https://example.org/hr#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+hr:alice a hr:Employee ;
+    rdfs:label "Alex Morgan" ;
+    hr:belongsTo hr:peopleOperations ;
+    hr:hasEmployment hr:aliceCurrent ;
+    hr:collaboratedOn hr:projectAtlas .
+
+hr:blake a hr:Employee ;
+    rdfs:label "Blake Chen" ;
+    hr:reportsTo hr:alice ;
+    hr:belongsTo hr:engineering ;
+    hr:hasEmployment hr:blakeCurrent, hr:blakeAcme ;
+    hr:hasSkill hr:dataEngineering ;
+    hr:collaboratedOn hr:projectAtlas .
+
+hr:casey a hr:Employee ;
+    rdfs:label "Casey Patel" ;
+    hr:reportsTo hr:blake ;
+    hr:belongsTo hr:engineering ;
+    hr:hasEmployment hr:caseyCurrent, hr:caseyAcme ;
+    hr:hasSkill hr:dataEngineering ;
+    hr:collaboratedOn hr:projectAtlas .
+
+hr:peopleOperations a hr:OrgUnit ;
+    rdfs:label "People Operations" .
+
+hr:engineering a hr:OrgUnit ;
+    rdfs:label "Engineering" .
+
+hr:exampleHr a hr:Company ;
+    rdfs:label "Example HR" .
+
+hr:acmeSystems a hr:Company ;
+    rdfs:label "Acme Systems" .
+
+hr:aliceCurrent a hr:Employment ;
+    rdfs:label "Alex Morgan current employment" ;
+    hr:atCompany hr:exampleHr ;
+    hr:hasPosition hr:peopleDirector ;
+    hr:jobTitle "People Director" ;
+    hr:startDate "2022-01-01"^^xsd:date ;
+    hr:isManagerial true .
+
+hr:blakeCurrent a hr:Employment ;
+    rdfs:label "Blake Chen current employment" ;
+    hr:atCompany hr:exampleHr ;
+    hr:hasPosition hr:engineeringManager ;
+    hr:jobTitle "Engineering Manager" ;
+    hr:startDate "2021-01-01"^^xsd:date ;
+    hr:isManagerial true .
+
+hr:blakeAcme a hr:Employment ;
+    rdfs:label "Blake Chen employment at Acme Systems" ;
+    hr:atCompany hr:acmeSystems ;
+    hr:jobTitle "Software Developer" ;
+    hr:startDate "2017-01-01"^^xsd:date ;
+    hr:endDate "2020-12-31"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:caseyCurrent a hr:Employment ;
+    rdfs:label "Casey Patel current employment" ;
+    hr:atCompany hr:exampleHr ;
+    hr:hasPosition hr:softwareEngineer ;
+    hr:jobTitle "Software Engineer" ;
+    hr:startDate "2022-06-01"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:caseyAcme a hr:Employment ;
+    rdfs:label "Casey Patel employment at Acme Systems" ;
+    hr:atCompany hr:acmeSystems ;
+    hr:jobTitle "Software Engineer" ;
+    hr:startDate "2019-03-01"^^xsd:date ;
+    hr:endDate "2021-06-30"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:peopleDirector a hr:Position ;
+    rdfs:label "People Director" ;
+    hr:isKeyPosition false .
+
+hr:engineeringManager a hr:Position ;
+    rdfs:label "Engineering Manager" ;
+    hr:isKeyPosition true ;
+    hr:requiresSkill hr:dataEngineering .
+
+hr:softwareEngineer a hr:Position ;
+    rdfs:label "Software Engineer" ;
+    hr:isKeyPosition false .
+
+hr:projectAtlas a hr:Project ;
+    rdfs:label "Project Atlas" ;
+    hr:hasLead hr:blake .
+
+hr:dataEngineering a hr:Skill ;
+    rdfs:label "Data Engineering" .

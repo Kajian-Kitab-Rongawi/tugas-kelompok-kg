@@ -20,11 +20,7 @@ Enterprise HR Knowledge Graph (group assignment for a Knowledge Graph course). A
 
 ## Commands
 
-```sh
-python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-python -c "import rdflib; rdflib.Graph().parse('ontology/hr.ttl', format='turtle'); print('ok')"
-pytest tests/ontology -v
-```
+See `specs/SPEC-ontology.md` for setup, parse-check, and test commands.
 
 There are no build, lint, or server steps in the `ontology` module.
 
