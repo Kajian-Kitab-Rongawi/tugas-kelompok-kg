@@ -1,0 +1,4 @@
+employee_id;full_name;department;job_title;salary;hire_date;manager_id;city;is_acActiveive
+E001;Alex Example;Operations;Operations Lead;0;15/01/2020;;Example City;Active
+E002;Blair Sample;Finance;Finance Analyst;0;03/06/2021;E001;Example City;Active
+E003;Casey Fiction;Finance;Finance Assistant;0;17/09/2022;E002;Example City;Not_Active

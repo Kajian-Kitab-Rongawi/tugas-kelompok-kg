@@ -5,8 +5,8 @@ Status: **Approved** (human review completed before any module spec was written)
 | Module id | Responsibility | Depends on |
 |---|---|---|
 | `ontology` | [Approved spec](SPEC-ontology.md): lightweight RDFS/OWL schema in Turtle for Employee, OrgUnit, Company, Employment, Position, Project, Skill, and relations; CQ1-CQ5 acceptance criteria. | — |
-| `data-pipeline` | [Draft spec](SPEC-data-pipeline.md) and [provisional plan](../tasks/plan.md): Kaggle CSV loader for organizational structure, synthetic Employment/Project/Skill data, Fuseki Compose service, and load scripts. | ontology |
-| `queries` | Planned: CQ1-CQ5 as named `.rq` files, pytest tests against Fuseki, and saved queries for the UI. `SPEC-queries.md` has not been written. | data-pipeline |
+| `data-pipeline` | [Approved spec](SPEC-data-pipeline.md) and [implementation plan](../tasks/plan.md): Kaggle CSV loader for organizational structure, synthetic Employment/Project/Skill data, Oxigraph Compose service, and load scripts. | ontology |
+| `queries` | Planned: CQ1-CQ5 as named `.rq` files, pytest tests against Oxigraph, and saved queries for the UI. `SPEC-queries.md` has not been written. | data-pipeline |
 
 Build order: ontology → data-pipeline → queries
 
@@ -14,9 +14,9 @@ Module ids are stable and are not renamed while the initiative runs. Per-module 
 
 ## Cross-module decisions
 
-- RDF + SPARQL 1.1, no reasoner. Triple store: Apache Jena Fuseki (Docker, single node).
+- RDF + SPARQL 1.1, no reasoner. Triple store: Oxigraph (Docker, single node).
 - Hybrid data: [Egypt E-Commerce Simulation Dataset](https://www.kaggle.com/datasets/osamahegazy/egypt-e-commerce-simulation-dataset), Employees table only, for organisational structure (CC BY-SA 4.0; manual download, not committed); synthetic generator for Employment, Project, and Skill.
-- "Interactive explorer" is satisfied by Fuseki's built-in UI or YASGUI with saved queries.
+- "Interactive explorer" is satisfied by Oxigraph's built-in SPARQL UI (YASGUI-based) or standalone YASGUI with saved queries.
 - All repository documents, code, comments, and identifiers are in English.
 - Default to open-source components; document and meet the selected dataset's CC BY-SA 4.0 obligations.
 

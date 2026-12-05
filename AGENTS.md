@@ -8,16 +8,16 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 |---|---|
 | [`specs/CAPABILITY-MAP.md`](specs/CAPABILITY-MAP.md) | Approved module map, build order, and cross-module decisions. |
 | [`specs/SPEC-ontology.md`](specs/SPEC-ontology.md) | Approved RDF schema and ontology criteria. |
-| [`specs/SPEC-data-pipeline.md`](specs/SPEC-data-pipeline.md) | Draft only; review and approve before implementation. |
+| [`specs/SPEC-data-pipeline.md`](specs/SPEC-data-pipeline.md) | Approved source mapping and implementation contract. |
 | [`docs/ontology.md`](docs/ontology.md) | CQ-to-term coverage and modeling conventions. |
-| Plans | [`tasks/plan.md`](tasks/plan.md) (data-pipeline, provisional; gated on spec approval); [`docs/archive/tasks/plan-ontology.md`](docs/archive/tasks/plan-ontology.md) (ontology, complete). |
+| Plans | [`tasks/plan.md`](tasks/plan.md) (active data-pipeline implementation plan); [`docs/archive/tasks/plan-ontology.md`](docs/archive/tasks/plan-ontology.md) (ontology, complete). |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
 `SPEC-queries.md` has not been written. `tasks/todo.md` is a local ignored checklist, not shared documentation.
 
 ## Build order
 
-`ontology` → `data-pipeline` → `queries`. Prove every success criterion before starting the next module. The data-pipeline spec is still a draft; do not implement it until approved.
+`ontology` → `data-pipeline` → `queries`. The data-pipeline spec is approved. Prove every success criterion before starting the next module.
 
 ## Commands
 

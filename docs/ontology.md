@@ -1,6 +1,6 @@
 # Ontology
 
-Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [Data-pipeline draft](../specs/SPEC-data-pipeline.md)
+Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [Approved data-pipeline spec](../specs/SPEC-data-pipeline.md)
 
 The schema in [`ontology/hr.ttl`](../ontology/hr.ttl) defines the terms used by the HR knowledge graph. The approved [`ontology spec`](../specs/SPEC-ontology.md) is authoritative; the CQ table below maps its inventory to the fixture in [`ontology/examples/sample.ttl`](../ontology/examples/sample.ttl).
 

@@ -2,32 +2,32 @@
 
 > **For agentic workers:** implement this plan task by task with `incremental-implementation` and `test-driven-development`, as required by [`AGENTS.md`](../AGENTS.md).
 
-**Goal:** Build a repeatable local pipeline that converts the selected Employees CSV plus deterministic synthetic enrichment into ontology-conformant RDF and loads it into local Fuseki.
+**Goal:** Build a repeatable local pipeline that converts the selected Employees CSV plus deterministic synthetic enrichment into ontology-conformant RDF and loads it into local Oxigraph.
 
-**Architecture:** Manually supplied Employees CSV is validated, mapped to source-backed organization/current-role triples, enriched with deterministic synthetic work history, projects, and skills, then serialized to Turtle. A separate loader replaces the local Fuseki default graph.
+**Architecture:** Manually supplied Employees CSV is validated, mapped to source-backed organization/current-role triples, enriched with deterministic synthetic work history, projects, and skills, then serialized to Turtle. A separate loader replaces the local Oxigraph default graph through the Graph Store Protocol.
 
-**Tech Stack:** Python 3.11+, standard library, `rdflib==7.6.0`, `pytest==9.2.0`, Docker Compose, pinned Apache Jena Fuseki image.
+**Tech Stack:** Python 3.11+, standard library, `rdflib==7.6.0`, `pytest==9.2.0`, Docker Compose, `ghcr.io/oxigraph/oxigraph:0.5.13`.
 
-**Spec:** [`SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md), currently a draft. This plan decomposes that draft; it does not approve it.
+**Spec:** [`SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md), approved by the human reviewer. This plan decomposes the approved requirements.
 
 **Navigation:** [README](../README.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [Agent instructions](../AGENTS.md)
 
 ## Global Constraints
 
-- Do not begin implementation until the human approves the spec and Task 0 resolves its implementation-blocking questions.
+- Begin implementation only after human approval and resolution of implementation-blocking questions in Task 0.
 - Do not add dependencies without approval; use the current `rdflib` and `pytest` dependencies.
 - Use only the Employees table and the fields allowlisted in the spec. Never commit the Kaggle dataset, real HR data, or PII.
-- Tests must run offline without Fuseki, Docker, Kaggle, a reasoner, or SHACL.
+- Tests must run offline without Oxigraph, Docker, Kaggle, a reasoner, or SHACL.
 - Use the approved schema in `ontology/hr.ttl`; generated RDF must satisfy the ontology's CQ patterns.
-- Keep source and generated files under ignored `data/` paths; load into a localhost-only Fuseki service.
+- Keep the full dataset under ignored `Egypt/` and generated files under ignored `data/`; load into an Oxigraph service persisted at `/data` and published only on `127.0.0.1:7878`.
 
 ## Review Focus
 
-- Header, encoding, date, or `is_active` representations differ from the listing; confirm them before implementation and update the spec if needed.
+- The local CSV uses the literal status header `is_acActiveive`, while the Kaggle description says `is_active`; the draft records the local header and values. Update the source contract if the file changes.
 - Duplicate IDs, unresolved managers, or cycles could corrupt the reporting graph; validate them before creating RDF.
 - Inactive employees have no source termination date; never invent one.
 - Generated IRIs or random data may be unstable across runs; assert deterministic output and collision safety.
-- Fuseki loading must replace the graph rather than append triples; test request semantics and manually smoke-test the service.
+- Oxigraph loading must replace the default graph rather than append triples; test HTTP `PUT` request semantics for `/store?default` and manually smoke-test the service.
 
 ---
 
@@ -37,19 +37,19 @@
 
 ### Task 0: Resolve spec approval and source contract
 
-**Description:** Review and approve the data-pipeline spec. Manually inspect the locally downloaded Employees table without adding it to version control, confirm the exact CSV filename, encoding, headers, date format, and `is_active` values, and choose a supported pinned Fuseki image tag. If any source assumption differs, revise the spec and get approval before coding.
+**Description:** Record approval of the updated data-pipeline spec. The local contract for `Egypt/Employees.csv` and the pinned Oxigraph tag are confirmed.
 
 **Acceptance criteria:**
-- [ ] The human approves `SPEC-data-pipeline.md`.
-- [ ] The source fields and encodings are confirmed from the local copy; the Kaggle file remains outside version control.
-- [ ] A Fuseki image tag is selected and recorded in the approved spec or implementation config.
-- [ ] Any changed source mapping or scope is reflected in the spec before implementation starts.
+- [x] The human approves `SPEC-data-pipeline.md`.
+- [x] The local file name, ASCII encoding, semicolon delimiter, exact headers, date format, status values, and blank `manager_id` representation are recorded in the draft; `Egypt/` is ignored by Git.
+- [x] The exact Oxigraph release tag `ghcr.io/oxigraph/oxigraph:0.5.13` is confirmed in GHCR and recorded in the draft spec; do not use `latest`.
+- [x] The local status-header difference from Kaggle's description is recorded in the draft before implementation.
 
-**Verification:** Review the approved spec against the downloaded file's headers and values; verify the dataset itself is not staged.
+**Verification:** Review the draft against `Egypt/Employees.csv`; verify `git check-ignore Egypt/Employees.csv` reports the ignored source and the dataset is not staged.
 
 **Dependencies:** None.
 
-**Files likely touched:** `specs/SPEC-data-pipeline.md` only if a decision or documented field changes.
+**Files likely touched:** `.gitignore`, `specs/SPEC-data-pipeline.md`.
 
 **Estimated scope:** Small.
 
@@ -70,10 +70,10 @@
 - Produces `read_employee_csv(path: Path) -> list[dict[str, str]]`; it returns validated rows and raises an actionable error identifying the row and field on invalid input.
 
 **Acceptance criteria:**
-- [ ] Required headers, unique/non-empty IDs, names, departments, valid dates/status values, manager references, and acyclic reporting links are validated.
-- [ ] Empty `manager_id` is accepted; non-empty unresolved manager IDs and cycles fail clearly.
-- [ ] The fixture is fictional and contains a three-level reporting chain; no Kaggle rows are copied.
-- [ ] `data/` is ignored by Git.
+- [x] Required headers, unique/non-empty IDs, names, departments, valid dates/status values, manager references, and acyclic reporting links are validated.
+- [x] Empty `manager_id` is accepted; non-empty unresolved manager IDs and cycles fail clearly.
+- [x] The fixture is fictional and contains a three-level reporting chain; no Kaggle rows are copied.
+- [x] `data/` is ignored by Git.
 
 **Verification:** Write the failing tests first, then run `pytest tests/pipeline/test_build_graph.py -v`; verify `git check-ignore data/source/employees.csv data/generated/hr.ttl` reports both paths ignored.
 
@@ -149,11 +149,11 @@
 
 **Estimated scope:** Small.
 
-### Phase 2: Fuseki loading
+### Phase 2: Oxigraph loading
 
-### Task 5: Configure local Fuseki and idempotent graph loading
+### Task 5: Configure local Oxigraph and idempotent graph loading
 
-**Description:** Add the pinned Compose service and a separate loader that replaces the Fuseki default graph from the generated Turtle file.
+**Description:** Add the pinned `ghcr.io/oxigraph/oxigraph` Compose service with persistent storage and localhost-only port publication, plus a separate loader that replaces the Oxigraph default graph from the generated Turtle file.
 
 **Files:**
 - Create: `docker-compose.yml`
@@ -161,14 +161,14 @@
 - Create: `tests/pipeline/test_load_graph.py`
 
 **Interfaces:**
-- Produces `replace_graph(turtle_path: Path, endpoint: str) -> None`; the loader sends Turtle using HTTP PUT to the configured Graph Store endpoint.
+- Produces `replace_graph(turtle_path: Path, endpoint: str) -> None`; the loader sends Turtle using HTTP `PUT` with `Content-Type: text/turtle` to Oxigraph's Graph Store endpoint, `http://localhost:7878/store?default`.
 
 **Acceptance criteria:**
-- [ ] Fuseki is pinned to the Task 0 version, persists its local store, and binds only to localhost.
-- [ ] The loader replaces the graph rather than appending triples.
+- [ ] Oxigraph uses the pinned Task 0 release tag, persists its store in a local Docker volume mounted at `/data`, and is published only on host loopback as `127.0.0.1:7878` (`127.0.0.1:7878:7878` in Compose).
+- [ ] The loader replaces the default graph with HTTP `PUT` to `/store?default` rather than appending triples.
 - [ ] Loader tests verify request method, endpoint, content type, and payload without a live service.
 
-**Verification:** Run `docker compose config`, `pytest tests/pipeline/test_load_graph.py -v`, then manually start Fuseki, load the generated graph twice, and confirm the graph is not duplicated.
+**Verification:** Run `docker compose config`, `pytest tests/pipeline/test_load_graph.py -v`, then manually start Oxigraph, load the generated graph twice with HTTP `PUT` to `/store?default`, and confirm the graph is replaced without stale or duplicate triples.
 
 **Dependencies:** Task 0 and Task 4.
 
@@ -176,8 +176,8 @@
 
 ### Checkpoint: Local end-to-end graph
 - [ ] Offline pipeline tests pass.
-- [ ] Local Fuseki starts on localhost and accepts a graph replacement.
-- [ ] No automated test contacted Fuseki or the network.
+- [ ] Local Oxigraph starts on host loopback `127.0.0.1:7878`, persists its store, and accepts a default-graph replacement.
+- [ ] No automated test contacted Oxigraph or the network.
 
 ### Phase 3: Docs and acceptance gate
 
@@ -198,7 +198,7 @@
 - [ ] Raw Kaggle data and generated graph are absent from version control.
 - [ ] All success criteria in the approved data-pipeline spec are proven.
 
-**Verification:** Run `pytest tests/pipeline -v` and `pytest tests/ontology -v`; perform the local Fuseki smoke check; run the repository's Markdown link check and `git diff --check`.
+**Verification:** Run `pytest tests/pipeline -v` and `pytest tests/ontology -v`; perform the local Oxigraph smoke check; run the repository's Markdown link check and `git diff --check`.
 
 **Dependencies:** Tasks 1-5.
 
@@ -210,13 +210,12 @@
 |---|---|---|
 | Actual CSV headers or value formats differ from the listing | Wrong parser contract or RDF mapping | Resolve in Task 0; revise and reapprove the spec before coding. |
 | CC BY-SA obligations are missed for redistributed output | Licence non-compliance | Keep source attribution in docs and obtain approval before committing or redistributing adapted output. |
-| Generator does not create all required CQ patterns | Queries module cannot verify the ontology contract | Assert each pattern in offline tests before enabling Fuseki loading. |
+| Generator does not create all required CQ patterns | Queries module cannot verify the ontology contract | Assert each pattern in offline tests before enabling Oxigraph loading. |
 | Loader appends rather than replaces | Duplicate or stale triples | Require HTTP PUT semantics and verify by loading twice in Task 5. |
 
 ## Open Questions
 
-- Task 0 must confirm the exact Employees CSV filename, headers, encoding, date format, `is_active` values, and pinned Fuseki image tag.
-- The source spec remains **Draft** until the human approves it; any change to its mapping or scope returns to the spec-review gate.
+- No unresolved questions remain; human approval was received before Task 1 implementation.
 
 ## AI Usage
 
