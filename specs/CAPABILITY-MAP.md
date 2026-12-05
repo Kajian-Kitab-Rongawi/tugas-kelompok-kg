@@ -4,9 +4,9 @@ Status: **Approved** (human review completed before any module spec was written)
 
 | Module id | Responsibility | Depends on |
 |---|---|---|
-| `ontology` | Lightweight RDFS/OWL schema in Turtle: Employee, OrgUnit, Company, Employment, Position, Project, Skill + relations. CQ1-CQ5 as acceptance criteria. | — |
-| `data-pipeline` | Kaggle CSV loader (organisational structure), synthetic generator (Employment, Project, Skill), `docker compose` for Jena Fuseki, load scripts. | ontology |
-| `queries` | CQ1-CQ5 as named `.rq` files, pytest tests against Fuseki, saved queries for the UI. | data-pipeline |
+| `ontology` | [Approved spec](SPEC-ontology.md): lightweight RDFS/OWL schema in Turtle for Employee, OrgUnit, Company, Employment, Position, Project, Skill, and relations; CQ1-CQ5 acceptance criteria. | — |
+| `data-pipeline` | [Draft spec](SPEC-data-pipeline.md): Kaggle CSV loader for organizational structure, synthetic Employment/Project/Skill data, Fuseki Compose service, and load scripts. | ontology |
+| `queries` | Planned: CQ1-CQ5 as named `.rq` files, pytest tests against Fuseki, and saved queries for the UI. `SPEC-queries.md` has not been written. | data-pipeline |
 
 Build order: ontology → data-pipeline → queries
 
@@ -35,4 +35,4 @@ Module ids are stable and are not renamed while the initiative runs. Per-module 
 
 ## Cross-module open questions
 
-1. The definitions of "key position" and "managerial experience" for CQ5 are not final. Placeholders are used in `SPEC-queries.md`.
+1. The definitions of "key position" and "managerial experience" for CQ5 are not final. The placeholders are documented in the [ontology spec](SPEC-ontology.md); finalize them in the future queries spec.

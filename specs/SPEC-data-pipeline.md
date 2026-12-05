@@ -2,11 +2,13 @@
 
 Status: **Draft — pending human approval**.
 
-Module id: `data-pipeline` (see `specs/CAPABILITY-MAP.md`). Depends on `ontology`.
+Module id: `data-pipeline` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [ontology module](SPEC-ontology.md).
+
+Related: [project guide](../README.md) · [ontology schema](../ontology/hr.ttl) · [ontology reference](../docs/ontology.md).
 
 ## Objective
 
-Build a repeatable local pipeline that reads the employee table from the selected synthetic Kaggle dataset, creates RDF conforming to `ontology/hr.ttl`, adds deterministic synthetic employment history, project, and skill data, and loads the graph into Apache Jena Fuseki.
+Build a repeatable local pipeline that reads the employee table from the selected synthetic Kaggle dataset, creates RDF conforming to the [ontology schema](../ontology/hr.ttl), adds deterministic synthetic employment history, project, and skill data, and loads the graph into Apache Jena Fuseki.
 
 The pipeline serves developers of the `queries` module. It must provide the data patterns needed to test CQ1-CQ5, but writing or evaluating the CQ SPARQL queries remains the responsibility of `queries`.
 
@@ -88,7 +90,7 @@ data/                         → Local only; ignored by git
 docker-compose.yml             → Local Fuseki service and persistent store
 
 docs/
-  data-pipeline.md              → Source attribution, input preparation, and local run instructions
+  data-pipeline.md              → To be created during implementation: source attribution, input preparation, and local run instructions
 tests/
   pipeline/
     fixtures/employees.csv      → Small hand-authored fictional CSV, not copied from Kaggle

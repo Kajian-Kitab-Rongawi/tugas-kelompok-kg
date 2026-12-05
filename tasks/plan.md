@@ -1,9 +1,10 @@
 # Plan: ontology
 
-Spec: `specs/SPEC-ontology.md` (approved 2026-11-18). Map: `specs/CAPABILITY-MAP.md`.
+Spec: [ontology spec](../specs/SPEC-ontology.md) (approved 2026-11-18). Map: [capability map](../specs/CAPABILITY-MAP.md).
+Status: Complete. This plan records the completed ontology module; the current entrypoint is the [project guide](../README.md), with agent rules in [AGENTS.md](../AGENTS.md).
 Scope: 8 new files in the `ontology` module. No Fuseki and no network at test time.
 
-## Starting point
+## Starting point (when this plan was created)
 
 - `python3` 3.15.2, meeting `>=3.11`.
 - `rdflib` and `pytest` are not installed, so T1 needs the network once. This is the only step that can fail for reasons outside the repo.

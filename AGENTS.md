@@ -1,37 +1,36 @@
 # AGENTS.md
 
-Enterprise HR Knowledge Graph (group assignment for a Knowledge Graph course). All documents, code, comments, and identifiers are in English.
+Enterprise HR Knowledge Graph course project. All documents, code, comments, and identifiers are in English. Start with the [project guide](README.md); this file is the coding-agent contract.
 
 ## Sources of truth
 
 | File | Contents |
 |---|---|
-| `specs/CAPABILITY-MAP.md` | Module map (approved). Index of specs. |
-| `specs/SPEC-ontology.md` | RDF schema. Approved 2026-11-18. |
-| `tasks/plan.md` | Implementation plan for the `ontology` module. |
-| `tasks/todo.md` | Execution checklist for the `ontology` module. Local, not committed. |
-| `docs/ai-usage-policy.md` | Rules for using generative AI on this repo. |
+| [`specs/CAPABILITY-MAP.md`](specs/CAPABILITY-MAP.md) | Approved module map, build order, and cross-module decisions. |
+| [`specs/SPEC-ontology.md`](specs/SPEC-ontology.md) | Approved RDF schema and ontology criteria. |
+| [`specs/SPEC-data-pipeline.md`](specs/SPEC-data-pipeline.md) | Draft only; review and approve before implementation. |
+| [`docs/ontology.md`](docs/ontology.md) | CQ-to-term coverage and modeling conventions. |
+| [`tasks/plan.md`](tasks/plan.md) | Completed ontology implementation plan. |
+| [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
-`specs/SPEC-data-pipeline.md` and `specs/SPEC-queries.md` do not exist yet. Do not write code for either module before its spec is written and approved. A new spec is written as `specs/SPEC-<module-id>.md`.
+`SPEC-queries.md` has not been written. `tasks/todo.md`, if present, is a local ignored checklist and is not part of the shared documentation.
 
 ## Build order
 
-`ontology` → `data-pipeline` → `queries`. Prove every success criterion of a module before starting the next.
+`ontology` → `data-pipeline` → `queries`. Prove every success criterion before starting the next module. The data-pipeline spec is still a draft; do not implement it until approved.
 
 ## Commands
 
-See `specs/SPEC-ontology.md` for setup, parse-check, and test commands.
-
-There are no build, lint, or server steps in the `ontology` module.
+Use the commands in each module spec. The [ontology spec](specs/SPEC-ontology.md) has setup, parse-check, and test commands. The ontology module has no build, lint, or server step.
 
 ## Project rules
 
-- Trace every new term to at least one CQ1-CQ5; update the coverage table in `docs/ontology.md`.
-- No reasoner, no SHACL, no network at test time.
+- Trace every new term to at least one CQ1-CQ5; update the coverage table in [`docs/ontology.md`](docs/ontology.md).
+- No reasoner, no SHACL, and no network at test time.
 - Never commit real HR data, PII, or the Kaggle dataset.
-- Do not add a dependency without approval (see `Boundaries` in the spec).
+- Do not add a dependency without approval; see the `Boundaries` section of the active module spec.
 - Change the spec first when a decision changes, then the code.
-- Credit generative AI in any spec, plan, or design it helped shape (`docs/ai-usage-policy.md`).
+- Credit generative AI in any spec, plan, or design it helped shape; see the [AI usage policy](docs/ai-usage-policy.md).
 
 ## Workflow (agent-skills)
 
@@ -45,10 +44,10 @@ There are no build, lint, or server steps in the `ontology` module.
 | Commit | `git-workflow-and-versioning` |
 | Record a decision | `documentation-and-adrs` |
 
-Rules that apply in every phase: state assumptions before writing, do not guess when unsure, prove with a test or a parse, never touch files outside the task's scope.
+In every phase: state assumptions before writing, do not guess when unsure, verify the result, and stay within task scope.
 
 ## Changing this file
 
-- This file is a contract, not a notebook. Change it only when a decision changes (spec or ADR first) or the same mistake has happened twice.
-- Facts that can be read from another file are linked, not copied.
-- Every addition comes with one line deleted; the ceiling is one screen.
+- This is a contract, not a notebook. Change it when a decision changes or a repeated mistake needs a rule.
+- Link facts to their source instead of copying them here.
+- Keep it to one screen; pair each addition with a deletion.

@@ -1,10 +1,12 @@
 # Spec: ontology
 
-Module id: `ontology` (see `specs/CAPABILITY-MAP.md`). Depends on no other module.
+Module id: `ontology` (see the [capability map](CAPABILITY-MAP.md)). Depends on no other module.
+
+Related: [project guide](../README.md) · [data-pipeline draft](SPEC-data-pipeline.md) · [ontology guide](../docs/ontology.md) · [implementation plan](../tasks/plan.md).
 
 ## Objective
 
-Define the Enterprise HR Knowledge Graph schema (classes, properties, modelling conventions) as a single Turtle file that serves as the contract for `data-pipeline` and `queries`.
+Define the Enterprise HR Knowledge Graph schema (classes, properties, modelling conventions) as a single Turtle file that serves as the contract for the [data-pipeline module](SPEC-data-pipeline.md) and the future queries module.
 
 **Direct users:** developers of `data-pipeline` (producing RDF that matches the schema) and of `queries` (writing SPARQL on top of the schema). **Indirect end users:** the HR team and managers who ask CQ1-CQ5.
 
@@ -204,4 +206,4 @@ Patterns that must exist in `sample.ttl`:
 | 3 | `OrgUnit` / `belongsTo` | Kept although no CQ uses them: the map is approved and the source dataset almost certainly carries departments. Their CQ column stays "—". |
 | 4 | `WORKED_AT` | Path `hr:hasEmployment/hr:atCompany` only, no shortcut edge. |
 | 5 | Experience duration | Derived in the query. No duration triple. |
-| 6 | CQ5 definition | Does not block this module. Finalisation is deferred to `SPEC-queries.md`; it only affects `Position`, `isManagerial`, and `hasLead`. |
+| 6 | CQ5 definition | Does not block this module. Finalisation is deferred to the future queries spec; it only affects `Position`, `isManagerial`, and `hasLead`. See the [capability map's open question](CAPABILITY-MAP.md#cross-module-open-questions). |
