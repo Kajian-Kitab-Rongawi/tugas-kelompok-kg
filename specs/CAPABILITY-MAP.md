@@ -15,10 +15,10 @@ Module ids are stable and are not renamed while the initiative runs. Per-module 
 ## Cross-module decisions
 
 - RDF + SPARQL 1.1, no reasoner. Triple store: Apache Jena Fuseki (Docker, single node).
-- Hybrid data: a Kaggle dataset for organisational structure, a synthetic generator for Employment, Project, and Skill. The Kaggle dataset is downloaded manually and is not committed.
+- Hybrid data: [Egypt E-Commerce Simulation Dataset](https://www.kaggle.com/datasets/osamahegazy/egypt-e-commerce-simulation-dataset), Employees table only, for organisational structure (CC BY-SA 4.0; manual download, not committed); synthetic generator for Employment, Project, and Skill.
 - "Interactive explorer" is satisfied by Fuseki's built-in UI or YASGUI with saved queries.
 - All repository documents, code, comments, and identifiers are in English.
-- Default to open-source components that carry no licence requirement.
+- Default to open-source components; document and meet the selected dataset's CC BY-SA 4.0 obligations.
 
 ## Deferred (YAGNI) and their triggers
 
@@ -35,5 +35,4 @@ Module ids are stable and are not renamed while the initiative runs. Per-module 
 
 ## Cross-module open questions
 
-1. The Kaggle dataset is not chosen yet and its licence is unchecked. Blocks `SPEC-data-pipeline.md`.
-2. The definitions of "key position" and "managerial experience" for CQ5 are not final. Placeholders are used in `SPEC-queries.md`.
+1. The definitions of "key position" and "managerial experience" for CQ5 are not final. Placeholders are used in `SPEC-queries.md`.
