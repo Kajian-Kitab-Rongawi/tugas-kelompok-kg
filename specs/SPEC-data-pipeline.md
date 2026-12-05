@@ -4,7 +4,7 @@ Status: **Draft — pending human approval**.
 
 Module id: `data-pipeline` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [ontology module](SPEC-ontology.md).
 
-Related: [project guide](../README.md) · [ontology schema](../ontology/hr.ttl) · [ontology reference](../docs/ontology.md).
+Related: [project guide](../README.md) · [capability map](CAPABILITY-MAP.md) · [ontology schema](../ontology/hr.ttl) · [ontology reference](../docs/ontology.md) · [provisional task plan](../tasks/plan.md).
 
 ## Objective
 

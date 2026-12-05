@@ -2,7 +2,7 @@
 
 Module id: `ontology` (see the [capability map](CAPABILITY-MAP.md)). Depends on no other module.
 
-Related: [project guide](../README.md) · [data-pipeline draft](SPEC-data-pipeline.md) · [ontology guide](../docs/ontology.md) · [implementation plan](../tasks/plan.md).
+Related: [project guide](../README.md) · [data-pipeline draft](SPEC-data-pipeline.md) · [ontology guide](../docs/ontology.md) · [archived implementation plan](../docs/archive/tasks/plan-ontology.md).
 
 ## Objective
 

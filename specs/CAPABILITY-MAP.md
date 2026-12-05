@@ -5,7 +5,7 @@ Status: **Approved** (human review completed before any module spec was written)
 | Module id | Responsibility | Depends on |
 |---|---|---|
 | `ontology` | [Approved spec](SPEC-ontology.md): lightweight RDFS/OWL schema in Turtle for Employee, OrgUnit, Company, Employment, Position, Project, Skill, and relations; CQ1-CQ5 acceptance criteria. | — |
-| `data-pipeline` | [Draft spec](SPEC-data-pipeline.md): Kaggle CSV loader for organizational structure, synthetic Employment/Project/Skill data, Fuseki Compose service, and load scripts. | ontology |
+| `data-pipeline` | [Draft spec](SPEC-data-pipeline.md) and [provisional plan](../tasks/plan.md): Kaggle CSV loader for organizational structure, synthetic Employment/Project/Skill data, Fuseki Compose service, and load scripts. | ontology |
 | `queries` | Planned: CQ1-CQ5 as named `.rq` files, pytest tests against Fuseki, and saved queries for the UI. `SPEC-queries.md` has not been written. | data-pipeline |
 
 Build order: ontology → data-pipeline → queries

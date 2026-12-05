@@ -16,8 +16,9 @@ A Knowledge Graph course project that models organizational structure, employmen
 | [Capability map](specs/CAPABILITY-MAP.md) | Approved modules, dependencies, and cross-module decisions |
 | [Ontology spec](specs/SPEC-ontology.md) | Approved RDF schema and ontology acceptance criteria |
 | [Data-pipeline spec](specs/SPEC-data-pipeline.md) | Draft source mapping, pipeline contract, and open questions |
+| [Data-pipeline plan](tasks/plan.md) | Provisional task breakdown, gated on spec approval |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
-| [Ontology implementation plan](tasks/plan.md) | Completed ontology task sequence and implementation notes |
+| [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived implementation notes |
 
 The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/). Setup and verification commands are documented in the relevant module spec.

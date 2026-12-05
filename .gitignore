@@ -8,5 +8,6 @@
 __pycache__/
 .pytest_cache/
 
-# Local task status; tasks/plan.md is tracked.
+# Local task status; only the active checklist and archived ontology checklist are local.
 /tasks/todo.md
+/docs/archive/tasks/todo-ontology.md
