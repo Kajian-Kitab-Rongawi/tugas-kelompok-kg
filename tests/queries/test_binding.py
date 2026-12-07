@@ -66,3 +66,20 @@ def test_bind_query_uses_the_named_file():
 def test_load_query_rejects_unsafe_names(name):
     with pytest.raises(ValueError):
         load_query(name)
+
+
+def test_bind_wraps_plain_str_and_int_in_literals():
+    bound = bind_text(TEMPLATE, required=HR.frank, optional="Software Engineer")
+    assert f'({HR.frank.n3()} "Software Engineer")' in bound
+    assert '"4"^^<http://www.w3.org/2001/XMLSchema#integer>' in bind_text(TEMPLATE, required=HR.frank, optional=4)
+    prepareQuery(bound)
+
+
+def test_bind_query_accepts_plain_values_end_to_end(run):
+    rows = run("cq2_company_experience", company=HR.acmeSystems, minYears=4, role="software")
+    assert {row["employee"] for row in rows} == {HR.frank}
+
+
+def test_bind_rejects_unsupported_value_types():
+    with pytest.raises(TypeError, match="required"):
+        bind_text(TEMPLATE, required=3.5)

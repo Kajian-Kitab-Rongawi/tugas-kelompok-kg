@@ -9,9 +9,12 @@ optional parameter. ``bind_query`` rewrites that line with caller-supplied value
 import re
 from pathlib import Path
 
-from rdflib.term import Node
+from rdflib.term import Literal, Node
 
 QUERY_DIR = Path(__file__).resolve().parent
+
+# An rdflib term, or a plain str/int that is wrapped in a Literal. Pass IRIs as URIRef.
+ParamValue = Node | str | int
 
 _NAME = re.compile(r"[a-z0-9_]+")
 _PARAMS_MARKER = "# @params"
@@ -33,17 +36,27 @@ def load_query(name: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def bind_query(name: str, **params: Node) -> str:
+def bind_query(name: str, **params: ParamValue) -> str:
     """Return the named query with its parameter block bound to ``params``."""
     return bind_text(load_query(name), **params)
 
 
-def bind_text(text: str, **params: Node) -> str:
+def _term(name: str, value: ParamValue) -> Node:
+    # Check Node first: URIRef and Literal are str subclasses and must pass through as-is.
+    if isinstance(value, Node):
+        return value
+    if isinstance(value, (str, int)):
+        return Literal(value)
+    raise TypeError(f"parameter {name!r} must be an rdflib term, str, or int, not {type(value).__name__}")
+
+
+def bind_text(text: str, **params: ParamValue) -> str:
     """Bind the ``# @params`` block of a query text.
 
     Parameters whose example value is ``UNDEF`` are optional and stay ``UNDEF`` when
     omitted; all others are required. Unknown or missing required names raise
-    ``ValueError``.
+    ``ValueError``. A plain ``str`` or ``int`` is wrapped in a ``Literal``; pass an IRI
+    as a ``URIRef`` and a typed value such as a date as a ``Literal``.
     """
     lines = text.splitlines()
     markers = [i for i, line in enumerate(lines) if line.strip() == _PARAMS_MARKER]
@@ -67,7 +80,7 @@ def bind_text(text: str, **params: Node) -> str:
     if missing:
         raise ValueError(f"missing required parameter(s): {', '.join(missing)}")
 
-    values = [params[n].n3() if n in params else "UNDEF" for n in names]
+    values = [_term(n, params[n]).n3() if n in params else "UNDEF" for n in names]
     variables = " ".join(f"?{n}" for n in names)
     lines[index] = f"{match['indent']}VALUES ({variables}) {{ ({' '.join(values)}) }}"
     return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
