@@ -25,7 +25,7 @@ Every query uses only terms declared in `ontology/hr.ttl` and follows the ontolo
 | `cq3_reporting_path.rq` | CQ3 | `?employeeX`, `?employeeY` (IRIs) | `?commonManager ?commonManagerLabel ?member ?memberLabel ?side ?distance` |
 | `cq3_shared_projects.rq` | CQ3 | `?employeeX`, `?employeeY` (IRIs) | `?project ?projectLabel ?leadLabel` |
 | `cq4_overlapping_employment.rq` | CQ4, CQ3 | `?employee` (IRI), `?other` (IRI, optional), `?asOf` (date, optional) | `?employment ?otherEmployment ?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths` |
-| `cq5_succession_candidates.rq` | CQ5 | `?position` (IRI) | `?candidate ?candidateLabel ?matchedSkills ?requiredSkills ?managerialMonths ?ledProjects ?projects ?inHolderChain` |
+| `cq5_succession_candidates.rq` | CQ5 | `?position` (IRI), `?asOf` (date, optional) | `?candidate ?candidateLabel ?matchedSkills ?requiredSkills ?managerialMonths ?ledProjects ?projects ?inHolderChain` |
 
 ### Query semantics
 
@@ -39,13 +39,13 @@ Every query uses only terms declared in `ontology/hr.ttl` and follows the ontolo
 - **CQ4:** pairs of Employments at the same Company held by `?employee` and another Employee whose periods overlap. `?employee` and `?other` are always distinct. Periods are inclusive and an ongoing period ends at `?asOf`. Two periods overlap when `startA <= endB && startB <= endA`. `?overlapStart` is the later start, `?overlapEnd` is the earlier end, and `?overlapMonths` is whole months between them. Each row is one Employment pair, and `?employment` / `?otherEmployment` identify it when two pairs show the same dates. Rows are ordered by `?companyLabel`, `?overlapStart`, then `?otherLabel`.
 - **CQ5:** the candidates for a key position `?position` (`hr:isKeyPosition true`). This proposes a resolution to the [capability map's open question 1](CAPABILITY-MAP.md#cross-module-open-questions):
   - A **key position** is a Position with `hr:isKeyPosition true`. This is data-defined, so the pipeline decides which positions are key.
-  - **Managerial experience** is the total whole months across Employments with `hr:isManagerial true`, at any company.
+  - **Managerial experience** is the total whole months across Employments with `hr:isManagerial true`, at any company, with an ongoing Employment measured up to `?asOf`.
   - An **internal candidate** is an Employee with a current position (an Employment at the organisation's own Company with no `hr:endDate` that carries `hr:hasPosition`, per ontology convention 5), who has at least one Skill required by `?position`, and who does not currently hold `?position`.
   - A **current holder** is an Employee with an Employment at the organisation's own Company that has no `hr:endDate` and carries `?position`.
   - `?matchedSkills` counts the Skills the candidate has that `?position` requires; `?requiredSkills` counts the Skills `?position` requires.
   - `?ledProjects` counts the Projects the candidate leads (`hr:hasLead`); `?projects` counts the Projects the candidate collaborates on (`hr:collaboratedOn`).
   - `?inHolderChain` is true when the candidate reports, directly or indirectly, to a current holder of `?position`.
-  - Rows are ordered by `?matchedSkills` desc, `?managerialMonths` desc, `?ledProjects` desc, `?inHolderChain` desc, then `?candidateLabel`. No weighted score is computed; weights are deferred until a user needs to tune them (see the capability map's `succession-planning` trigger).
+  - Rows are ordered by `?matchedSkills` desc, `?managerialMonths` desc, `?ledProjects` desc, `?inHolderChain` desc, then `?candidateLabel`. A position without `hr:isKeyPosition true` has no candidates. No weighted score is computed; weights are deferred until a user needs to tune them (see the capability map's `succession-planning` trigger).
 
 ### Months and dates
 
