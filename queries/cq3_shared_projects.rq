@@ -1,0 +1,22 @@
+# CQ3 (project part): Which projects have employee X and employee Y both collaborated on?
+# Parameters: ?employeeX, ?employeeY (Employee IRIs, required)
+# Columns:    ?project ?projectLabel ?leadLabel
+# A project lead also has hr:collaboratedOn for the project (ontology convention 6).
+
+PREFIX hr:   <https://example.org/hr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?project ?projectLabel ?leadLabel
+WHERE {
+  # @params
+  VALUES (?employeeX ?employeeY) { (hr:hugo hr:kai) }
+
+  ?employeeX hr:collaboratedOn ?project .
+  ?employeeY hr:collaboratedOn ?project .
+  ?project rdfs:label ?projectLabel .
+  OPTIONAL {
+    ?project hr:hasLead ?lead .
+    ?lead rdfs:label ?leadLabel .
+  }
+}
+ORDER BY ?projectLabel

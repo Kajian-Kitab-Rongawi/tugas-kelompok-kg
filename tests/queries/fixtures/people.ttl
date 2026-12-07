@@ -1,0 +1,340 @@
+# Hand-authored fictional graph for query tests. Not derived from Kaggle or real HR data.
+# Query tests bind ?asOf to 2026-01-01.
+#
+# Current reporting tree (Liam has no manager and is not connected):
+#   Dana (CEO)
+#   ├── Erin (Head of Engineering, key position)
+#   │   └── Frank (Engineering Lead)
+#   │       ├── Gina (Software Engineer)
+#   │       │   └── Hugo (Junior Engineer)
+#   │       └── Ivan (Data Engineer)
+#   └── Jade (Head of Finance)
+#       └── Kai (Finance Analyst)
+#   Liam (Advisor)
+#   Mona: former employee, no current position, no manager
+#
+# Edge cases by CQ:
+#   CQ1  five-level chain Hugo -> Gina -> Frank -> Erin -> Dana; Jade/Kai branch; Liam disconnected.
+#   CQ2  Acme Systems: Frank exactly 48 months; Gina 47; Ivan 23 + 29 = 52 over two periods;
+#        Liam ongoing since 2022-01-01 (48 months at asOf); Kai 12 months.
+#        Titles containing "software engineer": Frank (Senior Software Engineer), Gina.
+#   CQ3  Hugo/Kai share Project Phoenix and Dana as common manager; Hugo/Frank: Frank is in
+#        Hugo's chain; Hugo/Liam: no common manager; Hugo/Ivan: no shared project.
+#   CQ4  For Gina at Acme: Frank and Ivan (second period) overlap; Ivan's first period does not;
+#        Kai starts on Gina's end date (one-day overlap); Liam starts after.
+#        Hugo at Globex overlaps Gina's Acme dates but at a different company.
+#        Mona's Example Organization period ends before Gina starts there.
+#   CQ5  Key position Head of Engineering requires Data Engineering + Leadership; holder Erin.
+#        Expected order: Frank, Jade, Gina, Ivan. Excluded: Erin (holder), Mona (former),
+#        Kai (no required skill), Hugo (no required skill), Liam (no required skill), Dana (no skill).
+
+@prefix hr:   <https://example.org/hr#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- Companies -------------------------------------------------------------
+
+hr:exampleOrg a hr:Company ;
+    rdfs:label "Example Organization" .
+
+hr:acmeSystems a hr:Company ;
+    rdfs:label "Acme Systems" .
+
+hr:globexLabs a hr:Company ;
+    rdfs:label "Globex Labs" .
+
+# --- Organisational units ----------------------------------------------------
+
+hr:executive a hr:OrgUnit ;
+    rdfs:label "Executive" .
+
+hr:engineering a hr:OrgUnit ;
+    rdfs:label "Engineering" .
+
+hr:finance a hr:OrgUnit ;
+    rdfs:label "Finance" .
+
+# --- Skills ----------------------------------------------------------------
+
+hr:dataEngineering a hr:Skill ;
+    rdfs:label "Data Engineering" .
+
+hr:leadership a hr:Skill ;
+    rdfs:label "Leadership" .
+
+hr:accounting a hr:Skill ;
+    rdfs:label "Accounting" .
+
+hr:python a hr:Skill ;
+    rdfs:label "Python" .
+
+# --- Positions -------------------------------------------------------------
+
+hr:chiefExecutive a hr:Position ;
+    rdfs:label "Chief Executive Officer" ;
+    hr:isKeyPosition true ;
+    hr:requiresSkill hr:leadership .
+
+hr:headOfEngineering a hr:Position ;
+    rdfs:label "Head of Engineering" ;
+    hr:isKeyPosition true ;
+    hr:requiresSkill hr:dataEngineering, hr:leadership .
+
+hr:engineeringLead a hr:Position ;
+    rdfs:label "Engineering Lead" ;
+    hr:isKeyPosition false .
+
+hr:softwareEngineer a hr:Position ;
+    rdfs:label "Software Engineer" ;
+    hr:isKeyPosition false .
+
+hr:juniorEngineer a hr:Position ;
+    rdfs:label "Junior Engineer" ;
+    hr:isKeyPosition false .
+
+hr:dataEngineer a hr:Position ;
+    rdfs:label "Data Engineer" ;
+    hr:isKeyPosition false .
+
+hr:headOfFinance a hr:Position ;
+    rdfs:label "Head of Finance" ;
+    hr:isKeyPosition false .
+
+hr:financeAnalyst a hr:Position ;
+    rdfs:label "Finance Analyst" ;
+    hr:isKeyPosition false .
+
+hr:advisor a hr:Position ;
+    rdfs:label "Advisor" ;
+    hr:isKeyPosition false .
+
+# --- Projects --------------------------------------------------------------
+
+hr:projectPhoenix a hr:Project ;
+    rdfs:label "Project Phoenix" ;
+    hr:hasLead hr:frank .
+
+hr:projectOrion a hr:Project ;
+    rdfs:label "Project Orion" ;
+    hr:hasLead hr:erin .
+
+# --- Employees -------------------------------------------------------------
+
+hr:dana a hr:Employee ;
+    rdfs:label "Dana Reyes" ;
+    hr:belongsTo hr:executive ;
+    hr:hasEmployment hr:danaCurrent .
+
+hr:erin a hr:Employee ;
+    rdfs:label "Erin Walsh" ;
+    hr:reportsTo hr:dana ;
+    hr:belongsTo hr:engineering ;
+    hr:hasEmployment hr:erinCurrent ;
+    hr:hasSkill hr:dataEngineering, hr:leadership ;
+    hr:collaboratedOn hr:projectOrion .
+
+hr:frank a hr:Employee ;
+    rdfs:label "Frank Osei" ;
+    hr:reportsTo hr:erin ;
+    hr:belongsTo hr:engineering ;
+    hr:hasEmployment hr:frankCurrent, hr:frankAcme ;
+    hr:hasSkill hr:dataEngineering, hr:leadership ;
+    hr:collaboratedOn hr:projectPhoenix, hr:projectOrion .
+
+hr:gina a hr:Employee ;
+    rdfs:label "Gina Larsen" ;
+    hr:reportsTo hr:frank ;
+    hr:belongsTo hr:engineering ;
+    hr:hasEmployment hr:ginaCurrent, hr:ginaAcme ;
+    hr:hasSkill hr:dataEngineering ;
+    hr:collaboratedOn hr:projectPhoenix .
+
+hr:hugo a hr:Employee ;
+    rdfs:label "Hugo Brandt" ;
+    hr:reportsTo hr:gina ;
+    hr:belongsTo hr:engineering ;
+    hr:hasEmployment hr:hugoCurrent, hr:hugoGlobex ;
+    hr:hasSkill hr:python ;
+    hr:collaboratedOn hr:projectPhoenix .
+
+hr:ivan a hr:Employee ;
+    rdfs:label "Ivan Petrov" ;
+    hr:reportsTo hr:frank ;
+    hr:belongsTo hr:engineering ;
+    hr:hasEmployment hr:ivanCurrent, hr:ivanAcmeFirst, hr:ivanAcmeSecond ;
+    hr:hasSkill hr:dataEngineering ;
+    hr:collaboratedOn hr:projectOrion .
+
+hr:jade a hr:Employee ;
+    rdfs:label "Jade Okafor" ;
+    hr:reportsTo hr:dana ;
+    hr:belongsTo hr:finance ;
+    hr:hasEmployment hr:jadeCurrent, hr:jadeGlobex ;
+    hr:hasSkill hr:leadership, hr:accounting .
+
+hr:kai a hr:Employee ;
+    rdfs:label "Kai Moreno" ;
+    hr:reportsTo hr:jade ;
+    hr:belongsTo hr:finance ;
+    hr:hasEmployment hr:kaiCurrent, hr:kaiAcme ;
+    hr:hasSkill hr:accounting ;
+    hr:collaboratedOn hr:projectPhoenix .
+
+hr:liam a hr:Employee ;
+    rdfs:label "Liam Novak" ;
+    hr:belongsTo hr:executive ;
+    hr:hasEmployment hr:liamCurrent, hr:liamAcme .
+
+hr:mona a hr:Employee ;
+    rdfs:label "Mona Haddad" ;
+    hr:belongsTo hr:engineering ;
+    hr:hasEmployment hr:monaPast ;
+    hr:hasSkill hr:dataEngineering, hr:leadership .
+
+# --- Employment at Example Organization --------------------------------------
+
+hr:danaCurrent a hr:Employment ;
+    rdfs:label "Dana Reyes current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:chiefExecutive ;
+    hr:jobTitle "Chief Executive Officer" ;
+    hr:startDate "2015-01-01"^^xsd:date ;
+    hr:isManagerial true .
+
+hr:erinCurrent a hr:Employment ;
+    rdfs:label "Erin Walsh current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:headOfEngineering ;
+    hr:jobTitle "Head of Engineering" ;
+    hr:startDate "2018-03-01"^^xsd:date ;
+    hr:isManagerial true .
+
+hr:frankCurrent a hr:Employment ;
+    rdfs:label "Frank Osei current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:engineeringLead ;
+    hr:jobTitle "Engineering Lead" ;
+    hr:startDate "2019-05-15"^^xsd:date ;
+    hr:isManagerial true .
+
+hr:ginaCurrent a hr:Employment ;
+    rdfs:label "Gina Larsen current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:softwareEngineer ;
+    hr:jobTitle "Software Engineer" ;
+    hr:startDate "2021-02-01"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:hugoCurrent a hr:Employment ;
+    rdfs:label "Hugo Brandt current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:juniorEngineer ;
+    hr:jobTitle "Junior Engineer" ;
+    hr:startDate "2023-07-01"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:ivanCurrent a hr:Employment ;
+    rdfs:label "Ivan Petrov current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:dataEngineer ;
+    hr:jobTitle "Data Engineer" ;
+    hr:startDate "2020-09-01"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:jadeCurrent a hr:Employment ;
+    rdfs:label "Jade Okafor current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:headOfFinance ;
+    hr:jobTitle "Head of Finance" ;
+    hr:startDate "2017-06-01"^^xsd:date ;
+    hr:isManagerial true .
+
+hr:kaiCurrent a hr:Employment ;
+    rdfs:label "Kai Moreno current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:financeAnalyst ;
+    hr:jobTitle "Finance Analyst" ;
+    hr:startDate "2022-01-10"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:liamCurrent a hr:Employment ;
+    rdfs:label "Liam Novak current employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:advisor ;
+    hr:jobTitle "Advisor" ;
+    hr:startDate "2024-01-01"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:monaPast a hr:Employment ;
+    rdfs:label "Mona Haddad former employment" ;
+    hr:atCompany hr:exampleOrg ;
+    hr:hasPosition hr:dataEngineer ;
+    hr:jobTitle "Data Engineer" ;
+    hr:startDate "2016-01-01"^^xsd:date ;
+    hr:endDate "2020-12-31"^^xsd:date ;
+    hr:isManagerial false .
+
+# --- External employment -----------------------------------------------------
+
+hr:frankAcme a hr:Employment ;
+    rdfs:label "Frank Osei employment at Acme Systems" ;
+    hr:atCompany hr:acmeSystems ;
+    hr:jobTitle "Senior Software Engineer" ;
+    hr:startDate "2015-05-01"^^xsd:date ;
+    hr:endDate "2019-05-01"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:ginaAcme a hr:Employment ;
+    rdfs:label "Gina Larsen employment at Acme Systems" ;
+    hr:atCompany hr:acmeSystems ;
+    hr:jobTitle "Software Engineer" ;
+    hr:startDate "2017-01-01"^^xsd:date ;
+    hr:endDate "2020-12-31"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:ivanAcmeFirst a hr:Employment ;
+    rdfs:label "Ivan Petrov first employment at Acme Systems" ;
+    hr:atCompany hr:acmeSystems ;
+    hr:jobTitle "Data Analyst" ;
+    hr:startDate "2014-03-01"^^xsd:date ;
+    hr:endDate "2016-02-29"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:ivanAcmeSecond a hr:Employment ;
+    rdfs:label "Ivan Petrov second employment at Acme Systems" ;
+    hr:atCompany hr:acmeSystems ;
+    hr:jobTitle "Data Engineer" ;
+    hr:startDate "2018-01-01"^^xsd:date ;
+    hr:endDate "2020-06-30"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:kaiAcme a hr:Employment ;
+    rdfs:label "Kai Moreno employment at Acme Systems" ;
+    hr:atCompany hr:acmeSystems ;
+    hr:jobTitle "Accountant" ;
+    hr:startDate "2020-12-31"^^xsd:date ;
+    hr:endDate "2021-12-31"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:liamAcme a hr:Employment ;
+    rdfs:label "Liam Novak ongoing employment at Acme Systems" ;
+    hr:atCompany hr:acmeSystems ;
+    hr:jobTitle "Board Advisor" ;
+    hr:startDate "2022-01-01"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:hugoGlobex a hr:Employment ;
+    rdfs:label "Hugo Brandt employment at Globex Labs" ;
+    hr:atCompany hr:globexLabs ;
+    hr:jobTitle "Intern" ;
+    hr:startDate "2018-01-01"^^xsd:date ;
+    hr:endDate "2022-12-31"^^xsd:date ;
+    hr:isManagerial false .
+
+hr:jadeGlobex a hr:Employment ;
+    rdfs:label "Jade Okafor employment at Globex Labs" ;
+    hr:atCompany hr:globexLabs ;
+    hr:jobTitle "Finance Manager" ;
+    hr:startDate "2012-01-01"^^xsd:date ;
+    hr:endDate "2017-05-31"^^xsd:date ;
+    hr:isManagerial true .

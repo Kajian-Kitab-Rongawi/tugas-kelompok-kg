@@ -13,7 +13,7 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 | Plans | [`tasks/plan.md`](tasks/plan.md) (active data-pipeline implementation plan); [`docs/archive/tasks/plan-ontology.md`](docs/archive/tasks/plan-ontology.md) (ontology, complete). |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
-`SPEC-queries.md` is a draft pending team review. `tasks/todo.md` is a local ignored checklist, not shared documentation.
+[`specs/SPEC-queries.md`](specs/SPEC-queries.md) is a draft pending team review. `tasks/todo.md` is a local ignored checklist, not shared documentation.
 
 ## Build order
 

@@ -1,0 +1,89 @@
+# CQ5: Who are the internal succession candidates for a key position?
+# Parameters: ?position (Position IRI, required; must have hr:isKeyPosition true)
+#             ?asOf     (date, optional) end date for ongoing employment; defaults to today
+# Columns:    ?candidate ?candidateLabel ?matchedSkills ?requiredSkills ?managerialMonths
+#             ?ledProjects ?projects ?inHolderChain
+# A candidate has a current position (an Employment without hr:endDate that carries
+# hr:hasPosition), at least one skill the position requires, and does not hold it now.
+# managerialMonths sums whole months over hr:isManagerial true Employments at any company.
+# inHolderChain: the candidate reports, directly or indirectly, to a current holder.
+# Ranked by matchedSkills, managerialMonths, ledProjects, inHolderChain (all descending),
+# then label. No weighted score.
+
+PREFIX hr:   <https://example.org/hr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?candidate ?candidateLabel ?matchedSkills ?requiredSkills
+       (SUM(?months) AS ?managerialMonths)
+       (COALESCE(?led, 0) AS ?ledProjects)
+       (COALESCE(?joined, 0) AS ?projects)
+       ?inHolderChain
+WHERE {
+  # @params
+  VALUES (?position ?asOf) { (hr:headOfEngineering UNDEF) }
+  # Effective ?asOf as an xsd:date (spec: Months and dates). Built from NOW()'s lexical
+  # form because rdflib cannot cast dateTime to date and would silently drop months.
+  BIND (COALESCE(?asOf, STRDT(SUBSTR(STR(NOW()), 1, 10), xsd:date)) AS ?asOfDate)
+
+  ?position hr:isKeyPosition true .
+
+  # Each per-candidate count comes from its own subquery, so the only rows multiplied in
+  # the outer GROUP BY are managerial Employments, which SUM needs one row each for.
+  {
+    SELECT DISTINCT ?candidate ?candidateLabel WHERE {
+      ?candidate hr:hasEmployment ?current ;
+                 rdfs:label ?candidateLabel .
+      ?current hr:hasPosition ?currentPosition .
+      FILTER NOT EXISTS { ?current hr:endDate ?currentEnd }
+    }
+  }
+  FILTER NOT EXISTS {
+    ?candidate hr:hasEmployment ?held .
+    ?held hr:hasPosition ?position .
+    FILTER NOT EXISTS { ?held hr:endDate ?heldEnd }
+  }
+  {
+    SELECT ?position (COUNT(DISTINCT ?required) AS ?requiredSkills)
+    WHERE { ?position hr:requiresSkill ?required }
+    GROUP BY ?position
+  }
+  {
+    SELECT ?candidate ?position (COUNT(DISTINCT ?skill) AS ?matchedSkills)
+    WHERE { ?position hr:requiresSkill ?skill . ?candidate hr:hasSkill ?skill }
+    GROUP BY ?candidate ?position
+  }
+  OPTIONAL {
+    SELECT ?candidate (COUNT(DISTINCT ?ledProject) AS ?led)
+    WHERE { ?ledProject hr:hasLead ?candidate }
+    GROUP BY ?candidate
+  }
+  OPTIONAL {
+    SELECT ?candidate (COUNT(DISTINCT ?project) AS ?joined)
+    WHERE { ?candidate hr:collaboratedOn ?project }
+    GROUP BY ?candidate
+  }
+  BIND (EXISTS {
+    ?candidate hr:reportsTo+ ?holder .
+    ?holder hr:hasEmployment ?holderEmployment .
+    ?holderEmployment hr:hasPosition ?position .
+    FILTER NOT EXISTS { ?holderEmployment hr:endDate ?holderEnd }
+  } AS ?inHolderChain)
+
+  OPTIONAL {
+    ?candidate hr:hasEmployment ?managerial .
+    ?managerial hr:isManagerial true ;
+                hr:startDate ?mStart .
+    OPTIONAL { ?managerial hr:endDate ?mEndDate }
+  }
+  BIND (COALESCE(?mEndDate, ?asOfDate) AS ?mEnd)
+  BIND (IF(BOUND(?mStart),
+           (YEAR(?mEnd) - YEAR(?mStart)) * 12 + MONTH(?mEnd) - MONTH(?mStart)
+             - IF(DAY(?mEnd) < DAY(?mStart), 1, 0),
+           0) AS ?months)
+}
+GROUP BY ?candidate ?candidateLabel ?matchedSkills ?requiredSkills ?led ?joined ?inHolderChain
+# rdflib emits one all-unbound row when GROUP BY has no input; standard engines emit none.
+HAVING (BOUND(?candidate))
+ORDER BY DESC(?matchedSkills) DESC(?managerialMonths) DESC(?ledProjects)
+         DESC(IF(?inHolderChain, 1, 0)) ?candidateLabel

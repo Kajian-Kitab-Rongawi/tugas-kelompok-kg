@@ -1,0 +1,42 @@
+# CQ3 (reporting part): How are employee X and employee Y connected through the hierarchy?
+# Parameters: ?employeeX, ?employeeY (Employee IRIs, required)
+# Columns:    ?commonManager ?commonManagerLabel ?member ?memberLabel ?side ?distance
+# Finds the lowest common manager reachable from both through hr:reportsTo* and lists each
+# side's chain up to it. ?side is "X" or "Y"; ?distance counts reportsTo steps from that
+# side's employee. If Y is in X's chain, Y is the common manager. No common manager: no rows.
+
+PREFIX hr:   <https://example.org/hr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?commonManager ?commonManagerLabel ?member ?memberLabel ?side
+       (COUNT(DISTINCT ?step) AS ?distance)
+WHERE {
+  # @params
+  VALUES (?employeeX ?employeeY) { (hr:hugo hr:kai) }
+
+  ?employeeX hr:reportsTo* ?commonManager .
+  ?employeeY hr:reportsTo* ?commonManager .
+  FILTER NOT EXISTS {
+    ?employeeX hr:reportsTo* ?lower .
+    ?employeeY hr:reportsTo* ?lower .
+    ?lower hr:reportsTo+ ?commonManager .
+  }
+
+  # One row per side. ?start is chosen outside the UNION because a group's BIND cannot
+  # see variables bound outside that group.
+  { BIND ("X" AS ?side) } UNION { BIND ("Y" AS ?side) }
+  BIND (IF(?side = "X", ?employeeX, ?employeeY) AS ?start)
+
+  ?start hr:reportsTo* ?member .
+  ?member hr:reportsTo* ?commonManager .
+  # Each ?step strictly below ?member on the chain from ?start is one reportsTo step.
+  OPTIONAL {
+    ?start hr:reportsTo* ?step .
+    ?step hr:reportsTo+ ?member .
+  }
+
+  ?commonManager rdfs:label ?commonManagerLabel .
+  ?member rdfs:label ?memberLabel .
+}
+GROUP BY ?commonManager ?commonManagerLabel ?member ?memberLabel ?side
+ORDER BY ?side ?distance

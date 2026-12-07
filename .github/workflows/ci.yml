@@ -29,3 +29,6 @@ jobs:
 
       - name: Test data pipeline
         run: python -m pytest tests/pipeline -v
+
+      - name: Test queries
+        run: python -m pytest tests/queries -v
