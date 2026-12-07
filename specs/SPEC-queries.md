@@ -30,7 +30,7 @@ Every query uses only terms declared in `ontology/hr.ttl` and follows the ontolo
 ### Query semantics
 
 - **CQ1:** every Employee `?e` with `?e hr:reportsTo+ ?manager`. `?isDirect` is true when `?e hr:reportsTo ?manager`.
-- **CQ2:** Employees with at least one Employment at `?company`. `?totalMonths` sums whole completed months across those Employments, with an ongoing Employment measured up to `?asOf`. When `?minYears` is bound, keep rows where `?totalMonths >= ?minYears * 12`. When `?role` is bound, keep Employees with at least one Employment at `?company` whose `hr:jobTitle` contains `?role` case-insensitively. `?jobTitles` lists the distinct titles held there. If both filters are bound, both must hold.
+- **CQ2:** Employees with at least one Employment at `?company`. `?totalMonths` sums whole completed months across those Employments, with an ongoing Employment measured up to `?asOf`. When `?minYears` is bound, keep rows where `?totalMonths >= ?minYears * 12`. When `?role` is bound, keep Employees with at least one Employment at `?company` whose `hr:jobTitle` contains `?role` case-insensitively. `?jobTitles` lists the distinct titles held there. If both filters are bound, both must hold. The role filter selects Employees, not periods, so `?totalMonths` still covers all their Employments at `?company`. Rows are ordered by `?totalMonths` desc, then `?employeeLabel`.
 - **CQ3** has three parts, because SPARQL property paths cannot return the path itself:
   - `cq3_reporting_path.rq` finds the lowest common manager of X and Y (an Employee reachable from both through `hr:reportsTo*`, with no lower common manager). It lists every chain member from X and from Y up to that manager, with `?side` (`"X"` or `"Y"`) and `?distance` (number of `reportsTo` steps from that side's employee). If one employee is in the other's chain, the common manager is the one in the chain: Y when Y is in X's chain, X when X is in Y's chain. If X and Y are the same employee, the common manager is that employee at distance 0. If there is no common manager, no rows are returned.
   - `cq3_shared_projects.rq` lists Projects both X and Y collaborated on.
@@ -57,9 +57,9 @@ SPARQL 1.1 has no portable date-difference function. Whole completed months betw
 BIND(COALESCE(?asOf, STRDT(SUBSTR(STR(NOW()),1,10), xsd:date)) AS ?asOfDate)
 ```
 
-The `xsd:date(...)` cast constructor is not used, because rdflib 7.6.0 does not implement it. Rebinding `?asOf` itself is also not used, because it is already in scope from `VALUES` and is illegal in SPARQL 1.1. Every query that uses dates declares `PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>`.
+The `xsd:date(...)` cast constructor is not used, because rdflib 7.6.0 does not implement it; the failed cast leaves the value unbound, and rdflib then silently reports 0 months for ongoing Employment instead of raising an error. Rebinding `?asOf` itself is also not used, because it is already in scope from `VALUES` and is illegal in SPARQL 1.1. Every query that uses dates declares `PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>`.
 
-Automated tests always bind `?asOf` to a fixed date, so results do not depend on the day the tests run. The `NOW()` default is exercised only by the optional Oxigraph check.
+Automated tests bind `?asOf` to a fixed date, so results do not depend on the day the tests run. Each query that uses `?asOfDate` also has one test that leaves `?asOf` unbound and compares against today's date, to catch a silently dropped default; the optional Oxigraph check exercises the same default in Oxigraph.
 
 ## Parameter binding
 
