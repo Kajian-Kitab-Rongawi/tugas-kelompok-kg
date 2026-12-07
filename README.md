@@ -6,7 +6,7 @@ A Knowledge Graph course project that models organizational structure, employmen
 
 - **Coding agents:** read [AGENTS.md](AGENTS.md) for project rules and the current work gate.
 - **Project structure and build order:** see the [capability map](specs/CAPABILITY-MAP.md).
-- **Current handoff:** the ontology module is implemented; the [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and Tasks 0-1 are complete. Task 2 is next. The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map has a Stream 1 amendment in review.
+- **Current handoff:** the ontology module is implemented; the [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and Tasks 0-1 are complete. Task 2 is next. The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map's Stream 1 amendment is approved; the `enrichment`, `shacl-validation`, and `web-app` specs are next.
 
 ## Documentation
 

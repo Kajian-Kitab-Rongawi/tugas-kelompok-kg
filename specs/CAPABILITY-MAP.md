@@ -1,6 +1,6 @@
 # Capability Map: Enterprise HR Knowledge Graph
 
-Status: **Amendment draft — pending team review.** The original map was approved before any module spec was written. This amendment adds the modules the course's Stream 1 (PoC Application) brief requires; see [Why this amendment](#why-this-amendment). Approved modules (`ontology`, `data-pipeline`) are unchanged.
+Status: **Approved — Stream 1 amendment reviewed by the team on 2026-12-07.** The original map was approved before any module spec was written. The amendment adds the modules the course's Stream 1 (PoC Application) brief requires; see [Why this amendment](#why-this-amendment). Approved modules (`ontology`, `data-pipeline`) are unchanged.
 
 | Module id | Responsibility | Depends on |
 |---|---|---|
@@ -35,7 +35,9 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 - RDF + SPARQL 1.1, no reasoner. Triple store: Oxigraph (Docker, single node).
 - Hybrid data: [Egypt E-Commerce Simulation Dataset](https://www.kaggle.com/datasets/osamahegazy/egypt-e-commerce-simulation-dataset), Employees table only, for organisational structure (CC BY-SA 4.0; manual download, not committed); synthetic generator for Employment, Project, and Skill.
 - External enrichment links Skills, not Companies: the organisation and its prior employers are fictional, so they have no counterpart in a public KG.
+- Approved new dependencies: `pyshacl` for `shacl-validation` and FastAPI for the `web-app` backend. Each module spec lists its exact packages and version pins.
 - No network access in automated tests. Enrichment tests read the committed cache; SHACL tests run pySHACL against local fixtures.
+- The `web-app` backend uses FastAPI: it validates request parameters through type hints and generates OpenAPI docs, which the frontend developer can use as the API contract.
 - The "interactive explorer" is the `web-app` module. It plans to embed YASGUI as the SPARQL console, subject to dependency approval (open question 2); Oxigraph's built-in UI remains available for developers.
 - All repository documents, code, comments, and identifiers are in English.
 - Default to open-source components; document and meet the selected dataset's CC BY-SA 4.0 obligations.
@@ -55,7 +57,7 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 ## Cross-module open questions
 
 1. The definitions of "key position" and "managerial experience" for CQ5 are not final. The placeholders are documented in the [ontology spec](SPEC-ontology.md); the [draft queries spec](SPEC-queries.md#query-semantics) proposes final definitions.
-2. New dependencies need team approval before the new modules are specced: `pyshacl` (shacl-validation), a backend web framework such as FastAPI or Flask (web-app), and the frontend stack (for example plain HTML/JS or React, plus Cytoscape.js and YASGUI).
+2. The frontend stack needs team approval before the `web-app` spec is written (for example plain HTML/JS or React, plus Cytoscape.js and YASGUI). Approved on 2026-12-07: `pyshacl` (shacl-validation) and FastAPI (web-app backend).
 3. Whether the ontology adds alignment links to public vocabularies (for example `rdfs:subClassOf foaf:Person`, W3C ORG) to support the design-justification requirement. This would change the approved ontology spec.
 
 ## AI Usage
