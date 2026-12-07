@@ -12,10 +12,10 @@ The [`queries/`](../queries/) folder holds one SPARQL 1.1 file per competency qu
 | [`cq2_company_experience.rq`](../queries/cq2_company_experience.rq) | CQ2: Who has worked at company Y for at least N years, or in role R? | `?company`, optional `?minYears`, `?role`, `?asOf` | `?employee ?employeeLabel ?company ?companyLabel ?totalMonths ?jobTitles` |
 | [`cq3_reporting_path.rq`](../queries/cq3_reporting_path.rq) | CQ3: How are X and Y connected through the hierarchy? | `?employeeX`, `?employeeY` | `?commonManager ?commonManagerLabel ?member ?memberLabel ?side ?distance` |
 | [`cq3_shared_projects.rq`](../queries/cq3_shared_projects.rq) | CQ3: Which projects have X and Y both worked on? | `?employeeX`, `?employeeY` | `?project ?projectLabel ?leadLabel` |
-| [`cq4_overlapping_employment.rq`](../queries/cq4_overlapping_employment.rq) | CQ4: Whose work history overlaps with X at the same company? Also CQ3's work-history part, with `?other` = Y. | `?employee`, optional `?other`, `?asOf` | `?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths` |
+| [`cq4_overlapping_employment.rq`](../queries/cq4_overlapping_employment.rq) | CQ4: Whose work history overlaps with X at the same company? Also CQ3's work-history part, with `?other` = Y. | `?employee`, optional `?other`, `?asOf` | `?employment ?otherEmployment ?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths` |
 | [`cq5_succession_candidates.rq`](../queries/cq5_succession_candidates.rq) | CQ5: Who are the internal succession candidates for key position P? | `?position`, optional `?asOf` | `?candidate ?candidateLabel ?matchedSkills ?requiredSkills ?managerialMonths ?ledProjects ?projects ?inHolderChain` |
 
-CQ3 is split in three because SPARQL property paths can test whether a path exists but cannot return it. A path that mixes relation types (for example X → shared project → Z → reports to → Y) is found by the web app's relationship finder, not by these queries.
+CQ3 is split in three because SPARQL property paths can test whether a path exists but cannot return it. A path that mixes relation types (for example X → shared project → Z → reports to → Y) needs a graph search; it is deferred to a future `relationship-discovery` module (see the capability map).
 
 ## Parameters
 
@@ -27,7 +27,7 @@ Each file declares its parameters in one `VALUES` line directly after a `# @para
 ```
 
 - **In a SPARQL console** (YASGUI or Oxigraph's UI), edit the values on that line and run. `UNDEF` leaves an optional parameter unset. The example values refer to the test fixture, so they return no rows on the pipeline graph until you replace them with real IRIs.
-- **From Python**, bind the parameters with rdflib terms:
+- **From Python**, bind the parameters with `bind_query`. Pass IRIs as `URIRef` and typed values such as dates as `Literal`; a plain `str` or `int` is wrapped in a `Literal` for you:
 
   ```python
   from datetime import date
@@ -37,19 +37,21 @@ Each file declares its parameters in one `VALUES` line directly after a `# @para
   sparql = bind_query(
       "cq2_company_experience",
       company=URIRef("https://example.org/hr#acmeSystems"),
-      minYears=Literal(4),
+      minYears=4,
+      role="engineer",
+      asOf=Literal(date(2026, 1, 1)),
   )
   ```
 
-  `bind_query` raises `ValueError` for an unknown parameter, a missing required parameter, or an invalid query name.
+  `bind_query` raises `ValueError` for an unknown parameter, a missing required parameter, or an invalid query name, and `TypeError` for an unsupported value type.
 
-`?asOf` is the end date used for ongoing employment and defaults to today. Bind it to get repeatable results.
+`?asOf` is the end date used for ongoing employment and defaults to today. Each query that uses dates turns it into `?asOfDate` right after the `# @params` line. Bind `?asOf` to get repeatable results.
 
 ## Definitions
 
 - **Months** are whole completed months: 2017-01-01 to 2020-12-31 is 47 months, and 2015-05-01 to 2019-05-01 is 48.
 - **CQ2 total experience** sums all of an employee's Employments at the company, including current employment. `?role` matches any job title at that company containing the text, ignoring case. It chooses employees, not periods, so the total still covers every period.
-- **CQ4 overlap** treats periods as inclusive: a period that starts on another's last day overlaps for one day (0 months).
+- **CQ4 overlap** treats periods as inclusive: a period that starts on another's last day overlaps for one day (0 months). Each row is one pair of Employment periods, identified by `?employment` and `?otherEmployment`.
 - **CQ5 candidates** (proposed; see the spec's open questions):
   - A **key position** has `hr:isKeyPosition true`.
   - A **candidate** has a current position, at least one skill the position requires, and does not hold the position now.
@@ -96,7 +98,7 @@ From the fictional test fixture [`tests/queries/fixtures/people.ttl`](../tests/q
 |---|---|---|
 | hr:projectPhoenix | Project Phoenix | Frank Osei |
 
-**CQ4**, `?employee` = `hr:gina`, `?other` = `hr:frank`:
+**CQ4**, `?employee` = `hr:gina`, `?other` = `hr:frank`. `?employment` and `?otherEmployment` (not shown) identify each pair of periods:
 
 | `otherLabel` | `companyLabel` | `overlapStart` | `overlapEnd` | `overlapMonths` |
 |---|---|---|---|---|

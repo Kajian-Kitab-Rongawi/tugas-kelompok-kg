@@ -185,6 +185,7 @@ Follow the ontology module's conventions: English identifiers, `hr:` prefix, one
 
 1. Is the proposed CQ5 definition (lexicographic ranking, at least one matched skill, "in holder chain" as a factor) acceptable to the team?
 2. CQ2 is read as "worked at company Y" including current employment, not only past employment. Should a past-only variant be added?
+3. CQ5 requires candidates' and holders' current Employment to be "at the organisation's own Company", but the ontology has no term marking which Company is the organisation's own. The query currently relies on ontology convention 5: only own-company Employments carry `hr:hasPosition`, so an ongoing Employment with `hr:hasPosition` is treated as own-company. Should the pipeline guarantee this as an invariant (tested in its CQ5 pattern check), or should the query take the own Company as a parameter?
 
 ## AI Usage
 
