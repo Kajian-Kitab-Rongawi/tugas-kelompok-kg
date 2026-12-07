@@ -41,7 +41,7 @@ All source employees remain in the graph, including inactive employees, so valid
 
 The generator creates synthetic prior Employment records for CQ2-CQ5, including external-company work history and at least one managerial Employment. It also creates the Project and Skill instances and their relations. These generated records are demonstrative, not claims about actual employee histories. It must use a fixed seed so the same input produces the same RDF graph. No generated duration, transitive reporting edge, or other derived shortcut is stored.
 
-The graph must use only classes and properties declared in `ontology/hr.ttl`. In particular, the fixture/output must cover the ontology spec's structural patterns: a reporting chain, dated external Employment, shared Project participation, overlapping Employment, an ongoing Employment without `endDate`, and a key Position with a required Skill and a qualified candidate.
+The graph must use only classes and properties declared in `ontology/hr.ttl`. In particular, the fixture/output must cover the ontology spec's structural patterns: a reporting chain, dated external Employment, shared Project participation, overlapping Employment, an ongoing Employment without `endDate`, a Project with an `hr:hasLead` Employee who also collaborates on it, and a key Position with a required Skill and a qualified candidate.
 
 ## Tech Stack
 
