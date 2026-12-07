@@ -6,18 +6,18 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 
 | File | Contents |
 |---|---|
-| [`specs/CAPABILITY-MAP.md`](specs/CAPABILITY-MAP.md) | Approved module map, build order, and cross-module decisions. |
+| [`specs/CAPABILITY-MAP.md`](specs/CAPABILITY-MAP.md) | Module map, build order, and cross-module decisions. Its status line says which modules are approved; the Stream 1 amendment is in review. |
 | [`specs/SPEC-ontology.md`](specs/SPEC-ontology.md) | Approved RDF schema and ontology criteria. |
 | [`specs/SPEC-data-pipeline.md`](specs/SPEC-data-pipeline.md) | Approved source mapping and implementation contract. |
 | [`docs/ontology.md`](docs/ontology.md) | CQ-to-term coverage and modeling conventions. |
 | Plans | [`tasks/plan.md`](tasks/plan.md) (active data-pipeline implementation plan); [`docs/archive/tasks/plan-ontology.md`](docs/archive/tasks/plan-ontology.md) (ontology, complete). |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
-`SPEC-queries.md` has not been written. `tasks/todo.md` is a local ignored checklist, not shared documentation.
+`SPEC-queries.md` is a draft pending team review. `tasks/todo.md` is a local ignored checklist, not shared documentation.
 
 ## Build order
 
-`ontology` → `data-pipeline` → `queries`. The data-pipeline spec is approved. Prove every success criterion before starting the next module.
+`ontology` → `data-pipeline` → `queries`. The amendment in the capability map adds `enrichment`, `shacl-validation`, and `web-app`; do not start them until that map is approved. The data-pipeline spec is approved. Prove every success criterion before starting the next module.
 
 ## Commands
 
@@ -26,7 +26,7 @@ Use the commands in each module spec. The [ontology spec](specs/SPEC-ontology.md
 ## Project rules
 
 - Trace every new term to at least one CQ1-CQ5; update the coverage table in [`docs/ontology.md`](docs/ontology.md).
-- No reasoner, no SHACL, and no network at test time.
+- No reasoner and no network at test time. SHACL runs only in the `shacl-validation` module, offline against local fixtures, and only after that module is approved.
 - Never commit real HR data, PII, or the Kaggle dataset.
 - Keep `tasks/` active-only; archive completed task files under [`docs/archive/tasks/`](docs/archive/tasks/).
 - Do not add a dependency without approval; see the `Boundaries` section of the active module spec.

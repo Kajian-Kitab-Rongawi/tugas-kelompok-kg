@@ -6,16 +6,17 @@ A Knowledge Graph course project that models organizational structure, employmen
 
 - **Coding agents:** read [AGENTS.md](AGENTS.md) for project rules and the current work gate.
 - **Project structure and build order:** see the [capability map](specs/CAPABILITY-MAP.md).
-- **Current handoff:** the ontology module is implemented; the [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and Tasks 0-1 are complete. Task 2 is next. The queries spec has not been drafted.
+- **Current handoff:** the ontology module is implemented; the [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and Tasks 0-1 are complete. Task 2 is next. The [queries spec](specs/SPEC-queries.md) is drafted and in review, and the capability map has a Stream 1 amendment in review.
 
 ## Documentation
 
 | Document | Purpose |
 |---|---|
 | [Agent instructions](AGENTS.md) | Workflow, constraints, and sources of truth |
-| [Capability map](specs/CAPABILITY-MAP.md) | Approved modules, dependencies, and cross-module decisions |
+| [Capability map](specs/CAPABILITY-MAP.md) | Modules, dependencies, and cross-module decisions |
 | [Ontology spec](specs/SPEC-ontology.md) | Approved RDF schema and ontology acceptance criteria |
 | [Data-pipeline spec](specs/SPEC-data-pipeline.md) | Approved source mapping and pipeline contract |
+| [Queries spec](specs/SPEC-queries.md) | Draft query definitions for CQ1-CQ5 |
 | [Data-pipeline plan](tasks/plan.md) | Active implementation task breakdown |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
