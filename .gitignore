@@ -5,6 +5,7 @@
 
 # Manually downloaded Kaggle dataset; never include it in version control.
 /Egypt/
+/Egypt.zip
 
 # Generated local RDF output; never include it in version control.
 /data/
