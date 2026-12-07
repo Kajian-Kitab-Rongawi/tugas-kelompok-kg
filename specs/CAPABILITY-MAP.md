@@ -9,7 +9,7 @@ Status: **Amendment draft — pending team review.** The original map was approv
 | `queries` | [Draft spec](SPEC-queries.md): CQ1-CQ5 as named, parameterised `.rq` files, offline pytest tests on a fixture with rdflib, and an optional check against local Oxigraph. | data-pipeline |
 | `enrichment` | **New, planned:** link `hr:Skill` instances to an open KG (Wikidata, optionally ESCO) and add the external IRIs and selected attributes to the graph. Lookups run offline from a committed cache file; the network is used only by an explicit refresh command. | data-pipeline |
 | `shacl-validation` | **New, planned (advanced feature):** SHACL shapes for data quality, such as end date not before start date, at most one direct manager, no reporting cycles, and a project lead who also collaborates. Produces a validation report for the UI. Demo violations are injected into a separate demo graph and never into the source CSV. | data-pipeline |
-| `web-app` | **New, planned:** web UI and thin backend API offering entity search, an entity view (attributes, career timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), an embedded SPARQL console with the saved CQ queries, a relationship finder (CQ3 path search across `reportsTo`, `collaboratedOn`, and overlapping Employment), and a data-quality page showing the SHACL report. | queries, enrichment, shacl-validation |
+| `web-app` | **New, planned:** web UI and thin backend API offering entity search, an entity view (attributes, career timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), an embedded SPARQL console with the saved CQ queries, and a data-quality page showing the SHACL report. | queries, enrichment, shacl-validation |
 
 Build order: ontology → data-pipeline → queries, enrichment, shacl-validation (in parallel) → web-app. The web-app skeleton can begin early against the `ontology/examples/sample.ttl` fixture.
 
@@ -36,7 +36,7 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 - Hybrid data: [Egypt E-Commerce Simulation Dataset](https://www.kaggle.com/datasets/osamahegazy/egypt-e-commerce-simulation-dataset), Employees table only, for organisational structure (CC BY-SA 4.0; manual download, not committed); synthetic generator for Employment, Project, and Skill.
 - External enrichment links Skills, not Companies: the organisation and its prior employers are fictional, so they have no counterpart in a public KG.
 - No network access in automated tests. Enrichment tests read the committed cache; SHACL tests run pySHACL against local fixtures.
-- The "interactive explorer" is the `web-app` module. It embeds YASGUI as the SPARQL console; Oxigraph's built-in UI remains available for developers.
+- The "interactive explorer" is the `web-app` module. It plans to embed YASGUI as the SPARQL console, subject to dependency approval (open question 2); Oxigraph's built-in UI remains available for developers.
 - All repository documents, code, comments, and identifiers are in English.
 - Default to open-source components; document and meet the selected dataset's CC BY-SA 4.0 obligations.
 
@@ -45,6 +45,7 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 | Item | Trigger to build it |
 |---|---|
 | `cv-extraction` | A real need to ingest unstructured CVs |
+| `relationship-discovery` module (generic shortest path) | Paths across many relation types are needed at once |
 | Separate `succession-planning` module | Scoring weights need to be changed by a non-developer |
 | Reasoner / OWL inference | Property path performance becomes a problem, or the team chooses OWL reasoning as a second advanced feature |
 | GraphRAG (natural language to SPARQL) | Core Stream 1 features are complete and time remains; optional extra |
