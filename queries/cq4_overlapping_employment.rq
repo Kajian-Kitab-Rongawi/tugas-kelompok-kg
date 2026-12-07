@@ -1,0 +1,45 @@
+# CQ4: Whose work history overlaps in time with employee X at the same company?
+# Also CQ3's overlapping-work-history part, with ?other bound to employee Y.
+# Parameters: ?employee (Employee IRI, required)
+#             ?other    (Employee IRI, optional) restrict to one other employee
+#             ?asOf     (date, optional) end date for ongoing employment; defaults to today
+# Columns:    ?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths
+# One row per overlapping pair of Employment periods. Periods are inclusive, so a period
+# starting on another's last day overlaps for one day (0 whole months).
+
+PREFIX hr:   <https://example.org/hr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths
+WHERE {
+  # @params
+  VALUES (?employee ?other ?asOf) { (hr:gina UNDEF UNDEF) }
+
+  ?employee hr:hasEmployment ?mine .
+  ?mine hr:atCompany ?company ;
+        hr:startDate ?myStart .
+  OPTIONAL { ?mine hr:endDate ?myEndDate }
+
+  ?other hr:hasEmployment ?theirs ;
+         rdfs:label ?otherLabel .
+  ?theirs hr:atCompany ?company ;
+          hr:startDate ?theirStart .
+  OPTIONAL { ?theirs hr:endDate ?theirEndDate }
+  FILTER (?other != ?employee)
+
+  ?company rdfs:label ?companyLabel .
+
+  # Dates are compared here, so today must be an xsd:date, not the dateTime NOW() returns.
+  # It is built from NOW()'s lexical form because rdflib cannot cast dateTime to date.
+  BIND (COALESCE(?asOf, STRDT(SUBSTR(STR(NOW()), 1, 10), xsd:date)) AS ?today)
+  BIND (COALESCE(?myEndDate, ?today) AS ?myEnd)
+  BIND (COALESCE(?theirEndDate, ?today) AS ?theirEnd)
+  FILTER (?myStart <= ?theirEnd && ?theirStart <= ?myEnd)
+
+  BIND (IF(?myStart > ?theirStart, ?myStart, ?theirStart) AS ?overlapStart)
+  BIND (IF(?myEnd < ?theirEnd, ?myEnd, ?theirEnd) AS ?overlapEnd)
+  BIND ((YEAR(?overlapEnd) - YEAR(?overlapStart)) * 12 + MONTH(?overlapEnd) - MONTH(?overlapStart)
+        - IF(DAY(?overlapEnd) < DAY(?overlapStart), 1, 0) AS ?overlapMonths)
+}
+ORDER BY ?companyLabel ?overlapStart ?otherLabel
