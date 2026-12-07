@@ -72,7 +72,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?employee ?employeeLabel ?directManager ?isDirect
 WHERE {
   # @params
-  VALUES ?manager { hr:alice }
+  VALUES ?manager { hr:dana }
   ?employee hr:reportsTo+ ?manager ;
             rdfs:label ?employeeLabel ;
             hr:reportsTo ?directManager .
@@ -84,7 +84,8 @@ ORDER BY ?employeeLabel
 `queries/__init__.py` provides:
 
 - `load_query(name: str) -> str`: read `queries/<name>.rq`.
-- `bind_query(name: str, **params: rdflib.term.Node | str | int) -> str`: return the query with its `# @params` block replaced by the given values (serialised with `.n3()`), keeping `UNDEF` for omitted optional parameters. A `str` or `int` is wrapped in a `Literal`; an IRI is passed as a `URIRef`, and a typed literal such as a date as a `Literal`. Unknown or missing required parameter names raise `ValueError`.
+- `bind_query(name: str, **params: rdflib.term.Node | str | int) -> str`: return the named query bound by `bind_text`.
+- `bind_text(text: str, **params: rdflib.term.Node | str | int) -> str`: return the query text with its `# @params` block replaced by the given values (serialised with `.n3()`), keeping `UNDEF` for omitted optional parameters. A `str` or `int` is wrapped in a `Literal`; an IRI is passed as a `URIRef`, and a typed literal such as a date as a `Literal`. Unknown or missing required parameter names raise `ValueError`.
 
 Binding is placed inside `WHERE` rather than appended by rdflib's `initBindings`, because an appended `VALUES` would apply after `GROUP BY` in the aggregate queries (CQ2, CQ5). The `web-app` backend uses `bind_query` for its CQ endpoints.
 
@@ -122,6 +123,7 @@ tests/
   queries/
     conftest.py                      → Fixture graph loading
     fixtures/people.ttl              → Hand-authored fictional graph for query tests
+    test_fixture.py                  → Fixture obeys ontology terms, domains/ranges, and invariants
     test_binding.py                  → Parameter block parsing and binding
     test_cq1.py ... test_cq5.py      → Expected rows per CQ
     test_oxigraph_smoke.py           → Optional check, skipped without HR_OXIGRAPH_ENDPOINT

@@ -1,0 +1,18 @@
+# CQ1: Who reports directly or indirectly to a given manager?
+# Parameters: ?manager (Employee IRI, required)
+# Columns:    ?employee ?employeeLabel ?directManager ?isDirect
+
+PREFIX hr:   <https://example.org/hr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?employee ?employeeLabel ?directManager ?isDirect
+WHERE {
+  # @params
+  VALUES ?manager { hr:dana }
+
+  ?employee hr:reportsTo+ ?manager ;
+            hr:reportsTo ?directManager ;
+            rdfs:label ?employeeLabel .
+  BIND (?directManager = ?manager AS ?isDirect)
+}
+ORDER BY ?employeeLabel
