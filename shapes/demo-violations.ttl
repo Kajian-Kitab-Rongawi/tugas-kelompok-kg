@@ -1,0 +1,63 @@
+# Fictional demo data for the data-quality page (specs/SPEC-shacl-validation.md, "Demo graph").
+# Exactly one deliberate problem per catalogue shape. Merged in memory only (validate_graph demo=True);
+# never write these triples into the source CSV, data/generated/hr.ttl, or the Oxigraph default graph.
+
+@prefix hr:   <https://example.org/hr#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+hr:demoCompany a hr:Company ; rdfs:label "Demo Company" .
+
+# EmploymentDatesShape: the Employment ends before it starts.
+hr:demoAlice a hr:Employee ; rdfs:label "Demo Alice" ; hr:hasEmployment hr:demoBadDates .
+hr:demoBadDates a hr:Employment ;
+    hr:atCompany hr:demoCompany ;
+    hr:startDate "2024-05-01"^^xsd:date ;
+    hr:endDate "2023-05-01"^^xsd:date .
+
+# EmploymentCompanyShape: the Employment has no Company.
+hr:demoBob a hr:Employee ; rdfs:label "Demo Bob" ; hr:hasEmployment hr:demoNoCompany .
+hr:demoNoCompany a hr:Employment ;
+    hr:startDate "2022-01-01"^^xsd:date ;
+    hr:endDate "2022-12-31"^^xsd:date .
+
+# EmploymentOwnerShape: no employee owns this Employment.
+hr:demoOrphanJob a hr:Employment ;
+    hr:atCompany hr:demoCompany ;
+    hr:startDate "2021-03-01"^^xsd:date ;
+    hr:endDate "2021-09-30"^^xsd:date .
+
+# EmploymentFlagsShape: the Employment has two job titles.
+hr:demoCara a hr:Employee ; rdfs:label "Demo Cara" ; hr:hasEmployment hr:demoTwoTitles .
+hr:demoTwoTitles a hr:Employment ;
+    hr:atCompany hr:demoCompany ;
+    hr:startDate "2020-01-01"^^xsd:date ;
+    hr:endDate "2020-12-31"^^xsd:date ;
+    hr:jobTitle "Analyst" , "Senior Analyst" .
+
+# ReportsToShape: the employee has two direct managers.
+hr:demoDan a hr:Employee ; rdfs:label "Demo Dan" ; hr:reportsTo hr:demoAlice , hr:demoBob .
+
+# NoReportingCycleShape: the employee reports to themself.
+hr:demoEve a hr:Employee ; rdfs:label "Demo Eve" ; hr:reportsTo hr:demoEve .
+
+# ProjectLeadShape: the lead does not collaborate on the project.
+hr:demoProject a hr:Project ; rdfs:label "Demo Project" ; hr:hasLead hr:demoAlice .
+
+# KeyPositionShape: a key position without required skills.
+hr:demoKeyPosition a hr:Position ; rdfs:label "Demo Key Position" ; hr:isKeyPosition true .
+
+# LabelShape: an organisational unit without a name.
+hr:demoUnit a hr:OrgUnit .
+
+# SingleCurrentPositionShape (Warning): two current Employments carry a Position.
+hr:demoRole a hr:Position ; rdfs:label "Demo Role" .
+hr:demoGus a hr:Employee ; rdfs:label "Demo Gus" ; hr:hasEmployment hr:demoGusJobA , hr:demoGusJobB .
+hr:demoGusJobA a hr:Employment ;
+    hr:atCompany hr:demoCompany ;
+    hr:startDate "2023-01-01"^^xsd:date ;
+    hr:hasPosition hr:demoRole .
+hr:demoGusJobB a hr:Employment ;
+    hr:atCompany hr:demoCompany ;
+    hr:startDate "2024-01-01"^^xsd:date ;
+    hr:hasPosition hr:demoRole .
