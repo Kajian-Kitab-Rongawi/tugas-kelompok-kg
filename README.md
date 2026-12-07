@@ -17,6 +17,7 @@ A Knowledge Graph course project that models organizational structure, employmen
 | [Ontology spec](specs/SPEC-ontology.md) | Approved RDF schema and ontology acceptance criteria |
 | [Data-pipeline spec](specs/SPEC-data-pipeline.md) | Approved source mapping and pipeline contract |
 | [Queries spec](specs/SPEC-queries.md) | Draft query definitions for CQ1-CQ5 |
+| [SHACL validation spec](specs/SPEC-shacl-validation.md) | Draft data-quality shapes and validation report |
 | [Data-pipeline plan](tasks/plan.md) | Active implementation task breakdown |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
 | [Query guide](docs/queries.md) | Query catalogue, parameters, and example results |
