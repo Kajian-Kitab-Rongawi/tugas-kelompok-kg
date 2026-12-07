@@ -32,3 +32,6 @@ jobs:
 
       - name: Test queries
         run: python -m pytest tests/queries -v
+
+      - name: Test SHACL validation
+        run: python -m pytest tests/validation -v
