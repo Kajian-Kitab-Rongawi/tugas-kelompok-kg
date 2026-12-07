@@ -80,3 +80,9 @@ def test_only_projects_both_employees_joined_are_returned(run):
 
 def test_no_shared_project_returns_no_rows(run):
     assert _projects(run, HR.hugo, HR.ivan) == []
+
+
+def test_same_employee_is_their_own_common_manager_at_distance_zero(run):
+    managers, chains = _path(run, HR.gina, HR.gina)
+    assert managers == {HR.gina}
+    assert chains == {"X": [(HR.gina, 0)], "Y": [(HR.gina, 0)]}

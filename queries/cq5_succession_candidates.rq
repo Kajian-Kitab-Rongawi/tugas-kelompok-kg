@@ -12,6 +12,7 @@
 
 PREFIX hr:   <https://example.org/hr#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
 
 SELECT ?candidate ?candidateLabel ?matchedSkills ?requiredSkills
        (SUM(?months) AS ?managerialMonths)
@@ -21,6 +22,9 @@ SELECT ?candidate ?candidateLabel ?matchedSkills ?requiredSkills
 WHERE {
   # @params
   VALUES (?position ?asOf) { (hr:headOfEngineering UNDEF) }
+  # Effective ?asOf as an xsd:date (spec: Months and dates). Built from NOW()'s lexical
+  # form because rdflib cannot cast dateTime to date and would silently drop months.
+  BIND (COALESCE(?asOf, STRDT(SUBSTR(STR(NOW()), 1, 10), xsd:date)) AS ?asOfDate)
 
   ?position hr:isKeyPosition true .
 
@@ -72,8 +76,7 @@ WHERE {
                 hr:startDate ?mStart .
     OPTIONAL { ?managerial hr:endDate ?mEndDate }
   }
-  # NOW() is a dateTime; only its YEAR/MONTH/DAY are used, so no cast to xsd:date is needed.
-  BIND (COALESCE(?mEndDate, ?asOf, NOW()) AS ?mEnd)
+  BIND (COALESCE(?mEndDate, ?asOfDate) AS ?mEnd)
   BIND (IF(BOUND(?mStart),
            (YEAR(?mEnd) - YEAR(?mStart)) * 12 + MONTH(?mEnd) - MONTH(?mStart)
              - IF(DAY(?mEnd) < DAY(?mStart), 1, 0),

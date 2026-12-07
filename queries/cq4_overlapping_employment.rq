@@ -3,38 +3,39 @@
 # Parameters: ?employee (Employee IRI, required)
 #             ?other    (Employee IRI, optional) restrict to one other employee
 #             ?asOf     (date, optional) end date for ongoing employment; defaults to today
-# Columns:    ?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths
-# One row per overlapping pair of Employment periods. Periods are inclusive, so a period
+# Columns:    ?employment ?otherEmployment ?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths
+# One row per overlapping pair of Employment periods, identified by ?employment and
+# ?otherEmployment. Periods are inclusive, so a period
 # starting on another's last day overlaps for one day (0 whole months).
 
 PREFIX hr:   <https://example.org/hr#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
 
-SELECT ?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths
+SELECT ?employment ?otherEmployment ?other ?otherLabel ?company ?companyLabel ?overlapStart ?overlapEnd ?overlapMonths
 WHERE {
   # @params
   VALUES (?employee ?other ?asOf) { (hr:gina UNDEF UNDEF) }
+  # Effective ?asOf as an xsd:date (spec: Months and dates). Built from NOW()'s lexical
+  # form because rdflib cannot cast dateTime to date and would silently drop months.
+  BIND (COALESCE(?asOf, STRDT(SUBSTR(STR(NOW()), 1, 10), xsd:date)) AS ?asOfDate)
 
-  ?employee hr:hasEmployment ?mine .
-  ?mine hr:atCompany ?company ;
+  ?employee hr:hasEmployment ?employment .
+  ?employment hr:atCompany ?company ;
         hr:startDate ?myStart .
-  OPTIONAL { ?mine hr:endDate ?myEndDate }
+  OPTIONAL { ?employment hr:endDate ?myEndDate }
 
-  ?other hr:hasEmployment ?theirs ;
+  ?other hr:hasEmployment ?otherEmployment ;
          rdfs:label ?otherLabel .
-  ?theirs hr:atCompany ?company ;
+  ?otherEmployment hr:atCompany ?company ;
           hr:startDate ?theirStart .
-  OPTIONAL { ?theirs hr:endDate ?theirEndDate }
+  OPTIONAL { ?otherEmployment hr:endDate ?theirEndDate }
   FILTER (?other != ?employee)
 
   ?company rdfs:label ?companyLabel .
 
-  # Dates are compared here, so today must be an xsd:date, not the dateTime NOW() returns.
-  # It is built from NOW()'s lexical form because rdflib cannot cast dateTime to date.
-  BIND (COALESCE(?asOf, STRDT(SUBSTR(STR(NOW()), 1, 10), xsd:date)) AS ?today)
-  BIND (COALESCE(?myEndDate, ?today) AS ?myEnd)
-  BIND (COALESCE(?theirEndDate, ?today) AS ?theirEnd)
+  BIND (COALESCE(?myEndDate, ?asOfDate) AS ?myEnd)
+  BIND (COALESCE(?theirEndDate, ?asOfDate) AS ?theirEnd)
   FILTER (?myStart <= ?theirEnd && ?theirStart <= ?myEnd)
 
   BIND (IF(?myStart > ?theirStart, ?myStart, ?theirStart) AS ?overlapStart)

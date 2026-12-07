@@ -91,3 +91,11 @@ def test_rows_are_ordered_by_company_then_start_then_name(run):
     keys = [(row["companyLabel"], row["overlapStart"], row["otherLabel"]) for row in rows]
     assert keys == sorted(keys)
     assert keys[0] == ("Acme Systems", date(2017, 1, 1), "Frank Osei")
+
+
+def test_rows_identify_the_employment_pair(run):
+    rows = _cq4(run, HR.gina, other=HR.ivan)
+    assert [(row["employment"], row["otherEmployment"]) for row in rows] == [
+        (HR.ginaAcme, HR.ivanAcmeSecond),
+        (HR.ginaCurrent, HR.ivanCurrent),
+    ]
