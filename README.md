@@ -6,7 +6,7 @@ A Knowledge Graph course project that models organizational structure, employmen
 
 - **Coding agents:** read [AGENTS.md](AGENTS.md) for project rules and the current work gate.
 - **Project structure and build order:** see the [capability map](specs/CAPABILITY-MAP.md).
-- **Current handoff:** the ontology module is implemented; the [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and Tasks 0-1 are complete. Task 2 is next. The [queries spec](specs/SPEC-queries.md) is drafted and in review, and the capability map has a Stream 1 amendment in review.
+- **Current handoff:** the ontology module is implemented; the [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and Tasks 0-1 are complete. Task 2 is next. The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map has a Stream 1 amendment in review.
 
 ## Documentation
 
@@ -19,6 +19,7 @@ A Knowledge Graph course project that models organizational structure, employmen
 | [Queries spec](specs/SPEC-queries.md) | Draft query definitions for CQ1-CQ5 |
 | [Data-pipeline plan](tasks/plan.md) | Active implementation task breakdown |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
+| [Query guide](docs/queries.md) | Query catalogue, parameters, and example results |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived implementation notes |
 
