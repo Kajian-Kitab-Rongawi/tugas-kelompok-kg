@@ -26,8 +26,8 @@ Use the commands in each module spec. The [ontology spec](specs/SPEC-ontology.md
 ## Project rules
 
 - Trace every new term to at least one CQ1-CQ5; update the coverage table in [`docs/ontology.md`](docs/ontology.md).
-- No reasoner and no network at test time. SHACL runs only in the `shacl-validation` module, offline against local fixtures, and only after that module's spec is approved.
-- Never commit real HR data, PII, or the Kaggle dataset.
+- No reasoner and no network at test time. pySHACL runs offline: as the pipeline's conformance gate and in the `shacl-validation` module, always against local shapes and fixtures.
+- Never commit real HR data, PII, the Wikidata snapshot, or the generated graph.
 - Keep `tasks/` active-only; archive completed task files under [`docs/archive/tasks/`](docs/archive/tasks/).
 - Do not add a dependency without approval; see the `Boundaries` section of the active module spec.
 - Change the spec first when a decision changes, then the code.

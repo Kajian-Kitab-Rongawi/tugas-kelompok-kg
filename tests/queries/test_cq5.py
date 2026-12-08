@@ -1,6 +1,6 @@
 """CQ5: who are the internal succession candidates for a key position?"""
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 from rdflib import Literal, Namespace
 
@@ -60,6 +60,6 @@ def test_non_key_position_has_no_candidates(run):
 def test_unbound_as_of_measures_ongoing_managerial_employment_to_today(run):
     rows = run("cq5_succession_candidates", position=HR.headOfEngineering)
     frank = next(row for row in rows if row["candidate"] == HR.frank)
-    today = date.today()
+    today = datetime.now(timezone.utc).date()
     expected = (today.year - 2019) * 12 + today.month - 5 - (today.day < 15)
     assert frank["managerialMonths"] == expected

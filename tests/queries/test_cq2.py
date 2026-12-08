@@ -1,6 +1,6 @@
 """CQ2: who has worked at company Y with at least N years of experience, or in a given role?"""
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 from rdflib import Literal, Namespace
 
@@ -80,7 +80,7 @@ def test_rows_carry_labels_and_are_ordered_by_total_then_label(run):
 
 def test_unbound_as_of_measures_ongoing_employment_to_today(run):
     # Guards against a silent 0: rdflib cannot cast NOW() to xsd:date.
-    today = date.today()
+    today = datetime.now(timezone.utc).date()
     start = date(2022, 1, 1)
     expected = (today.year - start.year) * 12 + today.month - start.month - (today.day < start.day)
     rows = run("cq2_company_experience", company=HR.acmeSystems)
