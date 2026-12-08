@@ -162,6 +162,13 @@
       "skillPath": "skills/spec-driven-development/SKILL.md",
       "computedHash": "504a76654a492c1ec1fa0e1c59387b8b2969fe2319191cd298c4e3482cf2582a"
     },
+    "structurizr-dsl": {
+      "source": "fedemagnani/structurizr-dsl",
+      "commit": "e7db9787192db1968fc07f2a15ac4df17d4c80cf",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "771b2a1b1dbaae8a538707721c61086896a479fe8dce4d3128ce821d8947bd50"
+    },
     "test-driven-development": {
       "source": "addyosmani/agent-skills",
       "commit": "39b723ceebf81474d0557c1fecd01eddab585563",
