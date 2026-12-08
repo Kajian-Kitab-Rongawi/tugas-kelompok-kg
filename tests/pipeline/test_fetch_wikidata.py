@@ -11,6 +11,7 @@ import pytest
 
 from pipeline.fetch_wikidata import ENDPOINT, build_query, fetch_wikidata, main
 
+ENTITY = "http://www.wikidata.org/entity/"
 COLUMNS = (
     "person",
     "personLabel",
@@ -85,6 +86,8 @@ def test_build_query_uses_required_properties_and_limit():
     ):
         assert fragment in query
     assert "LIMIT 25" in query
+    # ORDER BY makes WDQS sort the whole join and time out (HTTP 504).
+    assert "ORDER BY" not in query
 
 
 @pytest.mark.parametrize("limit", [0, -1])
@@ -167,6 +170,29 @@ def test_fetch_writes_nothing_on_non_2xx_status(monkeypatch, tmp_path):
         fetch_wikidata(1, output)
 
     assert not output.exists()
+
+
+def test_sorts_rows_by_person_company_and_dates(monkeypatch, tmp_path):
+    body = (
+        "person,personLabel,personLinkedIn,company,companyLabel,companyLinkedIn,"
+        "startDate,endDate,roleLabel\r\n"
+        f"{ENTITY}Q2,Bob,bob,{ENTITY}Q2001,Acme,acme,2020-01-01,,Engineer\r\n"
+        f"{ENTITY}Q1,Alice,alice,{ENTITY}Q2002,Beta,beta,2019-01-01,2021-01-01,Analyst\r\n"
+        f"{ENTITY}Q1,Alice,alice,{ENTITY}Q2001,Acme,acme,2021-01-01,,Senior Analyst\r\n"
+    )
+    patch_urlopen(monkeypatch, FakeResponse(payload=body.encode("utf-8")))
+    output = tmp_path / "snapshot.csv"
+
+    fetch_wikidata(1, output)
+
+    lines = output.read_bytes().decode("utf-8").splitlines()
+    assert lines[0].startswith("person,")
+    assert [(line.split(",")[0], line.split(",")[3]) for line in lines[1:]] == [
+        (f"{ENTITY}Q1", f"{ENTITY}Q2001"),
+        (f"{ENTITY}Q1", f"{ENTITY}Q2002"),
+        (f"{ENTITY}Q2", f"{ENTITY}Q2001"),
+    ]
+    assert output.read_bytes().endswith(b"\r\n")
 
 
 def test_cli_writes_to_output_flag(monkeypatch, tmp_path):

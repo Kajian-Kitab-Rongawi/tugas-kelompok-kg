@@ -48,9 +48,10 @@ SELECT ?person ?personLabel ?personLinkedIn ?company ?companyLabel ?companyLinke
   }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
-ORDER BY ?person ?company ?startDate ?endDate
 LIMIT 2000
 ```
+
+- The query is deliberately unordered. WDQS sorts the whole employer join for an `ORDER BY`, which exceeds its query timeout and returns HTTP 504. The fetcher instead sorts the downloaded rows by `person`, `company`, `startDate`, `endDate` before writing, so the snapshot order stays deterministic without putting the sort on the endpoint.
 
 - The endpoint is queried on demand only. The result is frozen to a local UTF-8 CSV snapshot before any build; the builder never contacts the network.
 
@@ -63,7 +64,7 @@ LIMIT 2000
 - Runs the scoped SPARQL query above with:
   - `--limit` (default `2000`) — row cap passed to the query;
   - `--output` (default `data/raw/wikidata_linkedin.csv`) — snapshot path.
-- Writes a UTF-8, comma-delimited CSV with a header row and creates the output directory when missing. A non-2xx response or a transport error fails with an actionable message; nothing is written on failure.
+- Writes a UTF-8, comma-delimited CSV with a header row, sorted by `person`, `company`, `startDate`, `endDate`, and creates the output directory when missing. A non-2xx response or a transport error fails with an actionable message; nothing is written on failure.
 - Never runs during `pytest`, CI, or the offline build. It is a manual, explicit command.
 - The snapshot directory `data/raw/` is inside the git-ignored `data/` tree.
 

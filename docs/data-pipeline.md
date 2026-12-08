@@ -40,17 +40,18 @@ SELECT ?person ?personLabel ?personLinkedIn ?company ?companyLabel ?companyLinke
   }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
-ORDER BY ?person ?company ?startDate ?endDate
 LIMIT 2000
 ```
 
-### Known limitation: live fetch
+The query is deliberately unordered: WDQS sorts the whole employer join for an `ORDER BY`, exceeds its query timeout, and returns HTTP 504. The fetcher sorts the downloaded rows by `person`, `company`, `startDate`, `endDate` before writing, so snapshots stay deterministic without putting the sort on the endpoint.
 
-The trailing `ORDER BY` makes WDQS sort the whole employer join, which exceeds the service's query time limit and returns **HTTP 504 Gateway Timeout** (observed 2026-12-08 with a live fetch). The query is also expensive enough that any live fetch needs a generous client timeout.
+The fetcher must send `Accept: text/csv` and must **not** add a `format` parameter — with `format=csv` WDQS returns SPARQL XML instead, which the reader rejects.
 
-A live fetch also has to send `Accept: text/csv`; adding a `format=csv` parameter makes WDQS return SPARQL XML instead, which the reader rejects.
+### Known limitation: `P39` coverage
 
-Because the live fetch cannot complete against WDQS, the end-to-end verification below used a **hand-authored, fictional snapshot** (the same nine-column contract) copied to `data/raw/wikidata_linkedin.csv`. The fetcher code path itself was exercised separately against WDQS: without the `ORDER BY` the identical query returns valid `text/csv` in under a minute. Fixing this needs a spec change (remove `ORDER BY` and sort rows locally, or bound the query), so it is recorded here rather than applied.
+`pq:P39` on employer statements is sparse. A live snapshot at `--limit 2000` returned 2000 sorted rows with **zero** non-empty `roleLabel` (checked 2026-12-08). Because Positions are derived from `roleLabel`, the builder then fails its precondition: *"the snapshot yields no Position … increase --limit."*
+
+This is a data-coverage problem in the approved contract, not a bug in the fetcher. Resolving it needs a spec decision — for example, relaxing the no-Position precondition, or deriving Positions from another source. Until then, the end-to-end verification below runs against the fictional fixture snapshot.
 
 ## Snapshot contract
 
@@ -116,7 +117,8 @@ Run against the fictional snapshot in local Oxigraph (`oxigraph:0.5.13`):
 
 | Check | Result |
 |---|---|
-| `pytest tests/pipeline` | 98 passed, offline |
+| Live fetch (`--limit 2000`) | 2000 sorted rows, `text/csv`, ~11s (0 `roleLabel` — see `P39` limitation) |
+| `pytest tests/pipeline` | 99 passed, offline |
 | pySHACL conformance | 0 violations, 0 warnings |
 | Byte stability | identical Turtle across `PYTHONHASHSEED=1/2/3` |
 | Load twice | 92 triples after each load — replaced, not appended |
