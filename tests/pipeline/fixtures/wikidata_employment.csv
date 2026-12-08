@@ -1,0 +1,8 @@
+person,personLabel,personLinkedIn,company,companyLabel,companyLinkedIn,startDate,endDate,roleLabel
+http://www.wikidata.org/entity/Q1001,Alice Example,alice-example,http://www.wikidata.org/entity/Q2001,Acme Analytics,acme-analytics,2018-03-01,2020-06-30,Data Analyst
+http://www.wikidata.org/entity/Q1001,Alice Example,alice-example,http://www.wikidata.org/entity/Q2001,Acme Analytics,acme-analytics,2020-07-01,,Senior Data Analyst
+http://www.wikidata.org/entity/Q1002,Bob Example,bob-example,http://www.wikidata.org/entity/Q2001,Acme Analytics,acme-analytics,2019-01-15,,Engineer
+http://www.wikidata.org/entity/Q1002,Bob Example,bob-example,http://www.wikidata.org/entity/Q2001,Acme Analytics,acme-analytics,2019-01-15,,
+http://www.wikidata.org/entity/Q1003,Carol Example,carol-example,http://www.wikidata.org/entity/Q2001,Acme Analytics,acme-analytics,2021-09-01,2023-12-31,
+http://www.wikidata.org/entity/Q1003,Carol Example,carol-example,http://www.wikidata.org/entity/Q2001,Acme Analytics,acme-analytics,2021-09-01,2023-12-31,Engineer
+http://www.wikidata.org/entity/Q1004,Dave Example,dave-example,http://www.wikidata.org/entity/Q2002,Beta Works,beta-works,2017-05-01,,Designer

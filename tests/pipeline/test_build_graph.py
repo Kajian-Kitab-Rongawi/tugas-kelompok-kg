@@ -1,124 +1,381 @@
+"""Offline tests for the Wikidata snapshot parser and normalizer.
+
+The fixture is hand-authored and fictional; its Q-IDs are never dereferenced.
+Nothing here imports ``fetch_wikidata`` or touches the network.
+"""
+
 import csv
 from pathlib import Path
 
 import pytest
 
-from pipeline.build_graph import read_employee_csv
+from pipeline.build_graph import normalize_rows, read_wikidata_csv
 
-FIXTURE = Path(__file__).parent / "fixtures" / "employees.csv"
+FIXTURE = Path(__file__).parent / "fixtures" / "wikidata_employment.csv"
 HEADERS = (
-    "employee_id",
-    "full_name",
-    "department",
-    "job_title",
-    "salary",
-    "hire_date",
-    "manager_id",
-    "city",
-    "is_acActiveive",
+    "person",
+    "personLabel",
+    "personLinkedIn",
+    "company",
+    "companyLabel",
+    "companyLinkedIn",
+    "startDate",
+    "endDate",
+    "roleLabel",
 )
-ALLOWED_FIELDS = {
-    "employee_id",
-    "full_name",
-    "department",
-    "job_title",
-    "hire_date",
-    "manager_id",
-    "is_acActiveive",
-}
+REQUIRED_NON_EMPTY = HEADERS[:7]
+ENTITY = "http://www.wikidata.org/entity/"
 
 
 def fixture_rows():
-    with FIXTURE.open(encoding="ascii", newline="") as source:
-        return list(csv.DictReader(source, delimiter=";"))
+    with FIXTURE.open(encoding="utf-8", newline="") as source:
+        return list(csv.DictReader(source))
 
 
-def write_csv(tmp_path, rows, headers=HEADERS):
-    path = tmp_path / "employees.csv"
-    with path.open("w", encoding="ascii", newline="") as destination:
+def write_csv(tmp_path, rows, headers=HEADERS, name="snapshot.csv"):
+    path = tmp_path / name
+    with path.open("w", encoding="utf-8", newline="") as destination:
         writer = csv.DictWriter(
-            destination, fieldnames=headers, delimiter=";", extrasaction="ignore"
+            destination, fieldnames=headers, extrasaction="ignore"
         )
         writer.writeheader()
         writer.writerows(rows)
     return path
 
 
-def test_reads_fictional_fixture_and_three_level_reporting_chain():
-    rows = read_employee_csv(FIXTURE)
+def write_text(tmp_path, text, name="snapshot.csv"):
+    path = tmp_path / name
+    path.write_text(text, encoding="utf-8")
+    return path
 
-    assert [row["employee_id"] for row in rows] == ["E001", "E002", "E003"]
-    assert [row["manager_id"] for row in rows] == ["", "E001", "E002"]
-    assert rows[2]["is_acActiveive"] == "Not_Active"
-    assert set(rows[0]) == ALLOWED_FIELDS
+
+def one_row(**overrides):
+    row = {
+        "person": f"{ENTITY}Q1001",
+        "personLabel": "Alice Example",
+        "personLinkedIn": "alice-example",
+        "company": f"{ENTITY}Q2001",
+        "companyLabel": "Acme Analytics",
+        "companyLinkedIn": "acme-analytics",
+        "startDate": "2018-03-01",
+        "endDate": "2020-06-30",
+        "roleLabel": "Data Analyst",
+    }
+    row.update(overrides)
+    return row
+
+
+def run_normalize(tmp_path, rows):
+    return normalize_rows(read_wikidata_csv(write_csv(tmp_path, rows)))
+
+
+# --- reading ---------------------------------------------------------------
+
+
+def test_reads_fictional_fixture_with_the_nine_columns():
+    rows = read_wikidata_csv(FIXTURE)
+
+    assert len(rows) == 7
+    assert set(rows[0]) == set(HEADERS)
+    assert rows[0]["personLabel"] == "Alice Example"
+    assert rows[1]["endDate"] == ""
+    assert all(row["person"].startswith(ENTITY) for row in rows)
+
+
+def test_trims_surrounding_whitespace(tmp_path):
+    path = write_text(
+        tmp_path,
+        ",".join(HEADERS)
+        + "\n"
+        + f"  {ENTITY}Q1 , Alice Example , alice , {ENTITY}Q2 , Acme , acme ,"
+        " 2018-03-01 , , Analyst \n",
+    )
+
+    rows = read_wikidata_csv(path)
+
+    assert rows[0]["person"] == f"{ENTITY}Q1"
+    assert rows[0]["personLabel"] == "Alice Example"
+    assert rows[0]["roleLabel"] == "Analyst"
+
+
+def test_ignores_surplus_columns(tmp_path):
+    path = write_text(
+        tmp_path,
+        ",".join(HEADERS)
+        + ",notes\n"
+        + f"{ENTITY}Q1001,Alice Example,alice,{ENTITY}Q2001,Acme,acme,"
+        "2018-03-01,,Analyst,ignored\n",
+    )
+
+    rows = read_wikidata_csv(path)
+
+    assert set(rows[0]) == set(HEADERS)
+    assert "notes" not in rows[0]
+
+
+def test_rejects_missing_required_header(tmp_path):
+    headers = tuple(h for h in HEADERS if h != "roleLabel")
+    path = write_csv(tmp_path, [one_row()], headers=headers)
+
+    with pytest.raises(ValueError, match="row 1.*header.*roleLabel"):
+        read_wikidata_csv(path)
+
+
+def test_rejects_duplicate_header_names(tmp_path):
+    path = write_text(
+        tmp_path,
+        "person,personLabel,personLinkedIn,company,companyLabel,companyLinkedIn,"
+        "startDate,endDate,roleLabel,personLabel\n"
+        f"{ENTITY}Q1,Alice,alice,{ENTITY}Q2,Acme,acme,2018-03-01,,\n",
+    )
+
+    with pytest.raises(ValueError, match="row 1.*header.*duplicate"):
+        read_wikidata_csv(path)
+
+
+def test_rejects_row_with_more_values_than_headers(tmp_path):
+    path = write_text(
+        tmp_path,
+        ",".join(HEADERS) + "\n"
+        f"{ENTITY}Q1,Alice,alice,{ENTITY}Q2,Acme,acme,2018-03-01,,,surplus\n",
+    )
+
+    with pytest.raises(ValueError, match="row 2.*CSV row.*more values"):
+        read_wikidata_csv(path)
+
+
+@pytest.mark.parametrize("field", REQUIRED_NON_EMPTY)
+def test_rejects_empty_required_value_with_row_and_field(tmp_path, field):
+    path = write_csv(tmp_path, [one_row(), one_row(**{field: "   "})])
+
+    with pytest.raises(ValueError, match=rf"row 3.*field '{field}'"):
+        read_wikidata_csv(path)
+
+
+@pytest.mark.parametrize("field", ("person", "company"))
+@pytest.mark.parametrize(
+    "value",
+    [
+        "not-a-uri",
+        f"{ENTITY}Q0",
+        f"{ENTITY}Q01",
+        f"{ENTITY}abc",
+        "http://www.wikidata.org/entity/Q1001/extra",
+    ],
+)
+def test_rejects_malformed_entity_uri(tmp_path, field, value):
+    path = write_csv(tmp_path, [one_row(**{field: value})])
+
+    with pytest.raises(ValueError, match=rf"row 2.*field '{field}'.*Q-ID"):
+        read_wikidata_csv(path)
 
 
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("employee_id", "  "),
-        ("full_name", "  "),
-        ("department", "  "),
-        ("job_title", "  "),
+        ("startDate", "01/03/2018"),
+        ("startDate", "2018-13-01"),
+        ("startDate", "2018-02-30"),
+        ("startDate", "March 2018"),
+        ("startDate", "2018"),
+        ("endDate", "2020/06/30"),
+        ("endDate", "2020-06-31"),
     ],
 )
-def test_rejects_empty_required_values_with_row_and_field(tmp_path, field, value):
-    rows = fixture_rows()
-    rows[1][field] = value
-    path = write_csv(tmp_path, rows)
+def test_rejects_invalid_dates_with_row_and_field(tmp_path, field, value):
+    path = write_csv(tmp_path, [one_row(**{field: value})])
 
-    with pytest.raises(ValueError, match=rf"row 3.*field '{field}'"):
-        read_employee_csv(path)
+    with pytest.raises(ValueError, match=rf"row 2.*field '{field}'"):
+        read_wikidata_csv(path)
 
 
-def test_rejects_missing_required_header(tmp_path):
-    rows = fixture_rows()
-    path = write_csv(tmp_path, rows, headers=tuple(h for h in HEADERS if h != "department"))
+def test_rejects_start_after_end(tmp_path):
+    path = write_csv(
+        tmp_path, [one_row(startDate="2021-01-01", endDate="2020-12-31")]
+    )
 
-    with pytest.raises(ValueError, match="header.*department"):
-        read_employee_csv(path)
-
-
-def test_rejects_duplicate_employee_id_with_row_and_field(tmp_path):
-    rows = fixture_rows()
-    rows[1]["employee_id"] = "E001"
-    path = write_csv(tmp_path, rows)
-
-    with pytest.raises(ValueError, match=r"row 3.*field 'employee_id'.*duplicate"):
-        read_employee_csv(path)
+    with pytest.raises(ValueError, match="row 2.*field 'endDate'.*before"):
+        read_wikidata_csv(path)
 
 
-def test_rejects_invalid_date_with_row_and_field(tmp_path):
-    rows = fixture_rows()
-    rows[1]["hire_date"] = "31/02/2021"
-    path = write_csv(tmp_path, rows)
+def test_accepts_date_time_values(tmp_path):
+    path = write_csv(
+        tmp_path,
+        [
+            one_row(
+                startDate="2018-03-01T09:30:00Z",
+                endDate="2020-06-30T23:59:59+07:00",
+            )
+        ],
+    )
 
-    with pytest.raises(ValueError, match=r"row 3.*field 'hire_date'"):
-        read_employee_csv(path)
+    rows = read_wikidata_csv(path)
 
-
-def test_rejects_invalid_status_with_row_and_field(tmp_path):
-    rows = fixture_rows()
-    rows[1]["is_acActiveive"] = "On leave"
-    path = write_csv(tmp_path, rows)
-
-    with pytest.raises(ValueError, match=r"row 3.*field 'is_acActiveive'"):
-        read_employee_csv(path)
+    assert rows[0]["startDate"] == "2018-03-01T09:30:00Z"
 
 
-def test_rejects_unresolved_manager_with_row_and_field(tmp_path):
-    rows = fixture_rows()
-    rows[1]["manager_id"] = "E999"
-    path = write_csv(tmp_path, rows)
-
-    with pytest.raises(ValueError, match=r"row 3.*field 'manager_id'.*unresolved"):
-        read_employee_csv(path)
+# --- normalization ---------------------------------------------------------
 
 
-def test_rejects_reporting_cycle_with_row_and_field(tmp_path):
-    rows = fixture_rows()
-    rows[0]["manager_id"] = "E003"
-    path = write_csv(tmp_path, rows)
+def test_dates_reduce_to_iso_date():
+    rows = [
+        one_row(startDate="2018-03-01T09:30:00Z", endDate="2020-06-30T23:59:59Z")
+    ]
 
-    with pytest.raises(ValueError, match=r"row 2.*field 'manager_id'.*cycle"):
-        read_employee_csv(path)
+    record = normalize_rows(rows)[0]
+
+    assert record["startDate"] == "2018-03-01"
+    assert record["endDate"] == "2020-06-30"
+
+
+def test_date_and_date_time_inputs_normalize_identically():
+    as_dates = normalize_rows([one_row()])
+    as_date_times = normalize_rows(
+        [
+            one_row(
+                startDate="2018-03-01T00:00:00Z",
+                endDate="2020-06-30T00:00:00Z",
+            )
+        ]
+    )
+
+    assert as_date_times[0]["startDate"] == as_dates[0]["startDate"]
+    assert as_date_times[0]["endDate"] == as_dates[0]["endDate"]
+
+
+def test_ongoing_employment_keeps_empty_end_date():
+    record = normalize_rows([one_row(endDate="")])[0]
+
+    assert record["endDate"] == ""
+
+
+def test_adds_qid_derived_fields_and_employment_key():
+    record = normalize_rows([one_row()])[0]
+
+    assert record["personQID"] == "Q1001"
+    assert record["companyQID"] == "Q2001"
+    assert record["employmentKey"] == "employment-Q1001-Q2001-20180301-20200630"
+
+
+def test_ongoing_employment_key_ends_with_ongoing():
+    record = normalize_rows([one_row(endDate="")])[0]
+
+    assert record["employmentKey"] == "employment-Q1001-Q2001-20180301-ongoing"
+
+
+def test_deduplicates_on_person_company_dates():
+    rows = normalize_rows(
+        [
+            one_row(roleLabel="Engineer"),
+            one_row(roleLabel=""),
+            one_row(roleLabel="Senior Engineer"),
+        ]
+    )
+
+    assert len(rows) == 1
+    assert rows[0]["roleLabel"] == "Engineer"
+
+
+def test_duplicate_keeps_first_non_empty_role_label():
+    rows = normalize_rows(
+        [one_row(roleLabel=""), one_row(roleLabel="Engineer"), one_row(roleLabel="")]
+    )
+
+    assert len(rows) == 1
+    assert rows[0]["roleLabel"] == "Engineer"
+
+
+def test_duplicate_with_only_empty_roles_has_no_job_title():
+    rows = normalize_rows([one_row(roleLabel=""), one_row(roleLabel="")])
+
+    assert len(rows) == 1
+    assert rows[0]["roleLabel"] == ""
+    assert rows[0]["hasPosition"] is False
+
+
+def test_fixture_dedupes_to_five_employments():
+    rows = read_wikidata_csv(FIXTURE)
+
+    normalized = normalize_rows(rows)
+
+    assert [record["employmentKey"] for record in normalized] == [
+        "employment-Q1001-Q2001-20180301-20200630",
+        "employment-Q1001-Q2001-20200701-ongoing",
+        "employment-Q1002-Q2001-20190115-ongoing",
+        "employment-Q1003-Q2001-20210901-20231231",
+        "employment-Q1004-Q2002-20170501-ongoing",
+    ]
+    roles = {(r["personQID"], r["companyQID"], r["startDate"]): r["roleLabel"] for r in normalized}
+    assert roles[("Q1002", "Q2001", "2019-01-15")] == "Engineer"
+    assert roles[("Q1003", "Q2001", "2021-09-01")] == "Engineer"
+
+
+def test_elects_latest_ongoing_employment_for_has_position(tmp_path):
+    rows = [
+        one_row(startDate="2015-01-01", endDate="", roleLabel="Analyst"),
+        one_row(
+            person=f"{ENTITY}Q1001",
+            startDate="2020-01-01",
+            endDate="",
+            roleLabel="Manager",
+            company=f"{ENTITY}Q2003",
+            companyLabel="Third Co",
+            companyLinkedIn="third-co",
+        ),
+    ]
+
+    records = run_normalize(tmp_path, rows)
+
+    elected = [record for record in records if record["hasPosition"]]
+    assert [record["roleLabel"] for record in elected] == ["Manager"]
+
+
+def test_election_tie_breaks_on_ascending_employment_key(tmp_path):
+    rows = [
+        one_row(
+            startDate="2020-01-01",
+            endDate="",
+            roleLabel="Analyst",
+            company=f"{ENTITY}Q2003",
+            companyLabel="Third Co",
+            companyLinkedIn="third-co",
+        ),
+        one_row(startDate="2020-01-01", endDate="", roleLabel="Analyst"),
+    ]
+
+    records = run_normalize(tmp_path, rows)
+
+    elected = [record for record in records if record["hasPosition"]]
+    assert [record["companyQID"] for record in elected] == ["Q2001"]
+
+
+def test_closed_employment_is_never_elected(tmp_path):
+    rows = [one_row(startDate="2020-01-01", endDate="2021-01-01", roleLabel="Analyst")]
+
+    records = run_normalize(tmp_path, rows)
+
+    assert records[0]["hasPosition"] is False
+
+
+def test_employee_with_no_ongoing_role_gets_no_position(tmp_path):
+    rows = [
+        one_row(roleLabel=""),
+        one_row(startDate="2019-01-01", endDate="", roleLabel=""),
+    ]
+
+    records = run_normalize(tmp_path, rows)
+
+    assert all(record["hasPosition"] is False for record in records)
+
+
+def test_at_most_one_position_per_employee_in_fixture():
+    records = normalize_rows(read_wikidata_csv(FIXTURE))
+
+    per_person = {}
+    for record in records:
+        per_person.setdefault(record["personQID"], 0)
+        per_person[record["personQID"]] += int(record["hasPosition"])
+    assert all(count <= 1 for count in per_person.values())
+    assert per_person["Q1001"] == 1
+    assert per_person["Q1002"] == 1
+    assert per_person["Q1003"] == 0
