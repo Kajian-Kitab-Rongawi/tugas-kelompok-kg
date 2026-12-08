@@ -1,0 +1,184 @@
+# SHACL shapes for the Enterprise HR Knowledge Graph.
+# Specification: specs/SPEC-shacl-validation.md (shape catalogue).
+# Validated with pySHACL, inference="none": no reasoner is used.
+
+@prefix hr:   <https://example.org/hr#> .
+@prefix hrsh: <https://example.org/hr/shapes#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Prefixes available to the SPARQL-based constraints below.
+hrsh:Prefixes
+    sh:declare [
+        sh:prefix "hr" ;
+        sh:namespace "https://example.org/hr#"^^xsd:anyURI
+    ] .
+
+# --- Employment ------------------------------------------------------------
+
+hrsh:EmploymentDatesShape a sh:NodeShape ;
+    sh:name "Employment dates" ;
+    sh:message "An Employment needs one valid start date, at most one end date, and must not end before it starts." ;
+    sh:targetClass hr:Employment ;
+    sh:property [
+        sh:path hr:startDate ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:date ;
+        sh:message "An Employment needs exactly one start date, written as a date (YYYY-MM-DD)."
+    ] , [
+        sh:path hr:endDate ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:date ;
+        sh:message "An Employment can have at most one end date, written as a date (YYYY-MM-DD)."
+    ] , [
+        sh:path hr:startDate ;
+        sh:lessThanOrEquals hr:endDate ;
+        sh:message "An Employment's start date must not be after its end date."
+    ] .
+
+hrsh:EmploymentCompanyShape a sh:NodeShape ;
+    sh:name "Employment company" ;
+    sh:message "An Employment must be at exactly one Company." ;
+    sh:targetClass hr:Employment ;
+    sh:property [
+        sh:path hr:atCompany ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class hr:Company ;
+        sh:message "An Employment must be at exactly one Company."
+    ] .
+
+hrsh:EmploymentOwnerShape a sh:NodeShape ;
+    sh:name "Employment owner" ;
+    sh:message "An Employment must belong to exactly one employee." ;
+    sh:targetClass hr:Employment ;
+    sh:property [
+        sh:path [ sh:inversePath hr:hasEmployment ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An Employment must belong to exactly one employee."
+    ] .
+
+hrsh:EmploymentFlagsShape a sh:NodeShape ;
+    sh:name "Employment details" ;
+    sh:message "An Employment can have at most one job title, one managerial flag, and one Position." ;
+    sh:targetClass hr:Employment ;
+    sh:property [
+        sh:path hr:jobTitle ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "An Employment can have at most one job title, written as text."
+    ] , [
+        sh:path hr:isManagerial ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:message "An Employment's managerial flag must be a single true or false value."
+    ] , [
+        sh:path hr:hasPosition ;
+        sh:maxCount 1 ;
+        sh:class hr:Position ;
+        sh:message "An Employment can carry at most one Position."
+    ] .
+
+# --- Reporting -------------------------------------------------------------
+
+hrsh:ReportsToShape a sh:NodeShape ;
+    sh:name "Direct manager" ;
+    sh:message "An employee can have only one direct manager, who must be an employee." ;
+    sh:targetClass hr:Employee ;
+    sh:property [
+        sh:path hr:reportsTo ;
+        sh:maxCount 1 ;
+        sh:class hr:Employee ;
+        sh:message "An employee can have only one direct manager, who must be an employee."
+    ] .
+
+hrsh:NoReportingCycleShape a sh:NodeShape ;
+    sh:name "No reporting cycle" ;
+    sh:message "An employee must not appear in their own reporting chain." ;
+    sh:targetClass hr:Employee ;
+    sh:sparql [
+        sh:message "An employee must not appear in their own reporting chain." ;
+        sh:prefixes hrsh:Prefixes ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this hr:reportsTo ?value .
+                ?value hr:reportsTo* $this .
+            }
+        """
+    ] .
+
+# --- Projects --------------------------------------------------------------
+
+hrsh:ProjectLeadShape a sh:NodeShape ;
+    sh:name "Project lead collaborates" ;
+    sh:message "A project's lead must also be recorded as collaborating on that project." ;
+    sh:targetClass hr:Project ;
+    sh:sparql [
+        sh:message "A project's lead must also be recorded as collaborating on that project." ;
+        sh:prefixes hrsh:Prefixes ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this hr:hasLead ?value .
+                FILTER NOT EXISTS { ?value hr:collaboratedOn $this }
+            }
+        """
+    ] .
+
+# --- Positions -------------------------------------------------------------
+
+hrsh:KeyPositionShape a sh:NodeShape ;
+    sh:name "Key position" ;
+    sh:message "A key position needs a single true/false key flag and at least one required skill." ;
+    sh:targetClass hr:Position ;
+    sh:property [
+        sh:path hr:isKeyPosition ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:message "A Position's key flag must be a single true or false value."
+    ] ;
+    sh:sparql [
+        sh:message "A key position must require at least one skill, or it can have no succession candidates." ;
+        sh:prefixes hrsh:Prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+                $this hr:isKeyPosition true .
+                FILTER NOT EXISTS { $this hr:requiresSkill ?skill }
+            }
+        """
+    ] .
+
+hrsh:SingleCurrentPositionShape a sh:NodeShape ;
+    sh:name "Single current position" ;
+    sh:message "An employee should have at most one current Employment that carries a Position." ;
+    sh:severity sh:Warning ;
+    sh:targetClass hr:Employee ;
+    sh:sparql [
+        sh:message "An employee should have at most one current Employment that carries a Position." ;
+        sh:prefixes hrsh:Prefixes ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+                $this hr:hasEmployment ?first , ?second .
+                ?first hr:hasPosition ?firstPosition .
+                ?second hr:hasPosition ?secondPosition .
+                FILTER (STR(?first) < STR(?second))
+                FILTER NOT EXISTS { ?first hr:endDate ?firstEnd }
+                FILTER NOT EXISTS { ?second hr:endDate ?secondEnd }
+            }
+        """
+    ] .
+
+# --- Labels ----------------------------------------------------------------
+
+hrsh:LabelShape a sh:NodeShape ;
+    sh:name "Label" ;
+    sh:message "Every employee, company, project, position, skill, and organisational unit needs exactly one name." ;
+    sh:targetClass hr:Employee , hr:Company , hr:Project , hr:Position , hr:Skill , hr:OrgUnit ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Every employee, company, project, position, skill, and organisational unit needs exactly one name."
+    ] .
