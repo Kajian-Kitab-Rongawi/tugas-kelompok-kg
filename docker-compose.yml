@@ -1,0 +1,12 @@
+services:
+  oxigraph:
+    image: ghcr.io/oxigraph/oxigraph:0.5.13
+    command: ["serve", "--location", "/data", "--bind", "0.0.0.0:7878"]
+    ports:
+      - "127.0.0.1:7878:7878"
+    volumes:
+      - oxigraph-data:/data
+    restart: unless-stopped
+
+volumes:
+  oxigraph-data:
