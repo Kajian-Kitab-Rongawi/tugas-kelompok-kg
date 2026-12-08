@@ -82,6 +82,7 @@ def test_build_query_uses_required_properties_and_limit():
         "pq:P39",
         "wdt:P4264",
         "rdfs:label",
+        "isLiteral(?startDate)",
         'FILTER(LANG(?roleLabel) = "en")',
     ):
         assert fragment in query

@@ -196,6 +196,7 @@ LOCAL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*")
 SKILL_NAMES = ("Data Analysis", "Project Management", "Python")
 ORG_UNIT_NAMES = ("Engineering", "Finance", "People Operations")
 PROJECT_NAMES = ("Atlas Platform", "Beacon Analytics", "Cobalt Migration", "Delta Onboarding")
+ROLE_NAMES = ("Analyst", "Coordinator", "Specialist", "Manager")
 
 
 def _slug(text: str) -> str:
@@ -220,23 +221,58 @@ def _position_iris(labels) -> dict[str, URIRef]:
     return iris
 
 
+def _position_assignments(
+    records: list[dict[str, str]], seed: int
+) -> list[tuple[str, str, str]]:
+    """Return ``(personQID, employmentKey, roleLabel)`` for one ongoing Employment each.
+
+    A real ``roleLabel`` wins; otherwise a deterministic synthetic role from
+    ``ROLE_NAMES`` labels the Position, so Positions exist when Wikidata lacks P39.
+    """
+    ongoing: dict[str, list[dict[str, str]]] = {}
+    for record in records:
+        if not record["endDate"]:
+            ongoing.setdefault(record["personQID"], []).append(record)
+
+    assignments = []
+    for index, person_qid in enumerate(sorted(ongoing)):
+        candidates = ongoing[person_qid]
+        real = [record for record in candidates if record["hasPosition"]]
+        if real:
+            record = real[0]
+            label = record["roleLabel"]
+        else:
+            latest = max(record["startDate"] for record in candidates)
+            record = min(
+                (r for r in candidates if r["startDate"] == latest),
+                key=lambda r: r["employmentKey"],
+            )
+            label = ROLE_NAMES[(index + seed) % len(ROLE_NAMES)]
+        assignments.append((person_qid, record["employmentKey"], label))
+    return assignments
+
+
 def build_graph(records: list[dict[str, str]], seed: int = 42) -> Graph:
     """Return the ontology-conformant graph for ``records`` and ``seed``."""
     if not records:
         raise ValueError("no employment records were parsed; increase --limit.")
 
-    elected = [record for record in records if record["hasPosition"]]
-    if not elected:
+    assignments = _position_assignments(records, seed)
+    if not assignments:
         raise ValueError(
-            "the snapshot yields no Position, so the key-position invariant cannot be "
-            "built; increase --limit."
+            "the snapshot yields no ongoing Employment, so no Position can be built; "
+            "increase --limit."
         )
 
-    position_iris = _position_iris(record["roleLabel"] for record in elected)
+    position_iris = _position_iris(label for _, _, label in assignments)
+    current_positions = {
+        HR[f"employee-{person_qid}"]: position_iris[label]
+        for person_qid, _, label in assignments
+    }
     graph = Graph()
     _add_real_layer(graph, records)
-    _add_positions(graph, elected, position_iris)
-    _add_synthetic_layer(graph, records, position_iris, seed)
+    _add_positions(graph, assignments, position_iris)
+    _add_synthetic_layer(graph, records, position_iris, current_positions, seed)
     return graph
 
 
@@ -265,19 +301,22 @@ def _add_real_layer(graph: Graph, records: list[dict[str, str]]) -> None:
 
 
 def _add_positions(
-    graph: Graph, elected: list[dict[str, str]], position_iris: dict[str, URIRef]
+    graph: Graph,
+    assignments: list[tuple[str, str, str]],
+    position_iris: dict[str, URIRef],
 ) -> None:
-    for record in elected:
-        position = position_iris[record["roleLabel"]]
+    for _, employment_key, label in assignments:
+        position = position_iris[label]
         graph.add((position, RDF.type, HR.Position))
-        graph.add((position, RDFS.label, Literal(record["roleLabel"])))
-        graph.add((HR[record["employmentKey"]], HR.hasPosition, position))
+        graph.add((position, RDFS.label, Literal(label)))
+        graph.add((HR[employment_key], HR.hasPosition, position))
 
 
 def _add_synthetic_layer(
     graph: Graph,
     records: list[dict[str, str]],
     position_iris: dict[str, URIRef],
+    current_positions: dict[URIRef, URIRef],
     seed: int,
 ) -> None:
     employees = sorted({HR[f"employee-{r['personQID']}"] for r in records}, key=str)
@@ -296,12 +335,6 @@ def _add_synthetic_layer(
     _add_managerial_flags(graph, records, managers)
     _add_projects(graph, employees, seed)
     _add_position_skills(graph, position_iris, skills)
-
-    current_positions = {
-        HR[f"employee-{record['personQID']}"]: position_iris[record["roleLabel"]]
-        for record in records
-        if record["hasPosition"]
-    }
     _add_key_position(graph, position_iris, skills_of, current_positions)
 
 

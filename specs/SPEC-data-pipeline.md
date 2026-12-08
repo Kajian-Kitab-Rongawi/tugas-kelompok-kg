@@ -39,8 +39,10 @@ SELECT ?person ?personLabel ?personLinkedIn ?company ?companyLabel ?companyLinke
           p:P108 ?statement .
   ?statement ps:P108 ?company ;
              pq:P580 ?startDate .
+  FILTER(isLiteral(?startDate))
   ?company wdt:P4264 ?companyLinkedIn .
   OPTIONAL { ?statement pq:P582 ?endDate }
+  FILTER(!BOUND(?endDate) || isLiteral(?endDate))
   OPTIONAL {
     ?statement pq:P39 ?position .
     ?position rdfs:label ?roleLabel .
@@ -89,9 +91,9 @@ The builder reads exactly these nine columns. Extra columns are tolerated and ig
 | `companyLinkedIn` | Company LinkedIn ID | Validated and retained only as provenance; **not emitted**, for the same reason. |
 | `startDate` | `P580` value | `hr:startDate` on the Employment, an `xsd:date`. Required. |
 | `endDate` | `P582` value, or empty | `hr:endDate` on the Employment, an `xsd:date`. Empty means ongoing and emits no `endDate`. |
-| `roleLabel` | English `P39` label, or empty | `hr:jobTitle` on the Employment when non-empty; also the `rdfs:label` of the `hr:Position` linked with `hr:hasPosition`. |
+| `roleLabel` | English `P39` label, or empty | `hr:jobTitle` on the Employment when non-empty; also the `rdfs:label` of the `hr:Position` linked with `hr:hasPosition`. Empty means no `jobTitle`, and the Position label falls back to the synthetic role pool. |
 
-The position link is constrained: every Employment with a non-empty `roleLabel` may carry a Position, but **at most one ongoing (no `endDate`) Employment per Employee** may carry `hr:hasPosition`. The elected Employment is the ongoing one with the latest `startDate`; equal start dates break the tie by ascending Employment IRI. This keeps `SingleCurrentPositionShape` (`sh:Warning`) satisfied without inventing data.
+The position link is constrained: **at most one ongoing (no `endDate`) Employment per Employee** may carry `hr:hasPosition`. The elected Employment is the ongoing one with the latest `startDate`; equal start dates break the tie by ascending Employment IRI. The Position label is the real `roleLabel` when present, otherwise a deterministic synthetic role label, so Positions exist even though `P39` is sparse in Wikidata. This keeps `SingleCurrentPositionShape` (`sh:Warning`) satisfied without contradicting source data.
 
 The graph uses only classes and properties declared in `ontology/hr.ttl`. It must cover the ontology spec's structural patterns: a reporting chain, dated external Employment, shared Project participation, overlapping Employment, an ongoing Employment without `endDate`, a Project with an `hr:hasLead` Employee who also collaborates on it, and a key Position with a required Skill and a qualified candidate. It never stores a derived duration, a materialized transitive `reportsTo` edge, or another shortcut.
 
@@ -111,8 +113,8 @@ Normalization, in order:
 
 1. **Stable IRIs.** Employee `hr:employee-<QID>`, Company `hr:company-<QID>`, Employment `hr:employment-<personQID>-<companyQID>-<startYYYYMMDD>-<endYYYYMMDD|ongoing>`, Position `hr:position-<slug of roleLabel>`; a stable hash suffix resolves slug collisions. Synthetic resources use the same deterministic scheme.
 2. **Dates.** Reduce every date-time to its date component and emit `xsd:date` (`YYYY-MM-DD`); a missing `endDate` stays absent.
-3. **Deduplication.** After normalization, rows with the same `(person, company, startDate, endDate)` produce one Employment. The `roleLabel` is the first non-empty value in input row order; if all are empty, the Employment has no `jobTitle` and no Position.
-4. **Position election.** Apply the at-most-one-ongoing rule described above before emitting `hr:hasPosition`.
+3. **Deduplication.** After normalization, rows with the same `(person, company, startDate, endDate)` produce one Employment. The `roleLabel` is the first non-empty value in input row order; if all are empty, the Employment has no `jobTitle`.
+4. **Position election.** Apply the at-most-one-ongoing rule described above before emitting `hr:hasPosition`. When the elected Employment has no `roleLabel`, label its Position from the synthetic role pool.
 5. **Deterministic enrichment.** Apply the fixed seed to the synthetic layer only.
 
 ## Real vs. seeded synthetic layer
@@ -120,15 +122,16 @@ Normalization, in order:
 **Real, from the Wikidata snapshot:**
 
 - `hr:Employee` and `hr:Company` for every accepted row, labelled from `personLabel` and `companyLabel`. Multiple real companies replace the former single `Example Organization`.
-- `hr:Employment` per deduplicated row, with `hr:atCompany`, `hr:startDate`, optional `hr:endDate`, optional `hr:jobTitle`, and the elected optional `hr:Position`.
+- `hr:Employment` per deduplicated row, with `hr:atCompany`, `hr:startDate`, optional `hr:endDate`, optional `hr:jobTitle`, and the elected `hr:Position` (its label is the real `roleLabel` when present).
 
 **Synthetic, deterministic with the fixed seed, byte-identical for identical input:**
 
 - `hr:reportsTo` — a deterministic, acyclic reporting forest among Employees who share a Company. Each Employee has at most one manager. The lexicographically smallest Company with at least three Employees anchors one three-level chain; the remaining Employees join the smallest Company IRI they share, ordered by Employee IRI. If no Company has at least three Employees, the build fails with an actionable error (increase `--limit`) rather than dropping the invariant.
 - `hr:Project`, `hr:collaboratedOn`, `hr:hasLead` — each Project has at least two collaborators, and every lead is also a collaborator on that Project.
 - `hr:Skill`, `hr:hasSkill`, `hr:requiresSkill` — a small deterministic skill set attached to Employees and required by Positions.
+- `hr:Position` fallback — when an Employee's elected ongoing Employment has no `roleLabel`, the builder assigns a deterministic synthetic role label from a fixed pool, so Positions exist even though `P39` is sparse. A real `roleLabel` always wins and is never overwritten.
 - `hr:isManagerial` — true on at least one Employment.
-- `hr:isKeyPosition` — true on at least one Position that has at least one `hr:requiresSkill` and at least one qualified candidate. If the snapshot yields no Position at all, the build fails with an actionable error (increase `--limit`) rather than dropping the invariant.
+- `hr:isKeyPosition` — true on at least one Position that has at least one `hr:requiresSkill` and at least one qualified candidate. If the snapshot yields no ongoing Employment at all, the build fails with an actionable error (increase `--limit`) rather than dropping the invariant.
 - `hr:OrgUnit` / `hr:belongsTo` — a small seeded set of shared organisational units, with each Employee linked to exactly one, emitted only to keep the declared ontology terms exercised. They are not derived from Wikidata and are not queried by CQ1-CQ5.
 
 The generated records are demonstrative, not claims about the real people in the snapshot. Synthetic triples must never overwrite or contradict a source-backed value.

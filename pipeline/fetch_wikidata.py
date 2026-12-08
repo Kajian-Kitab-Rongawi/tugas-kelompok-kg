@@ -29,8 +29,10 @@ QUERY_TEMPLATE = """SELECT ?person ?personLabel ?personLinkedIn ?company ?compan
           p:P108 ?statement .
   ?statement ps:P108 ?company ;
              pq:P580 ?startDate .
+  FILTER(isLiteral(?startDate))
   ?company wdt:P4264 ?companyLinkedIn .
   OPTIONAL { ?statement pq:P582 ?endDate }
+  FILTER(!BOUND(?endDate) || isLiteral(?endDate))
   OPTIONAL {
     ?statement pq:P39 ?position .
     ?position rdfs:label ?roleLabel .
