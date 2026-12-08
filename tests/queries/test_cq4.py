@@ -3,7 +3,7 @@
 The pairwise tests (``other`` bound) also cover CQ3's overlapping-work-history part.
 """
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 from rdflib import Literal, Namespace
 
@@ -63,7 +63,7 @@ def test_as_of_moves_the_end_of_ongoing_overlaps(run):
 def test_unbound_as_of_ends_ongoing_overlaps_today(run):
     org = _at(run("cq4_overlapping_employment", employee=HR.gina), HR.exampleOrg)
     start, end, months = org[HR.liam]
-    today = date.today()
+    today = datetime.now(timezone.utc).date()
     assert (start, end) == (date(2024, 1, 1), today)
     assert months == (today.year - 2024) * 12 + today.month - 1
 
