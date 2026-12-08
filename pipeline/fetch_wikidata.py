@@ -7,6 +7,8 @@ manual command; tests patch ``urllib.request.urlopen`` and never call WDQS.
 """
 
 import argparse
+import csv
+import io
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -27,8 +29,10 @@ QUERY_TEMPLATE = """SELECT ?person ?personLabel ?personLinkedIn ?company ?compan
           p:P108 ?statement .
   ?statement ps:P108 ?company ;
              pq:P580 ?startDate .
+  FILTER(isLiteral(?startDate))
   ?company wdt:P4264 ?companyLinkedIn .
   OPTIONAL { ?statement pq:P582 ?endDate }
+  FILTER(!BOUND(?endDate) || isLiteral(?endDate))
   OPTIONAL {
     ?statement pq:P39 ?position .
     ?position rdfs:label ?roleLabel .
@@ -36,7 +40,6 @@ QUERY_TEMPLATE = """SELECT ?person ?personLabel ?personLinkedIn ?company ?compan
   }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
-ORDER BY ?person ?company ?startDate ?endDate
 LIMIT __LIMIT__"""
 
 
@@ -45,6 +48,26 @@ def build_query(limit: int) -> str:
     if limit <= 0:
         raise ValueError(f"limit must be a positive integer, got {limit}")
     return QUERY_TEMPLATE.replace("__LIMIT__", str(limit))
+
+
+def _sorted_csv(text: str) -> str:
+    """Return the CSV text with data rows sorted by person, company, and dates."""
+    rows = list(csv.reader(io.StringIO(text)))
+    if not rows:
+        return text
+
+    header, *data = rows
+    data.sort(
+        key=lambda row: tuple(
+            row[index] if index < len(row) else "" for index in (0, 3, 6, 7)
+        )
+    )
+
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer, lineterminator="\r\n")
+    writer.writerow(header)
+    writer.writerows(data)
+    return buffer.getvalue()
 
 
 def fetch_wikidata(limit: int, output: Path) -> None:
@@ -82,7 +105,7 @@ def fetch_wikidata(limit: int, output: Path) -> None:
         ) from exc
 
     try:
-        text = payload.decode("utf-8")
+        text = _sorted_csv(payload.decode("utf-8"))
     except UnicodeDecodeError as exc:
         raise RuntimeError("WDQS response is not valid UTF-8; nothing was written.") from exc
 

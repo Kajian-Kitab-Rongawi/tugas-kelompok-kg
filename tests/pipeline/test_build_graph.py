@@ -571,14 +571,48 @@ def test_build_fails_without_three_employees_at_a_company(tmp_path):
         build_graph(run_normalize(tmp_path, rows))
 
 
-def test_build_fails_without_any_position(tmp_path):
+def test_build_fails_without_any_ongoing_employment(tmp_path):
     rows = [
         one_row(person=f"{ENTITY}Q100{index}", personLabel=f"Person {index}", roleLabel="")
         for index in (1, 2, 3)
     ]
 
-    with pytest.raises(ValueError, match="no Position"):
+    with pytest.raises(ValueError, match="ongoing Employment"):
         build_graph(run_normalize(tmp_path, rows))
+
+
+def test_build_synthesizes_positions_when_role_labels_are_empty(tmp_path):
+    rows = [
+        one_row(
+            person=f"{ENTITY}Q100{index}",
+            personLabel=f"Person {index}",
+            company=f"{ENTITY}Q2001",
+            companyLabel="Acme Analytics",
+            endDate="",
+            roleLabel="",
+        )
+        for index in (1, 2, 3)
+    ]
+
+    graph = build_graph(run_normalize(tmp_path, rows))
+
+    positions = set(graph.subjects(RDF.type, HR.Position))
+    assert positions
+    for position in positions:
+        assert len(list(graph.objects(position, RDFS.label))) == 1
+    assert list(graph.triples((None, HR.jobTitle, None))) == []
+
+    for employee in graph.subjects(RDF.type, HR.Employee):
+        ongoing = [
+            employment
+            for employment in graph.objects(employee, HR.hasEmployment)
+            if graph.value(employment, HR.endDate) is None
+        ]
+        assert len(ongoing) == 1
+        assert len(list(graph.objects(ongoing[0], HR.hasPosition))) == 1
+
+    key = next(graph.subjects(HR.isKeyPosition, Literal(True)))
+    assert list(graph.query(bind_query("cq5_succession_candidates", position=key)))
 
 
 def test_cli_writes_turtle_and_creates_directories(tmp_path):

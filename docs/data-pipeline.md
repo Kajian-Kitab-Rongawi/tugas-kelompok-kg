@@ -31,8 +31,10 @@ SELECT ?person ?personLabel ?personLinkedIn ?company ?companyLabel ?companyLinke
           p:P108 ?statement .
   ?statement ps:P108 ?company ;
              pq:P580 ?startDate .
+  FILTER(isLiteral(?startDate))
   ?company wdt:P4264 ?companyLinkedIn .
   OPTIONAL { ?statement pq:P582 ?endDate }
+  FILTER(!BOUND(?endDate) || isLiteral(?endDate))
   OPTIONAL {
     ?statement pq:P39 ?position .
     ?position rdfs:label ?roleLabel .
@@ -40,17 +42,22 @@ SELECT ?person ?personLabel ?personLinkedIn ?company ?companyLabel ?companyLinke
   }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
-ORDER BY ?person ?company ?startDate ?endDate
 LIMIT 2000
 ```
 
-### Known limitation: live fetch
+The query is deliberately unordered: WDQS sorts the whole employer join for an `ORDER BY`, exceeds its query timeout, and returns HTTP 504. The fetcher sorts the downloaded rows by `person`, `company`, `startDate`, `endDate` before writing, so snapshots stay deterministic without putting the sort on the endpoint.
 
-The trailing `ORDER BY` makes WDQS sort the whole employer join, which exceeds the service's query time limit and returns **HTTP 504 Gateway Timeout** (observed 2026-12-08 with a live fetch). The query is also expensive enough that any live fetch needs a generous client timeout.
+The fetcher must send `Accept: text/csv` and must **not** add a `format` parameter — with `format=csv` WDQS returns SPARQL XML instead, which the reader rejects.
 
-A live fetch also has to send `Accept: text/csv`; adding a `format=csv` parameter makes WDQS return SPARQL XML instead, which the reader rejects.
+### Positions when `P39` is sparse
 
-Because the live fetch cannot complete against WDQS, the end-to-end verification below used a **hand-authored, fictional snapshot** (the same nine-column contract) copied to `data/raw/wikidata_linkedin.csv`. The fetcher code path itself was exercised separately against WDQS: without the `ORDER BY` the identical query returns valid `text/csv` in under a minute. Fixing this needs a spec change (remove `ORDER BY` and sort rows locally, or bound the query), so it is recorded here rather than applied.
+`pq:P39` on employer statements is rare. A live snapshot at `--limit 2000` returned 2000 rows with **zero** non-empty `roleLabel` (checked 2026-12-08). If Positions came only from `roleLabel`, such a snapshot would produce no `hr:Position`, no `hr:requiresSkill`, and no CQ5 data.
+
+The builder therefore labels the elected ongoing Employment's Position with a deterministic synthetic role from a fixed pool when `roleLabel` is empty. A real `roleLabel` always wins and is never overwritten. The build now fails only when the snapshot has **no ongoing Employment at all**, which is a genuine "increase `--limit`" case.
+
+The query also drops employer statements whose `P580`/`P582` is an unknown-value node (a `…/.well-known/genid/…` URI) rather than a date literal, because those rows cannot satisfy the ISO date contract.
+
+`hr:jobTitle` remains real-only: it is emitted only when `roleLabel` is non-empty.
 
 ## Snapshot contract
 
@@ -106,17 +113,17 @@ python -m pipeline.load_graph --input data/generated/hr.ttl \
 The build fails with an actionable error, rather than dropping an invariant, when:
 
 - no Company has at least three Employees (no reporting chain to anchor);
-- the snapshot yields no Position (no key position to build);
+- the snapshot yields no ongoing Employment (no Position to build);
 - no Position has both a required skill and a qualified candidate;
 - fewer than two Employees exist (no Project possible).
 
 ## Verification record (2026-12-08)
 
-Run against the fictional snapshot in local Oxigraph (`oxigraph:0.5.13`):
+Fixture snapshot, local Oxigraph (`oxigraph:0.5.13`):
 
 | Check | Result |
 |---|---|
-| `pytest tests/pipeline` | 98 passed, offline |
+| `pytest tests/pipeline` | 100 passed, offline |
 | pySHACL conformance | 0 violations, 0 warnings |
 | Byte stability | identical Turtle across `PYTHONHASHSEED=1/2/3` |
 | Load twice | 92 triples after each load — replaced, not appended |
@@ -125,5 +132,13 @@ Run against the fictional snapshot in local Oxigraph (`oxigraph:0.5.13`):
 | CQ3 (Alice + Bob) | Cobalt Migration |
 | CQ4 (Alice vs Bob) | Acme Analytics overlaps 17 and 77 months |
 | CQ5 (Designer) | Alice Example, 1 matched skill, 77 managerial months |
+
+Live snapshot, built and validated in memory:
+
+| Check | Result |
+|---|---|
+| Build from `--limit 2000` fetch | 19,167 triples: 1,761 Employees, 188 Companies, 1,990 Employments, 4 Positions |
+| pySHACL conformance | 0 violations, 0 warnings |
+| CQ1 / CQ2 / CQ3 / CQ4 / CQ5 | all return rows (CQ5: 383 candidates for the key Position) |
 
 `data/raw/` and `data/generated/` are inside the git-ignored `data/` tree; neither the snapshot nor the graph enters version control.
