@@ -50,7 +50,7 @@ def build_query(limit: int) -> str:
 def fetch_wikidata(limit: int, output: Path) -> None:
     """Query WDQS once and write the UTF-8 CSV snapshot to ``output``."""
     query = build_query(limit)
-    url = f"{ENDPOINT}?{urllib.parse.urlencode({'query': query, 'format': 'csv'})}"
+    url = f"{ENDPOINT}?{urllib.parse.urlencode({'query': query})}"
     request = urllib.request.Request(
         url,
         headers={"User-Agent": USER_AGENT, "Accept": "text/csv"},

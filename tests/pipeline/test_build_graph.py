@@ -540,6 +540,15 @@ def test_serialization_parses_and_is_byte_identical(records):
     assert (HR["employee-Q1001"], RDF.type, HR.Employee) in parsed
 
 
+def test_turtle_blocks_start_with_a_bare_subject(records):
+    # A subject line must not end with ';'; rdflib tolerates it, strict parsers do not.
+    text = serialize_graph(build_graph(records))
+
+    body = text.split("\n\n", 1)[1]
+    for block in body.split("\n\n"):
+        assert not block.splitlines()[0].rstrip().endswith(";")
+
+
 def test_seed_is_deterministic(records):
     assert serialize_graph(build_graph(records, seed=7)) == serialize_graph(
         build_graph(records, seed=7)

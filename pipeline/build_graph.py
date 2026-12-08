@@ -495,11 +495,11 @@ def serialize_graph(graph: Graph) -> str:
     blocks = []
     for subject in sorted(grouped, key=str):
         triples = sorted(grouped[subject], key=lambda pair: (str(pair[0]), _object(pair[1])))
-        lines = [_curie(subject)]
+        statements = []
         for predicate, obj in triples:
             label = "a" if predicate == RDF.type else _curie(predicate)
-            lines.append(f"    {label} {_object(obj)}")
-        blocks.append(" ;\n".join(lines) + " .")
+            statements.append(f"    {label} {_object(obj)}")
+        blocks.append(_curie(subject) + "\n" + " ;\n".join(statements) + " .")
 
     prefix_lines = [f"@prefix {prefix}: <{namespace}> ." for prefix, namespace in PREFIXES]
     return "\n".join(prefix_lines) + "\n\n" + "\n\n".join(blocks) + "\n"

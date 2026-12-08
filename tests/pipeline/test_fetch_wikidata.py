@@ -108,6 +108,8 @@ def test_fetch_sends_expected_request(monkeypatch, tmp_path):
     params = urllib.parse.parse_qs(parsed.query)
     assert params["query"] == [build_query(7)]
     assert "LIMIT 7" in params["query"][0]
+    # CSV comes from the Accept header; a `format` parameter makes WDQS return XML.
+    assert "format" not in params
 
     headers = {key.lower(): value for key, value in request.header_items()}
     assert headers["accept"] == "text/csv"
