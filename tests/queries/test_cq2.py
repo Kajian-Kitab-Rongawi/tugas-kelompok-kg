@@ -2,7 +2,10 @@
 
 from datetime import date, datetime, timezone
 
-from rdflib import Literal, Namespace
+from rdflib import Graph, Literal, Namespace, URIRef
+from rdflib.namespace import RDFS, XSD
+
+from queries import bind_query
 
 HR = Namespace("https://example.org/hr#")
 AS_OF = Literal(date(2026, 1, 1))
@@ -85,3 +88,23 @@ def test_unbound_as_of_measures_ongoing_employment_to_today(run):
     expected = (today.year - start.year) * 12 + today.month - start.month - (today.day < start.day)
     rows = run("cq2_company_experience", company=HR.acmeSystems)
     assert _months(rows)[HR.liam] == expected
+
+
+def test_missing_job_titles_do_not_break_the_aggregate():
+    # A graph with no hr:jobTitle must not raise NotBoundError in rdflib.
+    graph = Graph()
+    employee = URIRef("https://example.org/hr#noTitle")
+    company = URIRef("https://example.org/hr#noTitleCompany")
+    employment = URIRef("https://example.org/hr#noTitleEmployment")
+    graph.add((employee, HR.hasEmployment, employment))
+    graph.add((employee, RDFS.label, Literal("No Title")))
+    graph.add((employment, HR.atCompany, company))
+    graph.add((employment, HR.startDate, Literal("2020-01-01", datatype=XSD.date)))
+    graph.add((company, RDFS.label, Literal("No Title Company")))
+
+    rows = list(
+        graph.query(bind_query("cq2_company_experience", company=company, asOf=AS_OF))
+    )
+
+    assert len(rows) == 1
+    assert rows[0]["jobTitles"] == Literal("")

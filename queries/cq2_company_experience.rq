@@ -14,7 +14,7 @@ PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
 
 SELECT ?employee ?employeeLabel ?company ?companyLabel
        (SUM(?months) AS ?totalMonths)
-       (GROUP_CONCAT(DISTINCT ?jobTitle; separator="; ") AS ?jobTitles)
+       (GROUP_CONCAT(DISTINCT IF(BOUND(?jobTitle), STR(?jobTitle), ""); separator="; ") AS ?jobTitles)
 WHERE {
   # @params
   VALUES (?company ?minYears ?role ?asOf) { (hr:acmeSystems UNDEF UNDEF UNDEF) }
