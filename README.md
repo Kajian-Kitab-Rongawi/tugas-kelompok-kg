@@ -8,6 +8,43 @@ A Knowledge Graph course project that models organizational structure, employmen
 - **Project structure and build order:** see the [capability map](specs/CAPABILITY-MAP.md).
 - **Current handoff:** the ontology module is implemented. The [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and its implementation is complete: an on-demand Wikidata fetcher, an offline validator/normalizer, a deterministic RDF builder with a pySHACL gate, and a local Oxigraph loader. See the [data-pipeline guide](docs/data-pipeline.md). The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map's Stream 1 amendment is approved. The [SHACL validation spec](specs/SPEC-shacl-validation.md) is drafted and in review; its shapes, validation command, and demo graph are implemented and tested. The `enrichment` and `web-app` specs are next.
 
+## Quick start
+
+Everything below runs offline against the committed fixture and snapshot. Only the fetch step and the Oxigraph smoke tests need network or Docker.
+
+```sh
+# 1. Environment
+python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+
+# 2. Offline test suite (no Docker, Oxigraph, or network)
+python -m pytest tests -q
+
+# 3. Build the RDF graph from the snapshot (deterministic)
+python -m pipeline.build_graph \
+    --input data/raw/wikidata_linkedin.csv --output data/generated/hr.ttl --seed 42
+
+# 4. Validate the graph against the SHACL shapes
+python -m validation data/generated/hr.ttl
+```
+
+Refresh the snapshot from Wikidata only when you need new data (network; never in tests or CI):
+
+```sh
+python -m pipeline.fetch_wikidata --limit 2000 --output data/raw/wikidata_linkedin.csv
+```
+
+Run the triple store and the Oxigraph query smoke tests:
+
+```sh
+docker compose up -d
+python -m pipeline.load_graph --input data/generated/hr.ttl \
+    --endpoint 'http://localhost:7878/store?default'
+HR_OXIGRAPH_ENDPOINT=http://localhost:7878/query python -m pytest tests/queries -v
+docker compose down
+```
+
+Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md), [queries](docs/queries.md), [validation](docs/validation.md), and the [ontology spec](specs/SPEC-ontology.md).
+
 ## Documentation
 
 | Document | Purpose |
@@ -27,4 +64,6 @@ A Knowledge Graph course project that models organizational structure, employmen
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived implementation notes |
 
-The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/). Setup and verification commands are documented in the relevant module spec.
+The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/).
+
+Generative AI assisted in drafting the quick-start commands and this revision of the README.
