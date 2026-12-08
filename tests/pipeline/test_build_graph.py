@@ -8,10 +8,21 @@ import csv
 from pathlib import Path
 
 import pytest
+from rdflib import Graph, Literal, Namespace
+from rdflib.namespace import OWL, RDF, RDFS, XSD
 
-from pipeline.build_graph import normalize_rows, read_wikidata_csv
+from pipeline.build_graph import (
+    build_graph,
+    main,
+    normalize_rows,
+    read_wikidata_csv,
+    serialize_graph,
+)
+from queries import bind_query
 
 FIXTURE = Path(__file__).parent / "fixtures" / "wikidata_employment.csv"
+ROOT = Path(__file__).resolve().parents[2]
+HR = Namespace("https://example.org/hr#")
 HEADERS = (
     "person",
     "personLabel",
@@ -379,3 +390,262 @@ def test_at_most_one_position_per_employee_in_fixture():
     assert per_person["Q1001"] == 1
     assert per_person["Q1002"] == 1
     assert per_person["Q1003"] == 0
+
+
+# --- RDF construction ------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def records():
+    return normalize_rows(read_wikidata_csv(FIXTURE))
+
+
+@pytest.fixture(scope="module")
+def graph(records):
+    return build_graph(records)
+
+
+def test_real_layer_creates_employees_companies_and_employments(graph):
+    assert (HR["employee-Q1001"], RDF.type, HR.Employee) in graph
+    assert (HR["employee-Q1001"], RDFS.label, Literal("Alice Example")) in graph
+    assert (HR["company-Q2001"], RDF.type, HR.Company) in graph
+    assert (HR["company-Q2001"], RDFS.label, Literal("Acme Analytics")) in graph
+
+    employment = HR["employment-Q1001-Q2001-20180301-20200630"]
+    assert (employment, RDF.type, HR.Employment) in graph
+    assert (employment, HR.atCompany, HR["company-Q2001"]) in graph
+    assert (HR["employee-Q1001"], HR.hasEmployment, employment) in graph
+
+
+def test_dates_are_typed_xsd_date(graph):
+    start = graph.value(HR["employment-Q1001-Q2001-20180301-20200630"], HR.startDate)
+
+    assert start == Literal("2018-03-01", datatype=XSD.date)
+    assert start.datatype == XSD.date
+
+
+def test_ongoing_employment_has_no_end_date(graph):
+    employment = HR["employment-Q1002-Q2001-20190115-ongoing"]
+
+    assert graph.value(employment, HR.endDate) is None
+
+
+def test_closed_employment_has_end_date_and_job_title(graph):
+    employment = HR["employment-Q1001-Q2001-20180301-20200630"]
+
+    assert graph.value(employment, HR.endDate) == Literal("2020-06-30", datatype=XSD.date)
+    assert graph.value(employment, HR.jobTitle) == Literal("Data Analyst")
+
+
+def test_real_layer_keeps_multiple_companies(graph):
+    assert set(graph.subjects(RDF.type, HR.Company)) == {
+        HR["company-Q2001"],
+        HR["company-Q2002"],
+    }
+
+
+def test_no_linkedin_identifiers_are_emitted(graph):
+    literals = {str(value) for value in graph.objects() if isinstance(value, Literal)}
+
+    assert "alice-example" not in literals
+    assert "acme-analytics" not in literals
+    assert "dave-example" not in literals
+
+
+def test_position_only_on_elected_employment(graph):
+    assert (
+        HR["employment-Q1001-Q2001-20200701-ongoing"],
+        HR.hasPosition,
+        HR["position-senior-data-analyst"],
+    ) in graph
+    assert (HR["position-engineer"], RDFS.label, Literal("Engineer")) in graph
+
+    closed = HR["employment-Q1003-Q2001-20210901-20231231"]
+    assert list(graph.objects(closed, HR.hasPosition)) == []
+
+
+def test_reporting_forest_is_functional(graph):
+    for employee in graph.subjects(RDF.type, HR.Employee):
+        assert len(list(graph.objects(employee, HR.reportsTo))) <= 1
+
+
+def test_reporting_forest_has_a_three_level_chain(graph):
+    assert (HR["employee-Q1002"], HR.reportsTo, HR["employee-Q1001"]) in graph
+    assert (HR["employee-Q1003"], HR.reportsTo, HR["employee-Q1002"]) in graph
+
+    for employee in graph.subjects(RDF.type, HR.Employee):
+        seen = {employee}
+        current = graph.value(employee, HR.reportsTo)
+        while current is not None:
+            assert current not in seen
+            seen.add(current)
+            current = graph.value(current, HR.reportsTo)
+
+
+def test_each_project_has_two_collaborators_and_a_collaborating_lead(graph):
+    projects = list(graph.subjects(RDF.type, HR.Project))
+
+    assert len(projects) >= 2
+    for project in projects:
+        collaborators = set(graph.subjects(HR.collaboratedOn, project))
+        assert len(collaborators) >= 2
+        assert set(graph.objects(project, HR.hasLead)) <= collaborators
+
+
+def test_managerial_and_key_position_flags_are_set(graph):
+    managerial = list(graph.subjects(HR.isManagerial, Literal(True)))
+    key_positions = list(graph.subjects(HR.isKeyPosition, Literal(True)))
+
+    assert managerial
+    assert managerial[0].startswith(str(HR))
+    assert key_positions
+    for position in key_positions:
+        assert list(graph.objects(position, HR.requiresSkill))
+
+
+def test_every_employee_belongs_to_exactly_one_labelled_org_unit(graph):
+    for employee in graph.subjects(RDF.type, HR.Employee):
+        units = list(graph.objects(employee, HR.belongsTo))
+
+        assert len(units) == 1
+        assert (units[0], RDF.type, HR.OrgUnit) in graph
+        assert len(list(graph.objects(units[0], RDFS.label))) == 1
+
+
+def test_graph_uses_only_declared_ontology_terms(graph):
+    ontology = Graph().parse(ROOT / "ontology" / "hr.ttl", format="turtle")
+    declared_classes = set(ontology.subjects(RDF.type, OWL.Class))
+    declared_properties = set(ontology.subjects(RDF.type, OWL.ObjectProperty)) | set(
+        ontology.subjects(RDF.type, OWL.DatatypeProperty)
+    )
+
+    assert set(graph.predicates()) <= declared_properties | {RDF.type, RDFS.label}
+    assert set(graph.objects(None, RDF.type)) <= declared_classes
+
+
+def test_no_duration_or_derived_reporting_terms_are_stored(graph):
+    predicates = {str(predicate) for predicate in graph.predicates()}
+
+    assert not any("duration" in predicate or "months" in predicate for predicate in predicates)
+
+
+def test_serialization_parses_and_is_byte_identical(records):
+    first = serialize_graph(build_graph(records))
+    second = serialize_graph(build_graph(records))
+
+    assert first == second
+    assert first.startswith("@prefix hr: <https://example.org/hr#> .")
+
+    parsed = Graph().parse(data=first, format="turtle")
+    assert (HR["employee-Q1001"], RDF.type, HR.Employee) in parsed
+
+
+def test_seed_is_deterministic(records):
+    assert serialize_graph(build_graph(records, seed=7)) == serialize_graph(
+        build_graph(records, seed=7)
+    )
+
+
+def test_build_fails_without_three_employees_at_a_company(tmp_path):
+    rows = [
+        one_row(endDate=""),
+        one_row(
+            person=f"{ENTITY}Q1002",
+            personLabel="Bob Example",
+            company=f"{ENTITY}Q2002",
+            companyLabel="Beta Works",
+            endDate="",
+        ),
+    ]
+
+    with pytest.raises(ValueError, match="three Employees"):
+        build_graph(run_normalize(tmp_path, rows))
+
+
+def test_build_fails_without_any_position(tmp_path):
+    rows = [
+        one_row(person=f"{ENTITY}Q100{index}", personLabel=f"Person {index}", roleLabel="")
+        for index in (1, 2, 3)
+    ]
+
+    with pytest.raises(ValueError, match="no Position"):
+        build_graph(run_normalize(tmp_path, rows))
+
+
+def test_cli_writes_turtle_and_creates_directories(tmp_path):
+    output = tmp_path / "data" / "generated" / "hr.ttl"
+
+    assert main(["--input", str(FIXTURE), "--output", str(output)]) == 0
+
+    text = output.read_text(encoding="utf-8")
+    assert (HR["employee-Q1004"], RDF.type, HR.Employee) in Graph().parse(
+        data=text, format="turtle"
+    )
+
+
+def test_cli_writes_nothing_on_failure(tmp_path):
+    invalid = write_csv(tmp_path, [one_row(person="not-a-uri")])
+    output = tmp_path / "hr.ttl"
+
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--input", str(invalid), "--output", str(output)])
+
+    assert excinfo.value.code != 0
+    assert not output.exists()
+
+
+# --- CQ structural patterns ------------------------------------------------
+
+
+def _rows(graph, name, **params):
+    return list(graph.query(bind_query(name, **params)))
+
+
+def test_cq1_reaches_the_whole_chain(graph):
+    rows = _rows(graph, "cq1_reports_to", manager=HR["employee-Q1001"])
+
+    people = {str(row["employee"]) for row in rows}
+    assert people == {str(HR["employee-Q1002"]), str(HR["employee-Q1003"])}
+
+
+def test_cq2_reports_experience_at_a_company(graph):
+    rows = _rows(graph, "cq2_company_experience", company=HR["company-Q2001"])
+
+    assert {str(row["employee"]) for row in rows} >= {str(HR["employee-Q1001"])}
+
+
+def test_cq3_finds_a_shared_project(graph):
+    rows = _rows(
+        graph,
+        "cq3_shared_projects",
+        employeeX=HR["employee-Q1001"],
+        employeeY=HR["employee-Q1002"],
+    )
+
+    assert rows
+    for row in rows:
+        project = row["project"]
+        assert (HR["employee-Q1001"], HR.collaboratedOn, project) in graph
+        assert (HR["employee-Q1002"], HR.collaboratedOn, project) in graph
+
+
+def test_cq4_finds_overlapping_employment(graph):
+    rows = _rows(
+        graph,
+        "cq4_overlapping_employment",
+        employee=HR["employee-Q1001"],
+        other=HR["employee-Q1002"],
+    )
+
+    assert rows
+    assert all(str(row["company"]) == str(HR["company-Q2001"]) for row in rows)
+
+
+def test_cq5_finds_a_candidate_for_the_key_position(graph):
+    key_position = next(graph.subjects(HR.isKeyPosition, Literal(True)))
+    rows = _rows(graph, "cq5_succession_candidates", position=key_position)
+
+    assert rows
+    for row in rows:
+        assert int(row["matchedSkills"]) >= 1
+        assert str(row["candidate"]) != str(HR["employee-Q1004"])
