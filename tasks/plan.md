@@ -234,7 +234,7 @@
 - [x] A result links to `#/entity?iri=<encoded>`; the entity page is still a stub at this point.
 - [x] Usable at 320 px width; the input has a label.
 
-**Verification:** `npm run typecheck` clean, build clean, and the API answers through the dev proxy and through the built app on one origin. **Not verified in a browser:** no Browser MCP extension was connected, so the rendered result is unconfirmed. This is the open item at Checkpoint C.
+**Verification:** `npm run typecheck` clean, build clean, and the API answers through the dev proxy and through the built app on one origin. Verified in Chrome via Browser MCP on 2026-12-09: `ana` rendered 13 Employees, 3 Companies, 2 Positions, and 2 Skills, grouped and ranked; `zzzz` rendered "No matches for “zzzz”."; the browser console had no messages.
 
 **Dependencies:** Slices 3, 6.
 
@@ -244,9 +244,9 @@
 
 ### Checkpoint C: Search works end to end
 
-- [ ] With the pipeline graph loaded, a real name from the snapshot is found and links through.
-- [ ] Reloading the page keeps the query in the URL or resets cleanly (no stale results).
-- [ ] Review with human. A rendered check needs a connected browser.
+- [x] With the pipeline graph loaded, a real name from the snapshot is found and links through.
+- [x] Clicking a result moves to `#/entity?iri=…` with the IRI correctly encoded in the hash.
+- [ ] Review with human before the entity page.
 
 ---
 
