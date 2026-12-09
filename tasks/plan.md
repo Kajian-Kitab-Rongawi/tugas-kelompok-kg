@@ -99,8 +99,8 @@
 
 ### Checkpoint A: Backend boots
 
-- [ ] `pytest tests/webapp -v` passes with no Docker and no network.
-- [ ] With Oxigraph stopped, `/api/health` answers `unreachable` and does not raise.
+- [x] `pytest tests/webapp -v` passes with no Docker and no network.
+- [x] With Oxigraph stopped, `/api/health` answers `unreachable` and does not raise.
 - [ ] Review with human before the first feature endpoint.
 
 ---
@@ -324,13 +324,13 @@
 - `POST /api/query` body `{"query": "..."}` → `bindings | boolean | graph` per the spec.
 
 **Acceptance criteria:**
-- [ ] `test_catalogue.py` asserts the catalogue names equal the six `.rq` files and the parameter names match each file's `# @params` line, so drift fails a test.
-- [ ] `iri` params reach `bind_query` as `URIRef`, `int` as `int`, `date`/`string` as `Literal`; a malformed date is 400.
-- [ ] Unknown query name or unknown parameter is 400; a missing required parameter is 400 with the name.
-- [ ] The proxy maps `application/sparql-results+json` to bindings or boolean, `text/turtle` to a graph, and anything else to 502.
-- [ ] No test or code path can reach `/update`.
+- [x] `test_catalogue.py` asserts the catalogue names equal the six `.rq` files and the parameter names match each file's `# @params` line, so drift fails a test.
+- [x] `iri` params reach `bind_query` as `URIRef`, `int` as `int`, `date`/`string` as `Literal`; a malformed date is 400.
+- [x] Unknown query name or unknown parameter is 400; a missing required parameter is 400 with the name.
+- [x] The proxy maps `application/sparql-results+json` to bindings or boolean, `text/turtle` to a graph, and anything else to 502.
+- [x] No test or code path can reach `/update`.
 
-**Verification:** `pytest tests/webapp/test_catalogue.py tests/webapp/test_console.py -v`.
+**Verification:** `pytest tests/webapp/test_catalogue.py tests/webapp/test_console.py -v` — 43 passed offline. The fake store now answers ASK and CONSTRUCT through rdflib's result type instead of guessing from the return class.
 
 **Dependencies:** Slices 1–5.
 
@@ -347,12 +347,12 @@
 - Modify: `frontend/src/api.ts`
 
 **Acceptance criteria:**
-- [ ] The picker lists the six queries and renders one labelled input per parameter, prefilled with the example value.
-- [ ] Running a query shows a table for bindings, a `<pre>` for Turtle, and a sentence for a boolean.
-- [ ] A store error shows the HTTP status and the store's message verbatim.
-- [ ] More than 500 rows prints the shown count and the withheld count; the rest is not rendered.
+- [x] The picker lists the six queries and renders one labelled input per parameter, prefilled with the example value.
+- [x] Running a query shows a table for bindings, a `<pre>` for Turtle, and a sentence for a boolean.
+- [x] A store error shows the HTTP status and the store's message verbatim.
+- [x] More than 500 rows prints the shown count and the withheld count; the rest is not rendered.
 
-**Verification:** manual: run CQ1 with a manager IRI from the snapshot and compare against `pytest tests/queries -v` output; `tsc --noEmit`.
+**Verification:** `npm run typecheck` and `npm run build` clean. Verified in headless Chrome against the loaded store: all six saved queries returned rows (CQ3 reporting path needed a pair inside the same tree — the catalogue example now uses Q84948572 with Q102398887, 14 rows); `SELECT ?s WHERE { ?s a <…Employee> } LIMIT 3` rendered a table, `ASK` rendered "The store answered true.", `CONSTRUCT` rendered Turtle; an `INSERT DATA` read "HTTP 400: this console is read-only; …"; a malformed query showed the store's `HTTP 502: error at 1:16: …` verbatim; `LIMIT 10000` printed "Showing 500 of 10000 rows; 9500 withheld."; at 320 px the table scrolls inside its wrapper while the page stays 320 px wide; zero browser errors.
 
 **Dependencies:** Slices 10, 6.
 
@@ -362,8 +362,8 @@
 
 ### Checkpoint E: Console works
 
-- [ ] All six saved queries run from the browser without editing SPARQL.
-- [ ] An ad-hoc `SELECT * WHERE { ?s ?p ?o } LIMIT 10` returns ten rows.
+- [x] All six saved queries run from the browser without editing SPARQL.
+- [x] An ad-hoc `SELECT * WHERE { ?s ?p ?o } LIMIT 10` returns ten rows.
 - [ ] Review with human.
 
 ---
@@ -380,12 +380,12 @@
 - `GET /api/quality?demo=false` → the report exactly as `validation.validate_graph` returns it.
 
 **Acceptance criteria:**
-- [ ] The report is passed through unchanged: `conforms`, `violationCount`, `warningCount`, `results` with all documented fields.
-- [ ] `demo=true` validates an in-memory copy with the demo violations and still never writes to the store.
-- [ ] An unreachable store is 503 with the documented message; a Graph Store body that is not Turtle is 502.
-- [ ] The route is documented as re-fetching per request, with caching named as a known improvement.
+- [x] The report is passed through unchanged: `conforms`, `violationCount`, `warningCount`, `results` with all documented fields.
+- [x] `demo=true` validates an in-memory copy with the demo violations and still never writes to the store.
+- [x] An unreachable store is 503 with the documented message; a Graph Store body that is not Turtle is 502.
+- [x] The route is documented as re-fetching per request, with caching named as a known improvement.
 
-**Verification:** `pytest tests/webapp/test_quality.py -v`; manual against the loaded graph.
+**Verification:** `pytest tests/webapp/test_quality.py -v` — 7 passed. Manual against the loaded graph: `GET /api/quality` returned `conforms: true`, 0 violations; `demo=true` returned 9 violations and 1 warning, matching `python -m validation data/generated/hr.ttl --demo` exactly. The live response takes ~12 s for 19,167 triples (SHACL validation of the whole graph), which is the cost the caching note refers to.
 
 **Dependencies:** Slice 2.
 
@@ -402,12 +402,12 @@
 - Modify: `frontend/src/App.tsx`, `frontend/src/api.ts`
 
 **Acceptance criteria:**
-- [ ] The summary shows conformance, violations, and warnings; the table shows shape, severity, focus node, path, value, and message with `null` rendered as an em dash.
-- [ ] Violations sort above warnings, matching the report order.
-- [ ] The "Include demo violations" toggle re-requests with `demo=true` and the page recovers when it is switched off.
-- [ ] A clean graph prints "No data-quality problems found." rather than an empty table.
+- [x] The summary shows conformance, violations, and warnings; the table shows shape, severity, focus node, path, value, and message with `null` rendered as an em dash.
+- [x] Violations sort above warnings, matching the report order.
+- [x] The "Include demo violations" toggle re-requests with `demo=true` and the page recovers when it is switched off.
+- [x] A clean graph prints "No data-quality problems found." rather than an empty table.
 
-**Verification:** manual with `python -m validation data/generated/hr.ttl --demo` as the cross-check.
+**Verification:** `npm run typecheck` and `npm run build` clean. In headless Chrome against the loaded store: clean graph printed "No data-quality problems found." with Conforms Yes / 0 / 0; the demo toggle re-requested and showed Conforms No, 9 violations, 1 warning, ten rows in report order (nine Violations then the Warning); switching it off restored the clean state; 320 px keeps the page 320 px wide with the table scrolling inside its wrapper; zero browser errors. Cross-checked field for field against `python -m validation data/generated/hr.ttl --demo` (9 violations, 1 warning).
 
 **Dependencies:** Slices 12, 6.
 
@@ -417,8 +417,8 @@
 
 ### Checkpoint F: All five surfaces complete
 
-- [ ] Search, entity, console, quality, and the neighbourhood graph all work against the loaded store.
-- [ ] `pytest tests/webapp -v` is green offline and `npm run build` is clean.
+- [x] Search, entity, console, quality, and the neighbourhood graph all work against the loaded store.
+- [x] `pytest tests/webapp -v` is green offline and `npm run build` is clean.
 - [ ] Review with human before documentation and the final build.
 
 ---
@@ -432,14 +432,14 @@
 - Create: `docs/web-app.md`
 
 **Acceptance criteria:**
-- [ ] `npm run build` then `python -m webapp` serves `/` and every `#/` route from `127.0.0.1:8000`.
-- [ ] An unknown `/api/*` path returns a JSON 404, not `index.html`.
-- [ ] `docs/web-app.md` covers prerequisites, both dev processes, the build-and-serve path, the endpoint table, and the 503/504 behaviour.
-- [ ] The capability map marks `web-app` with its spec link; README's handoff paragraph names it.
-- [ ] `git status` shows no `webapp/static/` or `node_modules/` additions.
-- [ ] The spec's eight success criteria are each checked off with evidence.
+- [x] `npm run build` then `python -m webapp` serves `/` and every `#/` route from `127.0.0.1:8000`.
+- [x] An unknown `/api/*` path returns a JSON 404, not `index.html`.
+- [x] `docs/web-app.md` covers prerequisites, both dev processes, the build-and-serve path, the endpoint table, and the 503/504 behaviour.
+- [x] The capability map marks `web-app` with its spec link; README's handoff paragraph names it.
+- [x] `git status` shows no `webapp/static/` or `node_modules/` additions.
+- [x] The spec's eight success criteria are each checked off with evidence.
 
-**Verification:** the spec's manual walk-through, in one run, with the store loaded and then stopped.
+**Verification:** the spec's manual walk-through, in one run, with the store loaded and then stopped — `/` served `text/html` and `/api/health` `application/json` from `127.0.0.1:8000`; `/api/nope` answered `404` with a JSON body; `git check-ignore` confirms `webapp/static/` and `frontend/node_modules/` are ignored; the eight criteria carry their 2026-12-09 evidence in the spec.
 
 **Dependencies:** Checkpoints A–F.
 

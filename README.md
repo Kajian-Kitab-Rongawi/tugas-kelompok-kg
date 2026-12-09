@@ -6,7 +6,7 @@ A Knowledge Graph course project that models organizational structure, employmen
 
 - **Coding agents:** read [AGENTS.md](AGENTS.md) for project rules and the current work gate.
 - **Project structure and build order:** see the [capability map](specs/CAPABILITY-MAP.md).
-- **Current handoff:** the ontology module is implemented. The [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and its implementation is complete: an on-demand Wikidata fetcher, an offline validator/normalizer, a deterministic RDF builder with a pySHACL gate, and a local Oxigraph loader. See the [data-pipeline guide](docs/data-pipeline.md). The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map's Stream 1 amendment is approved. The [SHACL validation spec](specs/SPEC-shacl-validation.md) is drafted and in review; its shapes, validation command, and demo graph are implemented and tested. The `enrichment` and `web-app` specs are next.
+- **Current handoff:** the ontology module is implemented. The [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and its implementation is complete: an on-demand Wikidata fetcher, an offline validator/normalizer, a deterministic RDF builder with a pySHACL gate, and a local Oxigraph loader. See the [data-pipeline guide](docs/data-pipeline.md). The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map's Stream 1 amendment is approved. The [SHACL validation spec](specs/SPEC-shacl-validation.md) is drafted and in review; its shapes, validation command, and demo graph are implemented and tested. The [web-app spec](specs/SPEC-web-app.md) is drafted and in review, and its implementation is complete: a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and the data-quality page. See the [web-app guide](docs/web-app.md). The `enrichment` spec is next.
 
 ## Quick start
 
@@ -43,7 +43,7 @@ HR_OXIGRAPH_ENDPOINT=http://localhost:7878/query python -m pytest tests/queries 
 docker compose down
 ```
 
-Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md), [queries](docs/queries.md), [validation](docs/validation.md), and the [ontology spec](specs/SPEC-ontology.md).
+Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md), [queries](docs/queries.md), [validation](docs/validation.md), [web-app](docs/web-app.md), and the [ontology spec](specs/SPEC-ontology.md).
 
 ## Documentation
 
@@ -56,11 +56,12 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Data-pipeline spec](specs/SPEC-data-pipeline.md) | Approved source mapping and pipeline contract |
 | [Queries spec](specs/SPEC-queries.md) | Draft query definitions for CQ1-CQ5 |
 | [SHACL validation spec](specs/SPEC-shacl-validation.md) | Draft data-quality shapes and validation report |
-| [Data-pipeline plan](tasks/plan.md) | Active implementation task breakdown |
+| [Web-app plan](tasks/plan.md) | Active implementation task breakdown |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
 | [Query guide](docs/queries.md) | Query catalogue, parameters, and example results |
 | [Validation guide](docs/validation.md) | SHACL shapes, validation command, and report format |
+| [Web-app guide](docs/web-app.md) | Prerequisites, dev and build commands, endpoint table, and the 503/504 behaviour |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived implementation notes |
 

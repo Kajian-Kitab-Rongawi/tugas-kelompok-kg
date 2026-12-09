@@ -234,14 +234,16 @@ The frontend has no test runner in V1. Verification is `tsc --noEmit`, `npm run 
 
 ## Success Criteria
 
-1. `pytest tests/webapp -v` passes with no Docker, Oxigraph, or network access.
-2. With the graph loaded in Oxigraph, `python -m webapp` serves the built UI on `127.0.0.1:8000`; search for a name from the snapshot, open the entity page, and see attributes, employments, skills, reporting, projects, and the Wikidata link.
-3. The console lists all six saved queries, runs CQ1 with a manager IRI from the snapshot, and returns the same rows the `queries` tests assert on their fixture.
-4. An ad-hoc `SELECT * WHERE { ?s ?p ?o } LIMIT 10` returns ten rows; an UPDATE sent to `/api/query` is rejected with 400 and leaves the store unchanged.
-5. The quality page shows the report for the loaded graph, and the demo toggle adds each shape's demo violation.
-6. Every page renders a deliberate empty state when its data is missing: no manager, no skills, no projects, no search results, no reporting chain.
-7. `npx tsc --noEmit` and `npm run build` succeed, and the build lands in `webapp/static` so one origin serves both.
-8. With Oxigraph stopped, every page shows the documented 503 message instead of a blank screen or a stack trace.
+Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the local store, 19,167 triples):
+
+1. `pytest tests/webapp -v` passes with no Docker, Oxigraph, or network access. **Met:** 98 passed offline, and the suite passes with `HR_OXIGRAPH_ENDPOINT` pointed at an unreachable port (the suite grew with `test_catalogue.py`, `test_console.py`, and `test_quality.py`).
+2. With the graph loaded in Oxigraph, `python -m webapp` serves the built UI on `127.0.0.1:8000`; search for a name from the snapshot, open the entity page, and see attributes, employments, skills, reporting, projects, and the Wikidata link. **Met:** `ana` returned 13 Employees, 3 Companies, 2 Positions, and 2 Skills; the entity page for Anake Goodall rendered all six sections and the Wikidata badge with no browser errors.
+3. The console lists all six saved queries, runs CQ1 with a manager IRI from the snapshot, and returns the same rows the `queries` tests assert on their fixture. **Met:** all six queries returned rows from the browser; CQ1 with the catalogue's manager IRI returned Charles E Mordaunt (indirect) and Keisuke Ikehata (direct).
+4. An ad-hoc `SELECT * WHERE { ?s ?p ?o } LIMIT 10` returns ten rows; an UPDATE sent to `/api/query` is rejected with 400 and leaves the store unchanged. **Met:** ten rows returned; `INSERT DATA` rendered `HTTP 400: this console is read-only; …`, and the triple count was unchanged.
+5. The quality page shows the report for the loaded graph, and the demo toggle adds each shape's demo violation. **Met:** the clean graph printed "No data-quality problems found."; with the toggle, 9 violations and 1 warning, matching `python -m validation --demo`.
+6. Every page renders a deliberate empty state when its data is missing: no manager, no skills, no projects, no search results, no reporting chain. **Met:** the entity page's "No project collaboration recorded." and the search "No matches for …" states were exercised; reporting-poor employees show the empty states.
+7. `npx tsc --noEmit` and `npm run build` succeed, and the build lands in `webapp/static` so one origin serves both. **Met:** the build wrote `webapp/static/index.html` and assets; `/` and every `#/` route are served from `127.0.0.1:8000`, and an unknown `/api/*` path is a JSON 404.
+8. With Oxigraph stopped, every page shows the documented 503 message instead of a blank screen or a stack trace. **Met:** after `docker compose stop oxigraph`, search, entity, console, and quality each rendered `Oxigraph is not reachable at … Start it with 'docker compose up -d'.` with no uncaught errors.
 
 ## Out of Scope (Deferred)
 

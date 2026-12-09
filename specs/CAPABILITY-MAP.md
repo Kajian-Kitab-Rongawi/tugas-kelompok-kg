@@ -1,6 +1,6 @@
 # Capability Map: Enterprise HR Knowledge Graph
 
-Status: **Approved — Stream 1 amendment reviewed by the team on 2026-12-07.** The original map was approved before any module spec was written. The amendment adds the modules the course's Stream 1 (PoC Application) brief requires; see [Why this amendment](#why-this-amendment). Approved modules: `ontology` and the revised `data-pipeline` (Wikidata LinkedIn source). **Implemented:** `ontology` and `data-pipeline`.
+Status: **Approved — Stream 1 amendment reviewed by the team on 2026-12-07.** The original map was approved before any module spec was written. The amendment adds the modules the course's Stream 1 (PoC Application) brief requires; see [Why this amendment](#why-this-amendment). Approved modules: `ontology` and the revised `data-pipeline` (Wikidata LinkedIn source). **Implemented:** `ontology`, `data-pipeline`, and `web-app`.
 
 | Module id | Responsibility | Depends on |
 |---|---|---|
@@ -9,7 +9,7 @@ Status: **Approved — Stream 1 amendment reviewed by the team on 2026-12-07.** 
 | `queries` | [Draft spec](SPEC-queries.md): CQ1-CQ5 as named, parameterised `.rq` files, offline pytest tests on a fixture with rdflib, and an optional check against local Oxigraph. | data-pipeline |
 | `enrichment` | **New, planned:** link `hr:Skill` instances to an open KG (Wikidata, optionally ESCO) and add the external IRIs and selected attributes to the graph. Lookups run offline from a committed cache file; the network is used only by an explicit refresh command. | data-pipeline |
 | `shacl-validation` | [Draft spec](SPEC-shacl-validation.md) (advanced feature): SHACL shapes for data quality, such as end date not before start date, at most one direct manager, no reporting cycles, and a project lead who also collaborates. Produces a validation report for the UI. Demo violations are injected into a separate demo graph and never into the source snapshot. | data-pipeline |
-| `web-app` | **New, planned:** web UI and thin backend API offering entity search, an entity view (attributes, career timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), an embedded SPARQL console with the saved CQ queries, and a data-quality page showing the SHACL report. | queries, enrichment, shacl-validation |
+| `web-app` | **Implemented:** [draft spec](SPEC-web-app.md), [implementation plan](../tasks/plan.md), and [guide](../docs/web-app.md). Web UI and thin backend API offering entity search, an entity view (attributes, career timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), an embedded read-only SPARQL console with the saved CQ queries, and a data-quality page showing the SHACL report. | queries, enrichment, shacl-validation |
 
 Build order: ontology → data-pipeline → queries, enrichment, shacl-validation (in parallel) → web-app. The web-app skeleton can begin early against the `ontology/examples/sample.ttl` fixture.
 
