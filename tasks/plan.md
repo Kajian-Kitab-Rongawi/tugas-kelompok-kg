@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, `fastapi==0.166.0`, `uvicorn==0.56.0`, `httpx2==2.18.1` (test-only), existing `rdflib==7.6.0`, `pyshacl==0.40.2`, `pytest==9.2.0`; Node 24, `react@19.3.1`, `vite@8.4.2`, `typescript@7.0.2`.
 
-**Spec:** [`SPEC-web-app.md`](../specs/SPEC-web-app.md), approved 2026-12-09.
+**Spec:** [`SPEC-web-app.md`](../specs/SPEC-web-app.md); implemented, with the spec still marked draft pending team review.
 
 **Navigation:** [README](../README.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [Validation guide](../docs/validation.md) · [Query guide](../docs/queries.md)
 

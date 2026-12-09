@@ -6,7 +6,7 @@ A Knowledge Graph course project that models organizational structure, employmen
 
 - **Coding agents:** read [AGENTS.md](AGENTS.md) for project rules and the current work gate.
 - **Project structure and build order:** see the [capability map](specs/CAPABILITY-MAP.md).
-- **Current handoff:** the ontology module is implemented. The [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and its implementation is complete: an on-demand Wikidata fetcher, an offline validator/normalizer, a deterministic RDF builder with a pySHACL gate, and a local Oxigraph loader. See the [data-pipeline guide](docs/data-pipeline.md). The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map's Stream 1 amendment is approved. The [SHACL validation spec](specs/SPEC-shacl-validation.md) is drafted and in review; its shapes, validation command, and demo graph are implemented and tested. The [web-app spec](specs/SPEC-web-app.md) is drafted and in review, and its implementation is complete: a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and the data-quality page. See the [web-app guide](docs/web-app.md). The `enrichment` spec is next.
+- **Current handoff:** five of the six modules are implemented — `ontology`, `data-pipeline`, `queries`, `shacl-validation`, and `web-app`; `enrichment` has no spec yet. The [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and its implementation is complete: an on-demand Wikidata fetcher, an offline validator/normalizer, a deterministic RDF builder with a pySHACL gate, and a local Oxigraph loader. See the [data-pipeline guide](docs/data-pipeline.md). The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map's Stream 1 amendment is approved. The [SHACL validation spec](specs/SPEC-shacl-validation.md) is drafted and in review; its shapes, validation command, and demo graph are implemented and tested. The [web-app spec](specs/SPEC-web-app.md) is drafted and in review, and its implementation is complete: a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and the data-quality page. See the [web-app guide](docs/web-app.md). The `enrichment` spec is next.
 
 ## Quick start
 
@@ -40,6 +40,13 @@ docker compose up -d
 python -m pipeline.load_graph --input data/generated/hr.ttl \
     --endpoint 'http://localhost:7878/store?default'
 HR_OXIGRAPH_ENDPOINT=http://localhost:7878/query python -m pytest tests/queries -v
+```
+
+Build and serve the web application on the same store (API and UI on one origin):
+
+```sh
+cd frontend && npm install && npm run build && cd ..
+python -m webapp        # http://127.0.0.1:8000
 docker compose down
 ```
 
@@ -56,6 +63,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Data-pipeline spec](specs/SPEC-data-pipeline.md) | Approved source mapping and pipeline contract |
 | [Queries spec](specs/SPEC-queries.md) | Draft query definitions for CQ1-CQ5 |
 | [SHACL validation spec](specs/SPEC-shacl-validation.md) | Draft data-quality shapes and validation report |
+| [Web-app spec](specs/SPEC-web-app.md) | Draft browser UI and FastAPI backend specification |
 | [Web-app plan](tasks/plan.md) | Active implementation task breakdown |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
@@ -63,7 +71,8 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Validation guide](docs/validation.md) | SHACL shapes, validation command, and report format |
 | [Web-app guide](docs/web-app.md) | Prerequisites, dev and build commands, endpoint table, and the 503/504 behaviour |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
-| [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived implementation notes |
+| [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived ontology implementation notes |
+| [Completed data-pipeline plan](docs/archive/tasks/plan-data-pipeline.md) | Archived data-pipeline implementation notes |
 
 The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/).
 
