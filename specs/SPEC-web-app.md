@@ -20,7 +20,7 @@ It covers the four Stream 1 requirements assigned to this module by the [capabil
 |---|---|---|
 | Graph source | Live Oxigraph over SPARQL HTTP | Reads the same store the queries module is tested against; no second copy of the graph to keep in sync. |
 | Frontend | React 19 + Vite 8 + TypeScript | Approved stack; no server-side rendering, no meta-framework. |
-| Routing | `window.location.hash` | Avoids the server-side history fallback a `BrowserRouter` needs from FastAPI. Three routes do not justify a router dependency. |
+| Routing | `window.location.hash` | Avoids the server-side history fallback a `BrowserRouter` needs from FastAPI. Four routes do not justify a router dependency. |
 | SPARQL console | `<textarea>` + results table | YASGUI is loaded from a CDN, which breaks the offline test rule and adds a dependency for a text box. Prefixes are prefilled instead. |
 | Neighbourhood graph | Deterministic SVG, one radial ring | Cytoscape.js adds a dependency and a non-deterministic force layout for a graph whose neighbourhoods are small (12 `hr:reportsTo` triples in the 2,000-row snapshot). A radial layout is reviewable and testable. |
 | Wikidata badge | Derived from the IRI | Employee and Company local names already end in the Wikidata QID (`hr:employee-Q100395042`). The `enrichment` module is not a dependency. |
