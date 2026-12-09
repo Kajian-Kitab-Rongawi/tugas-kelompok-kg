@@ -45,6 +45,41 @@ export type NeighbourhoodResponse = {
   truncated: boolean;
 };
 
+export type ParamType = "iri" | "string" | "int" | "date";
+
+export type ParamInfo = {
+  name: string;
+  label: string;
+  type: ParamType;
+  required: boolean;
+  example: string;
+};
+
+export type QueryInfo = { name: string; label: string; params: ParamInfo[] };
+export type QueriesResponse = { queries: QueryInfo[] };
+
+export type QueryResult =
+  | { kind: "bindings"; columns: string[]; rows: (string | null)[][] }
+  | { kind: "boolean"; value: boolean }
+  | { kind: "graph"; contentType: string; data: string };
+
+export type QualityResult = {
+  shape: string;
+  severity: "Violation" | "Warning" | "Info";
+  focusNode: string | null;
+  focusLabel: string | null;
+  path: string | null;
+  value: string | null;
+  message: string | null;
+};
+
+export type QualityReport = {
+  conforms: boolean;
+  violationCount: number;
+  warningCount: number;
+  results: QualityResult[];
+};
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -55,13 +90,8 @@ export class ApiError extends Error {
   }
 }
 
-async function get<T>(path: string, params: Record<string, string> = {}): Promise<T> {
-  const url = new URL(path, window.location.origin);
-  for (const [key, value] of Object.entries(params)) {
-    url.searchParams.set(key, value);
-  }
-
-  const response = await fetch(url);
+async function request<T>(url: string | URL, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(url, init);
   if (!response.ok) {
     let detail = response.statusText;
     try {
@@ -75,6 +105,24 @@ async function get<T>(path: string, params: Record<string, string> = {}): Promis
   return (await response.json()) as T;
 }
 
+async function get<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+  const url = new URL(path, window.location.origin);
+  for (const [key, value] of Object.entries(params)) {
+    url.searchParams.set(key, value);
+  }
+  return request<T>(url);
+}
+
 export const search = (q: string, limit = 20) => get<SearchResponse>("/api/search", { q, limit: String(limit) });
 export const entity = (iri: string) => get<EntityResponse>("/api/entity", { iri });
 export const neighbourhood = (iri: string) => get<NeighbourhoodResponse>("/api/neighbourhood", { iri });
+export const queries = () => get<QueriesResponse>("/api/queries");
+export const savedQuery = (name: string, params: Record<string, string>) =>
+  get<QueryResult>(`/api/cq/${encodeURIComponent(name)}`, params);
+export const adHocQuery = (query: string) =>
+  request<QueryResult>("/api/query", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
+export const quality = (demo: boolean) => get<QualityReport>("/api/quality", { demo: String(demo) });

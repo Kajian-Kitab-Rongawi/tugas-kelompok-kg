@@ -190,3 +190,113 @@ figcaption {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+select,
+textarea {
+  width: 100%;
+  max-width: 48rem;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: transparent;
+}
+
+textarea {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.params {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 48rem;
+  margin: 0.75rem 0;
+}
+
+.params input {
+  width: 100%;
+  max-width: 48rem;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+
+button {
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+button[disabled] {
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.results-table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  padding: 0.3rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.turtle {
+  margin: 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  margin: 0.5rem 0 1rem;
+}
+
+.toggle input {
+  width: auto;
+  margin: 0;
+}
+
+.summary {
+  margin-bottom: 1rem;
+}
+
+.severity {
+  font-weight: 600;
+}
+
+.severity-violation {
+  color: #c62828;
+}
+
+.severity-warning {
+  color: #a06000;
+}
+
+.severity-info {
+  color: var(--muted);
+}
