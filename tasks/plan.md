@@ -119,12 +119,12 @@
 - `IRI_PATTERN` and `validate_iri(iri: str) -> URIRef` live here and are reused by every later slice.
 
 **Acceptance criteria:**
-- [ ] Case-insensitive substring match on `rdfs:label`, restricted to `Employee`, `Company`, `Project`, `Skill`, `Position`, `OrgUnit`.
-- [ ] `q=li` returns "Liam" before "Aaliyah"; equal ranks fall back to alphabetical label.
-- [ ] Empty or whitespace `q` returns `[]`; no match returns `[]`; `limit` clamps to 1–100.
-- [ ] The fixture is fictional, uses only ontology terms, and includes one node without a QID.
+- [x] Case-insensitive substring match on `rdfs:label`, restricted to `Employee`, `Company`, `Project`, `Skill`, `Position`, `OrgUnit`.
+- [x] `q=li` returns "Liam" before "Aaliyah"; equal ranks fall back to alphabetical label.
+- [x] Empty or whitespace `q` returns `[]`; no match returns `[]`; `limit` clamps to 1–100.
+- [x] The fixture is fictional, uses only ontology terms, and includes one node without a QID.
 
-**Verification:** `pytest tests/webapp/test_search.py -v`.
+**Verification:** `pytest tests/webapp/test_search.py -v` — 12 passed. Live check against the loaded store: `q=ana` returns five rows across Employee, Company, and Position.
 
 **Dependencies:** Slices 1–2.
 
@@ -141,16 +141,16 @@
 - Create: `tests/webapp/test_entity.py`
 
 **Interfaces:**
-- `async def entity(client, iri: str) -> dict` → the documented shape.
+- `def entity_detail(client, iri: str) -> dict` → the documented shape; raises `EntityNotFound` for a missing node.
 - `wikidata_id(iri: str) -> str | None` extracts a trailing `Q\d+` for Employee and Company only.
 
 **Acceptance criteria:**
-- [ ] Attributes, employments (newest first, ongoing first), skills, projects with `isLead`, `manager`, `reports`, and `reportingChain` follow the spec exactly.
-- [ ] Missing manager, skills, or projects are `null` / `[]`, never absent keys.
-- [ ] Unknown IRI → 404; IRI outside the namespace → 400; a crafted IRI containing `}` or `#` does not alter the query (assert the serialised query text).
-- [ ] `wikidataId` is set for `…employee-Q100395042` and `…company-Q10001`, and `null` otherwise.
+- [x] Attributes, employments (newest first, ongoing first), skills, projects with `isLead`, `manager`, `reports`, and `reportingChain` follow the spec exactly.
+- [x] Missing manager, skills, or projects are `null` / `[]`, never absent keys.
+- [x] Unknown IRI → 404; IRI outside the namespace → 400; a crafted IRI containing `}` or `#` does not alter the query (assert the serialised query text).
+- [x] `wikidataId` is set for `…employee-Q100395042` and `…company-Q10001`, and `null` otherwise.
 
-**Verification:** `pytest tests/webapp/test_entity.py -v`.
+**Verification:** `pytest tests/webapp/test_entity.py -v` — 12 passed. Live check against the loaded store returned a full entity with two employments and two skills.
 
 **Dependencies:** Slice 3 (shares `validate_iri` and the fixture).
 
@@ -170,12 +170,13 @@
 - `async def neighbourhood(client, iri: str, max_nodes: int = 100) -> dict` → `{"nodes", "edges", "truncated"}`.
 
 **Acceptance criteria:**
-- [ ] Both directions are included: an employee's manager appears with a `reportsTo` edge whose `source` is the employee.
-- [ ] Edges carry the predicate as a full IRI; node ids are the entity IRIs.
-- [ ] Exceeding `max_nodes` sets `truncated: true` and drops edges that reference a dropped node.
-- [ ] Unknown IRI → 404.
+- [x] Both directions are included: an employee's manager appears with a `reportsTo` edge whose `source` is the employee.
+- [x] Edges carry the predicate as a full IRI; node ids are the entity IRIs.
+- [x] Exceeding `max_nodes` sets `truncated: true` and drops edges that reference a dropped node.
+- [x] Unknown IRI → 404.
+- [x] Literal neighbours and `rdf:type` edges are excluded, so a class or a date never becomes a node.
 
-**Verification:** `pytest tests/webapp/test_neighbourhood.py -v`.
+**Verification:** `pytest tests/webapp/test_neighbourhood.py -v` — 8 passed. Live check: an employee with a manager returned 7 nodes and 6 edges.
 
 **Dependencies:** Slice 4.
 
@@ -185,8 +186,8 @@
 
 ### Checkpoint B: Read API complete, offline
 
-- [ ] `pytest tests/webapp -v` covers search, entity, and neighbourhood with no network.
-- [ ] Every response matches the spec's JSON shapes field for field.
+- [x] `pytest tests/webapp -v` covers search, entity, and neighbourhood with no network.
+- [x] Every response matches the spec's JSON shapes field for field.
 - [ ] Review with human before starting the frontend.
 
 ---

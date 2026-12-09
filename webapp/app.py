@@ -6,10 +6,18 @@ mounted last at ``/`` so it can never shadow an API route.
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from webapp.graph import StoreClient, StoreHTTPError, StoreTimeout, StoreUnreachable
+from webapp import entity
+from webapp.graph import (
+    StoreClient,
+    StoreHTTPError,
+    StoreResponseError,
+    StoreTimeout,
+    StoreUnreachable,
+)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -25,6 +33,25 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
         openapi_url="/api/openapi.json",
     )
 
+    @app.exception_handler(StoreUnreachable)
+    def _unreachable(request: Request, exc: StoreUnreachable) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": f"{exc}. Start it with 'docker compose up -d'."},
+        )
+
+    @app.exception_handler(StoreTimeout)
+    def _timeout(request: Request, exc: StoreTimeout) -> JSONResponse:
+        return JSONResponse(status_code=504, content={"detail": str(exc)})
+
+    @app.exception_handler(StoreHTTPError)
+    def _store_error(request: Request, exc: StoreHTTPError) -> JSONResponse:
+        return JSONResponse(status_code=502, content={"detail": exc.body, "storeStatus": exc.status})
+
+    @app.exception_handler(StoreResponseError)
+    def _bad_response(request: Request, exc: StoreResponseError) -> JSONResponse:
+        return JSONResponse(status_code=502, content={"detail": str(exc)})
+
     @app.get("/api/health")
     def health() -> dict:
         """Report whether the API is up and whether the store answers."""
@@ -33,6 +60,31 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
         except STORE_ERRORS:
             return {"status": "ok", "store": "unreachable"}
         return {"status": "ok", "store": "ok"}
+
+    @app.get("/api/search")
+    def api_search(q: str = "", limit: int = entity.DEFAULT_LIMIT) -> dict:
+        """Find entities by label."""
+        return entity.search(store, q, limit)
+
+    @app.get("/api/entity")
+    def api_entity(iri: str) -> dict:
+        """Everything the entity page shows for one node."""
+        try:
+            return entity.entity_detail(store, iri)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except entity.EntityNotFound as exc:
+            raise HTTPException(status_code=404, detail=f"unknown entity: {exc}") from exc
+
+    @app.get("/api/neighbourhood")
+    def api_neighbourhood(iri: str) -> dict:
+        """Depth-1 nodes and edges around one entity."""
+        try:
+            return entity.neighbourhood(store, iri)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except entity.EntityNotFound as exc:
+            raise HTTPException(status_code=404, detail=f"unknown entity: {exc}") from exc
 
     static = static_dir or STATIC_DIR
     if (static / "index.html").is_file():
