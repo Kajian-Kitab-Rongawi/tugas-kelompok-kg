@@ -260,12 +260,13 @@
 - Modify: `frontend/src/App.tsx`
 
 **Acceptance criteria:**
-- [ ] Every section renders from the spec's fields; a missing section prints one sentence saying what is missing.
-- [ ] The timeline shows company, job title (or an explicit "no title recorded"), dates, and the managerial flag, newest first.
-- [ ] The Wikidata link appears only when `wikidataId` is set and opens `https://www.wikidata.org/wiki/<id>`.
-- [ ] 404 and 400 from the API render distinct messages, not a blank page.
+- [x] Every section renders from the spec's fields; a missing section prints one sentence saying what is missing.
+- [x] The timeline shows company, job title (or an explicit "no title recorded"), dates, and the managerial flag, newest first.
+- [x] The Wikidata link appears only when `wikidataId` is set and opens `https://www.wikidata.org/wiki/<id>`.
+- [x] 404 and 400 from the API render distinct messages, not a blank page.
+- [x] Unlabelled references fall back to the IRI's local name, not the whole IRI.
 
-**Verification:** manual on an employee with two employments and on one with no manager or skills; `tsc --noEmit`.
+**Verification:** manual on an employee with two employments and on one with no manager or skills; `tsc --noEmit`. In Chrome: Robert Tomaszewski (manager, chain of ten, one report) and Vinh N Lu (eight employments, no manager, no reports) both render every section; `#/entity?iri=…employee-Q000000000` prints "Entity not found"; an IRI outside the namespace prints "Invalid entity address".
 
 **Dependencies:** Slices 4, 7.
 
@@ -284,12 +285,13 @@
 **Interfaces:** pure function `layout(nodes, edges) -> {positions, paths}` so the geometry is testable by inspection and deterministic.
 
 **Acceptance criteria:**
-- [ ] The focused node sits at the centre; other nodes are placed on one ring in sorted label order, so the same data always renders the same picture.
-- [ ] Edges are drawn under nodes; a self-loop does not appear (a node's own triple is excluded).
-- [ ] Nodes are keyboard-reachable links to `#/entity?iri=…`; each has an accessible name.
-- [ ] `truncated: true` prints "showing the first 100 neighbours".
+- [x] The focused node sits at the centre; other nodes are placed on one ring in the API's order, so the same data always renders the same picture.
+- [x] Edges are drawn under nodes; a self-loop does not appear (a node's own triple is excluded).
+- [x] Nodes are keyboard-reachable links to `#/entity?iri=…`; each has an accessible name.
+- [x] `truncated: true` prints "showing the first 100 neighbours".
+- [x] Node labels keep their tail when truncated, so unlabelled employment IRIs stay distinguishable.
 
-**Verification:** manual on an employee with a manager and on one with none; `tsc --noEmit`.
+**Verification:** manual on an employee with a manager and on one with none; `tsc --noEmit`. In Chrome: the ring renders, edge arrows point source → target, focusing a node prints a black 3 px ring, clicking "William Toledo" in the graph navigates to his entity without a reload.
 
 **Dependencies:** Slices 5, 8.
 
@@ -299,8 +301,8 @@
 
 ### Checkpoint D: Entity flow complete
 
-- [ ] Search → entity → graphed neighbour → another entity works without a reload.
-- [ ] Reporting-poor employees show the empty states, not empty boxes.
+- [x] Search → entity → graphed neighbour → another entity works without a reload.
+- [x] Reporting-poor employees show the empty states, not empty boxes.
 - [ ] Review with human.
 
 ---

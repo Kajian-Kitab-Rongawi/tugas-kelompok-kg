@@ -1,5 +1,11 @@
 export type EntityRef = { iri: string; label: string | null };
 
+/** Labels are sparse in the snapshot; fall back to the IRI's local name, not the whole IRI. */
+export function displayName(ref: { iri: string; label: string | null }): string {
+  if (ref.label) return ref.label;
+  return ref.iri.split("#").pop() ?? ref.iri;
+}
+
 export type SearchResult = EntityRef & { type: string };
 export type SearchResponse = { results: SearchResult[]; truncated: boolean };
 

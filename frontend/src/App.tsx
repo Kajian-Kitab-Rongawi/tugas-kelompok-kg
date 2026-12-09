@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Entity } from "./pages/Entity";
 import { Search } from "./pages/Search";
 
 type Route = { page: "search" } | { page: "entity"; iri: string };
@@ -28,7 +29,7 @@ export function App() {
           <a href="#/">Search</a>
         </nav>
       </header>
-      <main>{route.page === "entity" ? <p>Entity view for {route.iri}.</p> : <Search />}</main>
+      <main>{route.page === "entity" ? <Entity iri={route.iri} /> : <Search />}</main>
     </>
   );
 }
