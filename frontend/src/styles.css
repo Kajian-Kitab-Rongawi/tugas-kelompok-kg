@@ -1,0 +1,88 @@
+:root {
+  color-scheme: light dark;
+  --muted: #5f6773;
+  --line: #d6dae1;
+  --accent: #1c4fd6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: baseline;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+nav a {
+  margin-right: 1rem;
+  color: var(--accent);
+}
+
+main {
+  max-width: 62rem;
+  padding: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+input[type="search"] {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+
+h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.count {
+  font-weight: 400;
+}
+
+.results {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.results a {
+  color: var(--accent);
+}
+
+.status {
+  margin: 0.5rem 0;
+  color: var(--muted);
+  min-height: 1.5rem;
+}
+
+.error {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #c62828;
+  background: rgb(198 40 40 / 10%);
+}

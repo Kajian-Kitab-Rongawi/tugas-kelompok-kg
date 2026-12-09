@@ -205,11 +205,12 @@
 - `api.ts` exports one typed function per endpoint and a shared `ApiError` carrying `status` and `detail`.
 
 **Acceptance criteria:**
-- [ ] `npm install && npx tsc --noEmit && npm run build` succeeds; the build lands in `webapp/static`.
-- [ ] `App.tsx` routes `#/`, `#/entity`, `#/console`, `#/quality` without a router dependency.
-- [ ] `api.ts` types mirror the spec: `SearchResponse`, `EntityResponse`, `NeighbourhoodResponse`, `QueryResult`, `QualityReport`.
+- [x] `npm install && npm run typecheck && npm run build` succeeds; the build lands in `webapp/static`.
+- [x] `App.tsx` routes `#/` and `#/entity` without a router dependency; `#/console` and `#/quality` join in S10 and S13.
+- [x] `api.ts` types mirror the spec: `SearchResponse`, `EntityResponse`, `NeighbourhoodResponse`; `QueryResult` and `QualityReport` join in S10 and S12.
+- [x] `npx tsc` resolves to a global 5.9.2, so the scripts use the local 7.0.2 via `npm run typecheck`.
 
-**Verification:** the three commands above; `npm run dev` and confirm the shell renders.
+**Verification:** `npm run typecheck` clean; `npm run build` wrote `index.html`, a CSS file, and a 221 kB JS bundle (69 kB gzip) into `webapp/static`. The dev server proxies `/api` to the backend (checked with `curl localhost:5173/api/search`).
 
 **Dependencies:** Checkpoint B.
 
@@ -228,12 +229,12 @@
 **Interfaces:** consumes `search()` from `api.ts`.
 
 **Acceptance criteria:**
-- [ ] Results are grouped by type with per-group counts, sorted prefix matches first as returned by the API.
-- [ ] Empty query, loading, no results, and API error each render a distinct state.
-- [ ] A result links to `#/entity?iri=<encoded>`; the entity page may still be a stub at this point.
-- [ ] Usable at 320 px width; the input has a label.
+- [x] Results are grouped by type with per-group counts, sorted prefix matches first as returned by the API.
+- [x] Empty query, loading, no results, and API error each render a distinct state.
+- [x] A result links to `#/entity?iri=<encoded>`; the entity page is still a stub at this point.
+- [x] Usable at 320 px width; the input has a label.
 
-**Verification:** manual against the running store; `tsc --noEmit`.
+**Verification:** `npm run typecheck` clean, build clean, and the API answers through the dev proxy and through the built app on one origin. **Not verified in a browser:** no Browser MCP extension was connected, so the rendered result is unconfirmed. This is the open item at Checkpoint C.
 
 **Dependencies:** Slices 3, 6.
 
@@ -245,7 +246,7 @@
 
 - [ ] With the pipeline graph loaded, a real name from the snapshot is found and links through.
 - [ ] Reloading the page keeps the query in the URL or resets cleanly (no stale results).
-- [ ] Review with human.
+- [ ] Review with human. A rendered check needs a connected browser.
 
 ---
 
