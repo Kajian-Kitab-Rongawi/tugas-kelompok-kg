@@ -6,11 +6,11 @@ mounted last at ``/`` so it can never shadow an API route.
 
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from webapp import entity
+from webapp import catalogue, entity
 from webapp.graph import (
     StoreClient,
     StoreHTTPError,
@@ -18,6 +18,7 @@ from webapp.graph import (
     StoreTimeout,
     StoreUnreachable,
 )
+from validation import validate_graph
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -85,6 +86,41 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         except entity.EntityNotFound as exc:
             raise HTTPException(status_code=404, detail=f"unknown entity: {exc}") from exc
+
+    @app.get("/api/queries")
+    def api_queries() -> dict:
+        """The saved queries and their parameter metadata."""
+        return catalogue.describe()
+
+    @app.get("/api/cq/{name}")
+    def api_cq(name: str, request: Request) -> dict:
+        """Bind and run one saved query."""
+        try:
+            return catalogue.run(store, name, dict(request.query_params))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/query")
+    def api_query(payload: dict = Body(...)) -> dict:
+        """Run a read-only ad-hoc query and classify the store's answer."""
+        query = payload.get("query")
+        if not isinstance(query, str) or not query.strip():
+            raise HTTPException(status_code=400, detail='body must be {"query": "..."}')
+        if catalogue.looks_like_update(query):
+            raise HTTPException(
+                status_code=400,
+                detail="this console is read-only; only SELECT, ASK, and CONSTRUCT are accepted",
+            )
+        return catalogue.execute(store, query)
+
+    @app.get("/api/quality")
+    def api_quality(demo: bool = False) -> dict:
+        """The SHACL report for the store's default graph.
+
+        The graph is re-fetched and re-validated on every request; caching is a known
+        improvement, not a correctness gap (spec: SPEC-web-app.md).
+        """
+        return validate_graph(store.fetch_graph(), demo=demo)
 
     static = static_dir or STATIC_DIR
     if (static / "index.html").is_file():
