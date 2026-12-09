@@ -15,6 +15,7 @@
 __pycache__/
 .pytest_cache/
 
-# Local task status; only the active checklist and archived ontology checklist are local.
+# Local task status; only the active checklist and archived checklists are local.
 /tasks/todo.md
 /docs/archive/tasks/todo-ontology.md
+/docs/archive/tasks/todo-data-pipeline.md

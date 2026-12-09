@@ -38,7 +38,7 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 - Approved new dependencies: `pyshacl` for `shacl-validation` and the data-pipeline conformance gate, and FastAPI for the `web-app` backend. Each module spec lists its exact packages and version pins.
 - No network access in automated tests. Enrichment tests read the committed cache; SHACL tests run pySHACL against local fixtures.
 - The `web-app` backend uses FastAPI: it validates request parameters through type hints and generates OpenAPI docs, which the frontend developer can use as the API contract.
-- The "interactive explorer" is the `web-app` module. It plans to embed YASGUI as the SPARQL console, subject to dependency approval (open question 2); Oxigraph's built-in UI remains available for developers.
+- The "interactive explorer" is the `web-app` module. It reads the live Oxigraph store through a FastAPI backend and renders a React + Vite frontend ([draft spec](SPEC-web-app.md)); Oxigraph's built-in UI remains available for developers.
 - All repository documents, code, comments, and identifiers are in English.
 - Default to open-source components; record provenance for the CC0 1.0 Wikidata source.
 
@@ -57,7 +57,7 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 ## Cross-module open questions
 
 1. The definitions of "key position" and "managerial experience" for CQ5 are not final. The placeholders are documented in the [ontology spec](SPEC-ontology.md); the [draft queries spec](SPEC-queries.md#query-semantics) proposes final definitions.
-2. The frontend stack needs team approval before the `web-app` spec is written (for example plain HTML/JS or React, plus Cytoscape.js and YASGUI). Approved on 2026-12-07: `pyshacl` (shacl-validation) and FastAPI (web-app backend).
+2. ~~The frontend stack needs team approval before the `web-app` spec is written.~~ **Resolved 2026-12-09:** React 19 + Vite, reading the live Oxigraph store. The [web-app spec](SPEC-web-app.md) declines Cytoscape.js and YASGUI for V1 (deterministic SVG and a plain console), so neither is approved. Approved on 2026-12-07: `pyshacl` (shacl-validation) and FastAPI (web-app backend).
 3. Whether the ontology adds alignment links to public vocabularies (for example `rdfs:subClassOf foaf:Person`, W3C ORG) to support the design-justification requirement. This would change the approved ontology spec.
 
 ## AI Usage

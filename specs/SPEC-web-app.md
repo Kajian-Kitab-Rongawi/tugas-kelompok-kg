@@ -1,0 +1,267 @@
+# Spec: web-app — V1
+
+Status: **Draft — pending team review.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map.
+
+Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
+
+Related: [project guide](../README.md) · [query guide](../docs/queries.md) · [validation guide](../docs/validation.md).
+
+## Objective
+
+A browser application that makes the HR graph usable by its two audiences: HR staff and managers, who search for people and read an entity page, and developers, who need a free-form SPARQL console and a data-quality page. A thin FastAPI backend owns the SPARQL and SHACL calls; a React single-page application renders them.
+
+It covers the four Stream 1 requirements assigned to this module by the [capability map](CAPABILITY-MAP.md#why-this-amendment): entity search, entity view, a query interface, and the SHACL report (the fourth Stream 1 item, external enrichment, belongs to the `enrichment` module and is not required here — see below).
+
+**Success:** with the pipeline graph loaded into local Oxigraph, an HR reader can go from a name to a filled entity page in two clicks, a developer can run CQ1-CQ5 and any ad-hoc SELECT from the browser, and a data steward can read the current SHACL report — with no dependency on a network service beyond the local store.
+
+## Decisions taken in this version
+
+| Decision | Choice | Why |
+|---|---|---|
+| Graph source | Live Oxigraph over SPARQL HTTP | Reads the same store the queries module is tested against; no second copy of the graph to keep in sync. |
+| Frontend | React 19 + Vite 8 + TypeScript | Approved stack; no server-side rendering, no meta-framework. |
+| Routing | `window.location.hash` | Avoids the server-side history fallback a `BrowserRouter` needs from FastAPI. Three routes do not justify a router dependency. |
+| SPARQL console | `<textarea>` + results table | YASGUI is loaded from a CDN, which breaks the offline test rule and adds a dependency for a text box. Prefixes are prefilled instead. |
+| Neighbourhood graph | Deterministic SVG, one radial ring | Cytoscape.js adds a dependency and a non-deterministic force layout for a graph whose neighbourhoods are small (12 `hr:reportsTo` triples in the 2,000-row snapshot). A radial layout is reviewable and testable. |
+| Wikidata badge | Derived from the IRI | Employee and Company local names already end in the Wikidata QID (`hr:employee-Q100395042`). The `enrichment` module is not a dependency. |
+| Console scope | Read-only | The backend forwards only to Oxigraph's `/query` endpoint; `/update` is never called. A console that can wipe the graph is a foot-gun, not a feature. |
+
+## Tech Stack
+
+- Python 3.11+.
+- Backend: `fastapi==0.166.0`, `uvicorn==0.56.0`. `fastapi` and the `web-app` backend were approved in the capability map; `uvicorn` is that backend's ASGI server. **These three pins were approved by the team on 2026-12-09.**
+- Test-only: `httpx2==2.18.1`, required by `fastapi.testclient`. Starlette 1.10 deprecated the plain `httpx` client, so this is the supported package. No other test dependency.
+- Reused as-is: `rdflib==7.6.0`, `pyshacl==0.40.2`, `queries.bind_query`, `validation.validate_graph`. Standard library for HTTP to Oxigraph (`urllib.request`).
+- Frontend: `react@19.3.1`, `react-dom@19.3.1`, `vite@8.4.2`, `@vitejs/plugin-react@6.3.1`, `typescript@7.0.2`, `@types/react@19.3.3`, `@types/react-dom@19.3.0`. No runtime dependency beyond React.
+- Node 24 (Vite 8 requires Node 20.19+ or 22.12+).
+
+Nothing here changes an existing module. `ontology/examples/sample.ttl`, `tests/queries/`, and `queries/*.rq` are read-only.
+
+## Commands
+
+```sh
+# Setup (adds fastapi, uvicorn, httpx to the existing requirements)
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# Prerequisite: a loaded local store (see the data-pipeline guide)
+docker compose up -d
+python -m pipeline.load_graph --input data/generated/hr.ttl \
+    --endpoint 'http://localhost:7878/store?default'
+
+# Development: backend on :8000, Vite on :5173 (proxies /api to :8000)
+uvicorn webapp.app:app --reload --port 8000
+cd frontend && npm install && npm run dev
+
+# Offline tests (no Docker, Oxigraph, or network)
+pytest tests/webapp -v
+
+# Type-check and build the frontend; Vite writes into webapp/static
+cd frontend && npx tsc --noEmit && npm run build
+
+# Serve the built application (API + UI on one origin)
+python -m webapp
+```
+
+The store location comes from `HR_OXIGRAPH_ENDPOINT`, the same variable the queries module uses, and defaults to `http://127.0.0.1:7878/query`. The Graph Store Protocol URL is derived from it by replacing the path with `/store?default`.
+
+## Project Structure
+
+```text
+specs/
+  SPEC-web-app.md                  → This specification
+webapp/
+  __init__.py
+  app.py                           → FastAPI app: routes, static mount, dependency wiring
+  graph.py                         → OxigraphClient (SPARQL over HTTP, Graph Store fetch)
+  entity.py                        → SPARQL for search, entity view, neighbourhood
+  catalogue.py                     → Curated metadata for the six saved CQ queries
+  __main__.py                      → python -m webapp (uvicorn on 127.0.0.1:8000)
+  static/                          → Vite build output (git-ignored)
+frontend/
+  package.json
+  vite.config.ts                   → build.outDir = ../webapp/static; dev proxy /api → :8000
+  index.html
+  src/
+    main.tsx
+    App.tsx                        → Hash routing and layout
+    api.ts                         → Typed fetch wrappers for every endpoint
+    pages/Search.tsx
+    pages/Entity.tsx
+    pages/Console.tsx
+    pages/Quality.tsx
+    components/Neighbourhood.tsx    → Deterministic SVG graph
+    components/Timeline.tsx
+tests/
+  webapp/
+    conftest.py                    → FakeGraphClient over an rdflib fixture
+    fixtures/graph.ttl             → Hand-authored fictional graph with QID-style IRIs
+    test_search.py
+    test_entity.py
+    test_neighbourhood.py
+    test_console.py
+    test_quality.py
+    test_catalogue.py
+    test_live.py                   → Optional, skipped without HR_OXIGRAPH_ENDPOINT
+```
+
+## API contract
+
+The backend responses are the frontend contract. Paths below are relative to the same origin.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | `{"status":"ok","store":"ok"\|"unreachable"}` |
+| `GET` | `/api/search?q=<text>&limit=20` | Entities whose label contains `q`, case-insensitive |
+| `GET` | `/api/entity?iri=<iri>` | Everything the entity page shows, in one response |
+| `GET` | `/api/neighbourhood?iri=<iri>` | Depth-1 nodes and edges |
+| `GET` | `/api/queries` | The six saved queries with their parameter metadata |
+| `GET` | `/api/cq/{name}?<params>` | A saved query, bound and executed |
+| `POST` | `/api/query` | Free-form SPARQL, read-only |
+| `GET` | `/api/quality?demo=false` | The SHACL report for the store's default graph |
+
+Shared shapes:
+
+```json
+// node reference
+{"iri": "https://example.org/hr#company-Q10001", "label": "Deventer", "type": "Company"}
+
+// search
+{"results": [{"iri": "...", "label": "...", "type": "Employee"}], "truncated": false}
+
+// entity
+{
+  "iri": "...", "label": "Laimdota Zizmare", "types": ["Employee"],
+  "wikidataId": "Q100395042",
+  "belongsTo": {"iri": "...", "label": "Engineering"} | null,
+  "employments": [{
+    "iri": "...", "company": {...}, "jobTitle": null,
+    "startDate": "2017-09-26", "endDate": "2019-06-27", "isManagerial": false,
+    "position": {"iri": "...", "label": "...", "isKeyPosition": false} | null
+  }],
+  "skills": [...], "projects": [{"iri": "...", "label": "...", "isLead": false}],
+  "manager": {...} | null, "reports": [...], "reportingChain": [...]
+}
+
+// neighbourhood
+{"nodes": [{"id": "...", "label": "...", "type": "Employee"}],
+ "edges": [{"source": "...", "target": "...", "predicate": "https://example.org/hr#reportsTo"}],
+ "truncated": false}
+
+// query result, one of
+{"kind": "bindings", "columns": ["employee", "employeeLabel"], "rows": [["...", "..."]]}
+{"kind": "boolean", "value": true}
+{"kind": "graph", "contentType": "text/turtle", "data": "<...>"}
+```
+
+Rules that the contract depends on:
+
+- `iri` inputs must match `^https://example\.org/hr#[A-Za-z0-9_.-]+$`. Anything else is `400`. The IRI is serialised with `URIRef(...)` in the query, never interpolated raw, so a crafted value cannot inject SPARQL.
+- `/api/search` ranks matches that start with `q` before matches that only contain it, then falls back to alphabetical label and IRI for determinism. It searches only the six labelled node types (`Employee`, `Company`, `Project`, `Skill`, `Position`, `OrgUnit`) and caps the response at `limit` (default 20, maximum 100).
+- An unknown but well-formed IRI is `404` for `/api/entity` and `/api/neighbourhood`.
+- An unreachable store is `503` with `{"detail": "Oxigraph is not reachable at <url>. Start it with 'docker compose up -d'."}`.
+- `employments` is ordered by `startDate` descending, ongoing first. `reportingChain` is ordered nearest manager first and excludes the employee. Missing relations are `null` or `[]`, never omitted.
+- `wikidataId` is the trailing `Q<digits>` of the local name, for Employee and Company only; otherwise `null`.
+- `/api/query` inspects the store's response `Content-Type` rather than sniffing the query text. The frontend displays at most 500 bindings rows and states how many were withheld.
+- Every store request uses a 30 s socket timeout and fails as `503` (unreachable) or `504` (timeout). There is no server-side row cap: Oxigraph has already computed and serialised the full result before the backend reads it, so truncating in the backend would pay the cost and then withhold the answer. The timeout is the guard that matters — it stops a query that never finishes from holding the single worker.
+- `/api/quality` fetches the default graph once per request via the Graph Store Protocol, parses it with rdflib, and calls `validation.validate_graph`. The report format is exactly as documented in [the validation guide](../docs/validation.md#report-format); the web-app never reshapes it.
+- `/api/cq/{name}` coerces each parameter by its catalogue type: `iri` → `URIRef`, `int` → `int`, `date`/`string` → `Literal`. An unknown name or parameter is `400`.
+
+## Pages
+
+1. **Search (`#/`)** — a labelled search field, results grouped by type with counts, each result linking to `#/entity?iri=…`. Empty query and no results both get an explicit message.
+2. **Entity (`#/entity?iri=…`)** — label and type heading, a Wikidata link when `wikidataId` is set, attributes (`belongsTo`), a career timeline (company, title, dates, managerial flag), skill chips, a reporting section (direct manager, direct reports, the chain upward), projects with a lead marker, and the neighbourhood graph. Each empty section says what is missing rather than disappearing — reporting is sparse in the snapshot, so this is the normal case, not an edge case.
+3. **Console (`#/console`)** — a prefix-preset textarea, a saved-query picker that renders typed inputs from `/api/queries`, a Run button, and a results table or Turtle block. Errors from the store are shown verbatim, with the HTTP status.
+4. **Quality (`#/quality`)** — conformance summary (`conforms`, violation and warning counts), a results table with shape, severity, focus node, path, value, and message, and a "Include demo violations" toggle that re-requests with `demo=true`.
+
+All four pages render at 320 px width and up; focus styles use the browser default ring; every input has a label; tables use `<th scope="col">`.
+
+## Code Style
+
+English identifiers, type hints on every Python function, no `Any` in the TypeScript API layer. Keep route handlers thin: request parsing and validation in `app.py`, SPARQL in `entity.py`, HTTP in `graph.py`.
+
+```python
+# webapp/entity.py
+async def entity(client: GraphClient, iri: str) -> dict:
+    """Return every value the entity page renders for ``iri``."""
+    rows = await client.select(_ENTITY_QUERY, iri=iri)
+    if not rows:
+        raise LookupError(iri)
+    ...
+```
+
+```tsx
+// frontend/src/components/Timeline.tsx
+export function Timeline({ employments }: { employments: Employment[] }) {
+  if (employments.length === 0) return <p className="empty">No employment recorded.</p>;
+  return <ol className="timeline">{/* one <li> per employment, newest first */}</ol>;
+}
+```
+
+## Testing Strategy
+
+`pytest` and `httpx`'s `TestClient`, entirely offline. `tests/webapp/conftest.py` defines a `FakeGraphClient` that answers the backend's SPARQL with rdflib over `tests/webapp/fixtures/graph.ttl`, and the app's client dependency is overridden to return it. No Docker, no Oxigraph, no network.
+
+The fixture is fictional and uses only ontology terms: one employee with two employments at different companies (one ongoing), a skill, a project they lead, a manager two levels up, and a second employee with no manager, skills, or projects. Employee and company IRIs are QID-shaped so the Wikidata badge is exercised; one node without a QID proves the `null` case.
+
+Coverage required:
+
+- **Search:** substring match anywhere in the label, case-insensitive, grouped by type, `limit` respected, empty `q` returns an empty list, no match returns an empty list. A prefix match ranks above a containing match: for `q=li`, "Liam" precedes "Aaliyah", and equal ranks fall back to alphabetical label.
+- **Entity:** the full response shape for the unknown-IRI 404 and the bad-IRI 400; a node with no manager and no skills yields `null` / `[]`; `wikidataId` present for Employee and Company, absent otherwise; employments ordered newest first; `isLead` true for the led project.
+- **Neighbourhood:** one-hop nodes and edges in both directions (incoming `reportsTo` appears as an edge to the manager), `truncated` flag when the node cap is exceeded.
+- **Console:** `/api/queries` lists exactly the six `.rq` files and no others; `test_catalogue.py` asserts the catalogue and `queries/*.rq` agree on names and parameter names, so the two cannot drift; a bound CQ with an IRI parameter reaches the client as a `URIRef`; unknown query or parameter is 400; the query proxy returns bindings, boolean, and graph responses; the client's request URL always ends in `/query`, never `/update`.
+- **Quality:** the report passes through unchanged; `demo=true` adds the demo results; an unreachable store is 503 with the documented message.
+- **Live (optional):** with `HR_OXIGRAPH_ENDPOINT` set, the same endpoints answer against the real store; skipped otherwise, exactly like `tests/queries/test_oxigraph_smoke.py`.
+
+The frontend has no test runner in V1. Verification is `tsc --noEmit`, `npm run build`, and the manual checklist in the Success Criteria. Adding Vitest is deferred (see Boundaries).
+
+## Boundaries
+
+- **Always:**
+  - Validate every IRI against the namespace pattern before it reaches SPARQL.
+  - Bind the server to `127.0.0.1`; never expose it on a LAN interface.
+  - Keep `pytest tests/webapp -v` offline and Oxigraph-free.
+  - Return `null`/`[]` for missing data and say so in the UI; never render a blank region.
+  - Update this spec when an API response shape changes — it is the frontend contract.
+- **Ask first:**
+  - Any dependency beyond the pinned list (this includes Cytoscape.js, YASGUI, a router, and Vitest).
+  - Raising the neighbourhood depth above 1 or the result caps.
+  - Adding authentication, or serving real HR data.
+- **Never:**
+  - Call Oxigraph's `/update` endpoint or expose a write path.
+  - Commit `webapp/static/`, `node_modules/`, the generated graph, or real HR data.
+  - Put the pipeline graph or the demo violations into a test fixture.
+
+## Success Criteria
+
+1. `pytest tests/webapp -v` passes with no Docker, Oxigraph, or network access.
+2. With the graph loaded in Oxigraph, `python -m webapp` serves the built UI on `127.0.0.1:8000`; search for a name from the snapshot, open the entity page, and see attributes, employments, skills, reporting, projects, and the Wikidata link.
+3. The console lists all six saved queries, runs CQ1 with a manager IRI from the snapshot, and returns the same rows the `queries` tests assert on their fixture.
+4. An ad-hoc `SELECT * WHERE { ?s ?p ?o } LIMIT 10` returns ten rows; an UPDATE sent to `/api/query` is rejected with 400 and leaves the store unchanged.
+5. The quality page shows the report for the loaded graph, and the demo toggle adds each shape's demo violation.
+6. Every page renders a deliberate empty state when its data is missing: no manager, no skills, no projects, no search results, no reporting chain.
+7. `npx tsc --noEmit` and `npm run build` succeed, and the build lands in `webapp/static` so one origin serves both.
+8. With Oxigraph stopped, every page shows the documented 503 message instead of a blank screen or a stack trace.
+
+## Out of Scope (Deferred)
+
+| Item | Why deferred |
+|---|---|
+| Authentication and authorisation | The store holds public Wikidata data and synthetic enrichment; there is nothing to protect yet. Trigger: real HR data, per the capability map. |
+| The `enrichment` module and a skills badge | The capability map assigns enrichment to its own module. The Wikidata badge needs only the QID already in the IRI. |
+| Neighbourhood depth > 1 | One hop is what the entity page asks for; deeper traversal needs layout and performance work. Trigger: a user asks for a path between two people. |
+| Cytoscape.js force layout | Deterministic SVG covers the small neighbourhoods the current data produces. Trigger: neighbourhoods regularly exceed ~50 nodes. |
+| YASGUI | A CDN dependency for a textarea. Trigger: users need syntax highlighting and autocomplete, and the app may load from a CDN. |
+| Saved-query editing and personal bookmarks | No storage layer; the six CQs are the only saved queries. Trigger: users need to keep their own queries. |
+| CQ1-CQ5 dashboard panels | The console already runs them with parameters; dashboards would duplicate the formats of five different result sets. Trigger: a manager needs one page of answers without typing. |
+| Mobile-native layout and i18n | Responsive down to 320 px only. |
+| Deployment (reverse proxy, TLS, container) | A local course demo. Trigger: the app must be reachable by the team. |
+| Caching the data-quality report | `/api/quality` re-fetches the default graph and reruns pySHACL on every request. This is a known improvement, not a V1 defect: the fetch is local and the graph is about 10k triples. Trigger: the graph passes ~50k triples, or the page feels slow to a user. A TTL cache keyed by `demo` would be the first step. |
+
+## Open Questions
+
+None. The last one — search ordering — was decided on 2026-12-09: prefix matches rank first, then alphabetical label (Option B).
+
+## AI Usage
+
+Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code. The team reviews and approves the scope, the dependency pins, and the API contract.
