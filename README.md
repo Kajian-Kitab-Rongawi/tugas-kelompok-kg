@@ -10,11 +10,11 @@ A Knowledge Graph course project that models organizational structure, employmen
 
 ## Quick start
 
-Everything below runs offline against the committed fixture and snapshot. Only the fetch step and the Oxigraph smoke tests need network or Docker.
+Everything below runs offline against the committed fixture and snapshot. Only the fetch step and the Oxigraph smoke tests need network or Docker. The environment is managed with [uv](docs/packaging.md); without it, `pip install -r requirements.txt` still works.
 
 ```sh
-# 1. Environment
-python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+# 1. Environment (uv; see docs/packaging.md)
+uv sync && source .venv/bin/activate
 
 # 2. Offline test suite (no Docker, Oxigraph, or network)
 python -m pytest tests -q
@@ -70,6 +70,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Query guide](docs/queries.md) | Query catalogue, parameters, and example results |
 | [Validation guide](docs/validation.md) | SHACL shapes, validation command, and report format |
 | [Web-app guide](docs/web-app.md) | Prerequisites, dev and build commands, endpoint table, and the 503/504 behaviour |
+| [Packaging guide](docs/packaging.md) | uv environment, why the source stays at the root, and the cost of a future `src/` move |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived ontology implementation notes |
 | [Completed data-pipeline plan](docs/archive/tasks/plan-data-pipeline.md) | Archived data-pipeline implementation notes |

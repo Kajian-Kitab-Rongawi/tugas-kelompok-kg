@@ -21,7 +21,7 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 
 ## Commands
 
-Use the commands in each module spec. The [ontology spec](specs/SPEC-ontology.md) has setup, parse-check, and test commands. The ontology module has no build, lint, or server step.
+Use the commands in each module spec. The environment is uv-managed: run `uv sync`, then `source .venv/bin/activate`; see [docs/packaging.md](docs/packaging.md). The [ontology spec](specs/SPEC-ontology.md) has setup, parse-check, and test commands. The ontology module has no build, lint, or server step.
 
 ## Project rules
 
