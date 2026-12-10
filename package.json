@@ -1,0 +1,19 @@
+{
+  "name": "tk-kg",
+  "private": true,
+  "packageManager": "pnpm@10.32.1",
+  "scripts": {
+    "dev": "pnpm store:up && uv run python -m webapp.dev_store && pnpm dev:services",
+    "dev:services": "concurrently --kill-others --names api,ui --prefix-colors cyan,magenta \"uv run uvicorn webapp.app:app --reload --port 8000\" \"pnpm --filter hr-web-app dev\"",
+    "dev:backend": "uv run uvicorn webapp.app:app --reload --port 8000",
+    "dev:frontend": "pnpm --filter hr-web-app dev",
+    "store:up": "docker compose up -d",
+    "store:down": "docker compose down",
+    "store:load": "uv run python -m pipeline.load_graph --input data/generated/hr.ttl --endpoint 'http://localhost:7878/store?default'",
+    "build": "pnpm --filter hr-web-app build",
+    "typecheck": "pnpm --filter hr-web-app typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "10.1.0"
+  }
+}

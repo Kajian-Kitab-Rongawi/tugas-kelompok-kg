@@ -16,7 +16,7 @@ __pycache__/
 .pytest_cache/
 
 # Frontend build output and installed packages.
-/frontend/node_modules/
+node_modules/
 /webapp/static/
 
 # Local task status; only the active checklist and archived checklists are local.
