@@ -2,7 +2,7 @@
 
 Two-step, local pipeline that freezes a small Wikidata employment snapshot and turns it into an ontology-conformant RDF graph loaded into local Oxigraph.
 
-Spec: [`specs/SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md) · Plan: [`tasks/plan.md`](../tasks/plan.md) · Ontology: [`ontology/hr.ttl`](../ontology/hr.ttl)
+Spec: [`specs/SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md) · Plan: [`docs/archive/tasks/plan-data-pipeline.md`](archive/tasks/plan-data-pipeline.md) · Ontology: [`ontology/hr.ttl`](../ontology/hr.ttl)
 
 ## Source and licence
 
