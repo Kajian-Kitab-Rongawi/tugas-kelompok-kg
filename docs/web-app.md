@@ -6,8 +6,8 @@ The web application makes the HR graph usable in a browser. A thin FastAPI backe
 
 ## Prerequisites
 
-- Python 3.11+ and the project virtual environment (`pip install -r requirements.txt`).
-- Node 24 (Vite 8 requires Node 20.19+ or 22.12+), for the frontend only.
+- Python 3.11+ and the project virtual environment (`uv sync`, see [packaging](packaging.md)).
+- Node 24 (Vite 8 requires Node 20.19+ or 22.12+) and `pnpm` (10+), for the frontend workspace and dev orchestration.
 - A local Oxigraph store with the built graph loaded (`docker compose up -d`, then `python -m pipeline.load_graph`). The backend reads the store; it never writes to it.
 - The store location comes from `HR_OXIGRAPH_ENDPOINT`, default `http://127.0.0.1:7878/query`.
 
@@ -24,25 +24,31 @@ Routing is `window.location.hash`, so one origin serves every page with no serve
 
 ## Development
 
-Two processes; Vite proxies `/api` to the backend, so no CORS setup is needed.
+Run `pnpm install` once from the repository root. Then start the whole stack in one command (Oxigraph via Docker Compose, auto-loading `data/generated/hr.ttl` if the store is empty, FastAPI on `:8000`, and Vite on `:5173` proxying `/api` to `:8000`):
 
 ```sh
-# Terminal 1: backend on 127.0.0.1:8000
-uvicorn webapp.app:app --reload --port 8000
-
-# Terminal 2: frontend on 127.0.0.1:5173, proxying /api to :8000
-cd frontend && npm install && npm run dev
+pnpm dev
 ```
 
-Open `http://127.0.0.1:5173/`.
+Or run the services individually — for example, to spin up **only** the backend:
+
+```sh
+# Backend only on 127.0.0.1:8000 (or: uv run uvicorn webapp.app:app --reload --port 8000)
+pnpm dev:backend
+
+# Frontend only on 127.0.0.1:5173, proxying /api to :8000
+pnpm dev:frontend
+```
+
+Open `http://localhost:5173/` for the Vite dev server (or `http://127.0.0.1:8000/api/docs` when running only the backend).
 
 ## Build and serve on one origin
 
 Vite writes the build into `webapp/static/`, which is git-ignored. The backend mounts it at `/` **after** every `/api` route, so the UI can never shadow an API path.
 
 ```sh
-cd frontend && npm run build
-cd .. && python -m webapp        # serves API and UI on 127.0.0.1:8000
+pnpm build
+uv run python -m webapp        # serves API and UI on 127.0.0.1:8000
 ```
 
 Open `http://127.0.0.1:8000/`. `python -m webapp` binds `127.0.0.1` only; the store has no authentication and must stay local.
@@ -85,7 +91,7 @@ The pages show what the API returns: the message, with its HTTP status, in place
 python -m pytest tests/webapp -v
 
 # Frontend type-check and build
-cd frontend && npm run typecheck && npm run build
+pnpm typecheck && pnpm build
 ```
 
 The suite runs real SPARQL through rdflib against `tests/webapp/fixtures/graph.ttl`, so queries are exercised, not stubbed. The frontend has no test runner in V1; `tsc --noEmit`, the build, and the manual checklist in the plan are the guard.

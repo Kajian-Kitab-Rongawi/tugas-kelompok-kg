@@ -42,12 +42,20 @@ python -m pipeline.load_graph --input data/generated/hr.ttl \
 HR_OXIGRAPH_ENDPOINT=http://localhost:7878/query python -m pytest tests/queries -v
 ```
 
-Build and serve the web application on the same store (API and UI on one origin):
+Run the full dev stack (Oxigraph, auto-loading `data/generated/hr.ttl` if empty, FastAPI backend, and Vite dev server) with [pnpm](docs/packaging.md#frontend-workspace):
 
 ```sh
-cd frontend && npm install && npm run build && cd ..
-python -m webapp        # http://127.0.0.1:8000
-docker compose down
+pnpm install
+pnpm dev              # UI on http://localhost:5173, API on :8000, Oxigraph on :7878
+pnpm dev:backend      # backend only on http://127.0.0.1:8000 (without Vite)
+```
+
+Or build and serve the web application on one origin (`127.0.0.1:8000`):
+
+```sh
+pnpm build
+python -m webapp      # http://127.0.0.1:8000
+pnpm store:down
 ```
 
 Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md), [queries](docs/queries.md), [validation](docs/validation.md), [web-app](docs/web-app.md), and the [ontology spec](specs/SPEC-ontology.md).
