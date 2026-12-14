@@ -33,31 +33,34 @@ It covers the four Stream 1 requirements assigned to this module by the [capabil
 - Test-only: `httpx2==2.18.1`, required by `fastapi.testclient`. Starlette 1.10 deprecated the plain `httpx` client, so this is the supported package. No other test dependency.
 - Reused as-is: `rdflib==7.6.0`, `pyshacl==0.40.2`, `queries.bind_query`, `validation.validate_graph`. Standard library for HTTP to Oxigraph (`urllib.request`).
 - Frontend: `react@19.3.1`, `react-dom@19.3.1`, `vite@8.4.2`, `@vitejs/plugin-react@6.3.1`, `typescript@7.0.2`, `@types/react@19.3.3`, `@types/react-dom@19.3.0`. No runtime dependency beyond React.
-- Node 24 (Vite 8 requires Node 20.19+ or 22.12+).
+- Node 24 (Vite 8 requires Node 20.19+ or 22.12+) and pnpm 10+ for the workspace.
 
 Nothing here changes an existing module. `ontology/examples/sample.ttl`, `tests/queries/`, and `queries/*.rq` are read-only.
 
 ## Commands
 
 ```sh
-# Setup (adds fastapi, uvicorn, httpx to the existing requirements)
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+# Setup (uv environment; see docs/packaging.md)
+uv sync && source .venv/bin/activate
+pnpm install
 
 # Prerequisite: a loaded local store (see the data-pipeline guide)
 docker compose up -d
 python -m pipeline.load_graph --input data/generated/hr.ttl \
     --endpoint 'http://localhost:7878/store?default'
 
-# Development: backend on :8000, Vite on :5173 (proxies /api to :8000)
-uvicorn webapp.app:app --reload --port 8000
-cd frontend && npm install && npm run dev
+# Development: full stack (Oxigraph, auto-load, API :8000, Vite :5173)
+pnpm dev
+
+# Backend only on :8000, without Vite
+pnpm dev:backend
 
 # Offline tests (no Docker, Oxigraph, or network)
 pytest tests/webapp -v
 
 # Type-check and build the frontend; Vite writes into webapp/static
-cd frontend && npx tsc --noEmit && npm run build
+pnpm typecheck
+pnpm build
 
 # Serve the built application (API + UI on one origin)
 python -m webapp
@@ -76,6 +79,7 @@ webapp/
   graph.py                         → OxigraphClient (SPARQL over HTTP, Graph Store fetch)
   entity.py                        → SPARQL for search, entity view, neighbourhood
   catalogue.py                     → Curated metadata for the six saved CQ queries
+  dev_store.py                     → Oxigraph readiness and auto-load for pnpm dev
   __main__.py                      → python -m webapp (uvicorn on 127.0.0.1:8000)
   static/                          → Vite build output (git-ignored)
 frontend/
@@ -213,7 +217,7 @@ Coverage required:
 - **Quality:** the report passes through unchanged; `demo=true` adds the demo results; an unreachable store is 503 with the documented message.
 - **Live (optional):** with `HR_OXIGRAPH_ENDPOINT` set, the same endpoints answer against the real store; skipped otherwise, exactly like `tests/queries/test_oxigraph_smoke.py`.
 
-The frontend has no test runner in V1. Verification is `tsc --noEmit`, `npm run build`, and the manual checklist in the Success Criteria. Adding Vitest is deferred (see Boundaries).
+The frontend has no test runner in V1. Verification is `pnpm typecheck`, `pnpm build`, and the manual checklist in the Success Criteria. Adding Vitest is deferred (see Boundaries).
 
 ## Boundaries
 
@@ -242,7 +246,7 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 4. An ad-hoc `SELECT * WHERE { ?s ?p ?o } LIMIT 10` returns ten rows; an UPDATE sent to `/api/query` is rejected with 400 and leaves the store unchanged. **Met:** ten rows returned; `INSERT DATA` rendered `HTTP 400: this console is read-only; …`, and the triple count was unchanged.
 5. The quality page shows the report for the loaded graph, and the demo toggle adds each shape's demo violation. **Met:** the clean graph printed "No data-quality problems found."; with the toggle, 9 violations and 1 warning, matching `python -m validation --demo`.
 6. Every page renders a deliberate empty state when its data is missing: no manager, no skills, no projects, no search results, no reporting chain. **Met:** the entity page's "No project collaboration recorded." and the search "No matches for …" states were exercised; reporting-poor employees show the empty states.
-7. `npx tsc --noEmit` and `npm run build` succeed, and the build lands in `webapp/static` so one origin serves both. **Met:** the build wrote `webapp/static/index.html` and assets; `/` and every `#/` route are served from `127.0.0.1:8000`, and an unknown `/api/*` path is a JSON 404.
+7. `pnpm typecheck` and `pnpm build` succeed, and the build lands in `webapp/static` so one origin serves both. **Met:** the build wrote `webapp/static/index.html` and assets; `/` and every `#/` route are served from `127.0.0.1:8000`, and an unknown `/api/*` path is a JSON 404.
 8. With Oxigraph stopped, every page shows the documented 503 message instead of a blank screen or a stack trace. **Met:** after `docker compose stop oxigraph`, search, entity, console, and quality each rendered `Oxigraph is not reachable at … Start it with 'docker compose up -d'.` with no uncaught errors.
 
 ## Out of Scope (Deferred)
