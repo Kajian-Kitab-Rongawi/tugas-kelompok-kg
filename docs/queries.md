@@ -26,7 +26,7 @@ Each file declares its parameters in one `VALUES` line directly after a `# @para
   VALUES (?company ?minYears ?role ?asOf) { (hr:acmeSystems UNDEF UNDEF UNDEF) }
 ```
 
-- **In a SPARQL console** (YASGUI or Oxigraph's UI), edit the values on that line and run. `UNDEF` leaves an optional parameter unset. The example values refer to the test fixture, so they return no rows on the pipeline graph until you replace them with real IRIs.
+- **In a SPARQL console** (the web app's `#/console`, Oxigraph's UI, or any other), edit the values on that line and run. `UNDEF` leaves an optional parameter unset. The example values refer to the test fixture, so they return no rows on the pipeline graph until you replace them with real IRIs; the web app's saved-query picker prefills IRIs that do match the loaded graph.
 - **From Python**, bind the parameters with `bind_query`. Pass IRIs as `URIRef` and typed values such as dates as `Literal`; a plain `str` or `int` is wrapped in a `Literal` for you:
 
   ```python

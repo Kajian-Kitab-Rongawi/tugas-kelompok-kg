@@ -3,7 +3,7 @@
 // Validate: structurizr-cli validate -workspace docs/architecture.dsl
 // Export:   structurizr-cli export -workspace docs/architecture.dsl -format mermaid -output docs/c4
 
-workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: ontology, data pipeline, Oxigraph store, CQ queries, SHACL validation, and the planned web application." {
+workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: ontology, data pipeline, Oxigraph store, CQ queries, SHACL validation, and the React web application with a FastAPI backend." {
     !identifiers hierarchical
 
     model {
@@ -60,13 +60,15 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
                 enrichment -> store "Adds external Skill links to"
             }
 
-            web = container "HR Web Application (planned)" "Entity search and entity view with career timeline, skills, reporting chain, and neighbourhood graph; embedded SPARQL console; data-quality page." "FastAPI backend, browser UI, YASGUI" {
-                tags "Planned"
-            }
+            web = container "HR Web Application" "Entity search and entity view with career timeline, skills, reporting chain, and neighbourhood graph; a read-only SPARQL console with the six CQ queries; and a data-quality page." "FastAPI, React 19, Vite 8, TypeScript" {
+                backend = component "FastAPI Backend" "Owns every SPARQL and SHACL call, validates IRI parameters, and exposes eight endpoints under /api; serves the built UI on one origin." "Python, FastAPI, uvicorn"
+                frontend = component "React Application" "Hash-routed single page with four pages and a deterministic SVG neighbourhood graph; no router, no force layout, no CDN." "React 19, TypeScript, Vite"
 
-            web -> store "Executes SPARQL 1.1 queries against" "HTTP"
-            web -> queries "Loads and parameterises saved CQ queries from"
-            web -> validation "Requests a data-quality report from"
+                frontend -> backend "Calls /api through" "JSON over HTTP"
+                backend -> store "Executes SPARQL 1.1 queries against" "HTTP"
+                backend -> queries "Loads and parameterises saved CQ queries from"
+                backend -> validation "Requests a data-quality report from"
+            }
         }
 
         hrAnalyst -> hrkg.web "Searches people and reads career timelines in"

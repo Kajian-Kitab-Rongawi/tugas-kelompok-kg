@@ -1,0 +1,95 @@
+@prefix hr:   <https://example.org/hr#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Fictional graph for the web-app tests. Uses only ontology terms.
+# Employee and Company IRIs carry a QID so the Wikidata badge can be exercised;
+# hr:company-internal has none and must report a null id.
+
+hr:employee-Q900000001
+    a hr:Employee ;
+    rdfs:label "Liam Novak" ;
+    hr:belongsTo hr:org-unit-engineering ;
+    hr:reportsTo hr:employee-Q900000002 ;
+    hr:collaboratedOn hr:project-atlas ;
+    hr:hasEmployment hr:employment-001-a, hr:employment-001-b ;
+    hr:hasSkill hr:skill-data-modelling, hr:skill-sparql .
+
+hr:employee-Q900000002
+    a hr:Employee ;
+    rdfs:label "Priya Raman" ;
+    hr:belongsTo hr:org-unit-engineering ;
+    hr:reportsTo hr:employee-Q900000003 .
+
+hr:employee-Q900000003
+    a hr:Employee ;
+    rdfs:label "Tomas Berg" ;
+    hr:belongsTo hr:org-unit-engineering .
+
+hr:employee-Q900000004
+    a hr:Employee ;
+    rdfs:label "Aaliyah Okafor" ;
+    hr:hasEmployment hr:employment-004-a .
+
+hr:employee-Q900000005
+    a hr:Employee ;
+    rdfs:label "Lior Ben-Ami" ;
+    hr:collaboratedOn hr:project-atlas ;
+    hr:hasEmployment hr:employment-005-a .
+
+hr:employment-001-a
+    a hr:Employment ;
+    hr:atCompany hr:company-Q900000010 ;
+    hr:startDate "2018-01-01"^^xsd:date ;
+    hr:endDate "2020-06-30"^^xsd:date ;
+    hr:jobTitle "Analyst" .
+
+hr:employment-001-b
+    a hr:Employment ;
+    hr:atCompany hr:company-internal ;
+    hr:startDate "2021-02-01"^^xsd:date ;
+    hr:hasPosition hr:position-head-of-data ;
+    hr:isManagerial true ;
+    hr:jobTitle "Lead" .
+
+hr:employment-004-a
+    a hr:Employment ;
+    hr:atCompany hr:company-Q900000010 ;
+    hr:startDate "2022-05-01"^^xsd:date .
+
+hr:employment-005-a
+    a hr:Employment ;
+    hr:atCompany hr:company-internal ;
+    hr:startDate "2023-01-10"^^xsd:date ;
+    hr:jobTitle "Engineer" .
+
+hr:company-Q900000010
+    a hr:Company ;
+    rdfs:label "Helios Systems" .
+
+hr:company-internal
+    a hr:Company ;
+    rdfs:label "Northwind Labs" .
+
+hr:skill-sparql
+    a hr:Skill ;
+    rdfs:label "SPARQL" .
+
+hr:skill-data-modelling
+    a hr:Skill ;
+    rdfs:label "Data modelling" .
+
+hr:project-atlas
+    a hr:Project ;
+    rdfs:label "Project Atlas" ;
+    hr:hasLead hr:employee-Q900000001 .
+
+hr:position-head-of-data
+    a hr:Position ;
+    rdfs:label "Head of Data" ;
+    hr:isKeyPosition true ;
+    hr:requiresSkill hr:skill-sparql .
+
+hr:org-unit-engineering
+    a hr:OrgUnit ;
+    rdfs:label "Engineering" .

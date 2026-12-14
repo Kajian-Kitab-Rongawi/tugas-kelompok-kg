@@ -10,18 +10,18 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 | [`specs/SPEC-ontology.md`](specs/SPEC-ontology.md) | Approved RDF schema and ontology criteria. |
 | [`specs/SPEC-data-pipeline.md`](specs/SPEC-data-pipeline.md) | Approved source mapping and implementation contract. |
 | [`docs/ontology.md`](docs/ontology.md) | CQ-to-term coverage and modeling conventions. |
-| Plans | [`tasks/plan.md`](tasks/plan.md) (active data-pipeline implementation plan); [`docs/archive/tasks/plan-ontology.md`](docs/archive/tasks/plan-ontology.md) (ontology, complete). |
+| Plans | [`tasks/plan.md`](tasks/plan.md) (active web-app implementation plan); [`docs/archive/tasks/`](docs/archive/tasks/) holds the completed ontology and data-pipeline plans. |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
-[`specs/SPEC-queries.md`](specs/SPEC-queries.md) and [`specs/SPEC-shacl-validation.md`](specs/SPEC-shacl-validation.md) are drafts pending team review. `tasks/todo.md` is a local ignored checklist, not shared documentation.
+[`specs/SPEC-queries.md`](specs/SPEC-queries.md), [`specs/SPEC-shacl-validation.md`](specs/SPEC-shacl-validation.md), and [`specs/SPEC-web-app.md`](specs/SPEC-web-app.md) are drafts pending team review. `tasks/todo.md` is a local ignored checklist, not shared documentation.
 
 ## Build order
 
-`ontology` → `data-pipeline` → `queries`. The approved amendment adds `enrichment`, `shacl-validation`, and `web-app`; write and approve each module's spec before coding it. The data-pipeline spec is approved. Prove every success criterion before starting the next module.
+`ontology` → `data-pipeline` → `queries` → `shacl-validation` → `web-app`. The approved amendment adds `enrichment`, `shacl-validation`, and `web-app`; write and approve each module's spec before coding it. Implemented: `ontology`, `data-pipeline`, `queries`, `shacl-validation`, and `web-app`; `enrichment` has no spec yet. Prove every success criterion before starting the next module.
 
 ## Commands
 
-Use the commands in each module spec. The [ontology spec](specs/SPEC-ontology.md) has setup, parse-check, and test commands. The ontology module has no build, lint, or server step.
+Use the commands in each module spec. The environment is uv-managed: run `uv sync`, then `source .venv/bin/activate`; see [docs/packaging.md](docs/packaging.md). The [ontology spec](specs/SPEC-ontology.md) has setup, parse-check, and test commands. The ontology module has no build, lint, or server step.
 
 ## Project rules
 

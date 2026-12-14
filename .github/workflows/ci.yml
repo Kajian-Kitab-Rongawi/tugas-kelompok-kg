@@ -15,23 +15,25 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
-          cache: pip
-          cache-dependency-path: requirements.txt
+          enable-cache: true
 
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+        run: uv sync --frozen
 
       - name: Test ontology
-        run: python -m pytest tests/ontology -v
+        run: uv run --frozen pytest tests/ontology -v
 
       - name: Test data pipeline
-        run: python -m pytest tests/pipeline -v
+        run: uv run --frozen pytest tests/pipeline -v
 
       - name: Test queries
-        run: python -m pytest tests/queries -v
+        run: uv run --frozen pytest tests/queries -v
 
       - name: Test SHACL validation
-        run: python -m pytest tests/validation -v
+        run: uv run --frozen pytest tests/validation -v
+
+      - name: Test web app
+        run: uv run --frozen pytest tests/webapp -v

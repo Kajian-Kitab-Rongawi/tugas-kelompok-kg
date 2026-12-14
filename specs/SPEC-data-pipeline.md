@@ -4,7 +4,7 @@ Status: **Approved — revised Wikidata source contract approved by the team on 
 
 Module id: `data-pipeline` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [ontology module](SPEC-ontology.md).
 
-Related: [project guide](../README.md) · [capability map](CAPABILITY-MAP.md) · [ontology schema](../ontology/hr.ttl) · [SHACL shapes](../shapes/hr-shapes.ttl) · [ontology reference](../docs/ontology.md) · [implementation task plan](../tasks/plan.md).
+Related: [project guide](../README.md) · [capability map](CAPABILITY-MAP.md) · [ontology schema](../ontology/hr.ttl) · [SHACL shapes](../shapes/hr-shapes.ttl) · [ontology reference](../docs/ontology.md) · [archived implementation plan](../docs/archive/tasks/plan-data-pipeline.md).
 
 ## Objective
 
