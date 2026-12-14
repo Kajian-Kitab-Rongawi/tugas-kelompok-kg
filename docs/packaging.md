@@ -26,6 +26,10 @@ uv export --format requirements.txt --no-hashes -o requirements.txt
 
 `ci.yml` installs with `astral-sh/setup-uv` and runs `uv sync --frozen` and `uv run --frozen pytest`, so CI never changes the lock file.
 
+## Frontend workspace
+
+The JavaScript workspace uses [pnpm](https://pnpm.io/) (`pnpm-workspace.yaml` includes `frontend/`, pinned by `pnpm-lock.yaml`). Root `package.json` adds `concurrently` so `pnpm dev` can run Oxigraph readiness (`webapp.dev_store`), FastAPI, and Vite together while `pnpm dev:backend` and direct `uv run` commands keep backend-only startup independent of Node; see [the pnpm workspace spec](../specs/SPEC-pnpm-workspace.md).
+
 ## Decision: the source stays at the repository root
 
 The project is a **virtual project**. `pyproject.toml` declares no build system, and `tool.uv.package = false` keeps that explicit. uv installs the dependencies but not the project itself. As a result, `pipeline`, `queries`, `webapp`, and `validation` stay at the repository root and keep their import names.

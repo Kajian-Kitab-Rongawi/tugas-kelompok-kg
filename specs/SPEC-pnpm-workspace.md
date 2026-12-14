@@ -1,0 +1,113 @@
+# Spec Delta: pnpm Workspace & Full-Stack Dev Orchestration
+
+Status: **Implemented — 2026-12-10.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists.
+
+Base specs & docs: [web-app spec](SPEC-web-app.md) · [web-app guide](../docs/web-app.md) · [packaging guide](../docs/packaging.md) · [project guide](../README.md)
+
+## Objective
+
+Provide a single `pnpm` command at the repository root to start the full local development stack (Oxigraph, FastAPI backend, and Vite frontend dev server) while preserving standalone backend-only startup (`pnpm dev:backend` as well as direct `uv run` / `python -m` commands).
+
+This replaces `npm` (`frontend/package-lock.json`) with a `pnpm` workspace (`pnpm-workspace.yaml` + root `package.json` + `pnpm-lock.yaml`), without altering the Python `uv` environment or the repository's root-level module layout.
+
+## Current Behavior
+
+Per [the web-app spec](SPEC-web-app.md#commands) and [the web-app guide](../docs/web-app.md#development):
+
+- There is no root `package.json`; only `frontend/package.json` (`hr-web-app`) exists, managed with `npm` (`frontend/package-lock.json`).
+- Starting the full dev stack requires manual steps across terminals:
+  1. `docker compose up -d` (and `python -m pipeline.load_graph ...` when the store is empty)
+  2. `uvicorn webapp.app:app --reload --port 8000`
+  3. `cd frontend && npm install && npm run dev`
+- Backend-only startup works via `uvicorn webapp.app:app --reload --port 8000` or `python -m webapp` (the static UI mount in `webapp/app.py` is conditional on `webapp/static/index.html` existing).
+- `.gitignore` ignores `/frontend/node_modules/` and `/webapp/static/`.
+
+## New Behavior
+
+### Workspace layout
+
+```text
+package.json            → Private root workspace manifest, concurrently devDependency, and scripts
+pnpm-workspace.yaml     → Declares `frontend` as the workspace package
+pnpm-lock.yaml          → Replaces frontend/package-lock.json (committed)
+frontend/package.json   → Keeps existing React/Vite/TypeScript dependencies unchanged
+webapp/dev_store.py     → Waits briefly for Oxigraph readiness; auto-loads data/generated/hr.ttl if empty
+tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
+.gitignore              → Ignores `node_modules/` (root and workspace) instead of only /frontend/node_modules/
+```
+
+`frontend/package-lock.json` is removed when `pnpm-lock.yaml` is generated.
+
+### Root `package.json` scripts
+
+| Script | Command / behavior | Purpose |
+|---|---|---|
+| `pnpm dev` | `pnpm store:up && uv run python -m webapp.dev_store && pnpm dev:services` | Full-stack dev mode in one command |
+| `pnpm dev:services` | `concurrently --kill-others --names api,ui --prefix-colors cyan,magenta "uv run uvicorn webapp.app:app --reload --port 8000" "pnpm --filter hr-web-app dev"` | Run backend (`:8000`) and Vite (`:5173`) concurrently |
+| `pnpm dev:backend` | `uv run uvicorn webapp.app:app --reload --port 8000` | Spin up only the FastAPI backend (with reload) |
+| `pnpm dev:frontend` | `pnpm --filter hr-web-app dev` | Spin up only the Vite dev server |
+| `pnpm store:up` | `docker compose up -d` | Start Oxigraph only |
+| `pnpm store:down` | `docker compose down` | Stop Oxigraph |
+| `pnpm store:load` | `uv run python -m pipeline.load_graph --input data/generated/hr.ttl --endpoint 'http://localhost:7878/store?default'` | Load/replace default graph in local Oxigraph |
+| `pnpm build` | `pnpm --filter hr-web-app build` | Type-check and build frontend into `webapp/static/` |
+| `pnpm typecheck` | `pnpm --filter hr-web-app typecheck` | Run `tsc --noEmit` in `frontend/` |
+
+### Process & Oxigraph lifecycle in `pnpm dev`
+
+1. Oxigraph is started via `docker compose up -d` (idempotent if already running). Oxigraph stays running in Docker when `pnpm dev` exits (`Ctrl+C`), matching standard `docker compose up -d` workflow; `pnpm store:down` stops it explicitly.
+2. `uv run python -m webapp.dev_store` polls `HR_OXIGRAPH_ENDPOINT` (default `http://127.0.0.1:7878/query`) with `ASK { ?s ?p ?o }` until Oxigraph responds (bounded wait, default 15 s).
+   - If the store already contains triples (`boolean == true`), it skips loading.
+   - If the store is empty (`boolean == false`) and `data/generated/hr.ttl` exists, it calls `pipeline.load_graph.replace_graph` against `store_url(endpoint)`.
+   - If the store is empty and `data/generated/hr.ttl` is missing, it prints a reminder showing the `pipeline.build_graph` + `pnpm store:load` commands and exits `0` so dev servers still start (the UI surfaces the empty state cleanly).
+   - If Oxigraph remains unreachable past the timeout, it prints a clear error and exits non-zero before starting the dev servers.
+3. `concurrently --kill-others` launches FastAPI (`:8000`, `--reload`) and Vite (`:5173`, proxying `/api` to `127.0.0.1:8000`) with prefixed output. Pressing `Ctrl+C` (SIGINT/SIGTERM) terminates both processes cleanly.
+4. Direct Python commands (`uv run uvicorn webapp.app:app --reload --port 8000`, `uv run python -m webapp`, `uv run --frozen pytest ...`) remain unchanged and do not require Node or `pnpm`.
+
+### Documentation updates
+
+- Update `README.md`, `docs/web-app.md`, and `docs/packaging.md` so `pnpm install`, `pnpm dev`, `pnpm dev:backend`, and `pnpm build` replace `cd frontend && npm ...` instructions.
+
+## Dependencies & Tooling
+
+- **Package manager:** `pnpm` (`10.x`, local installation verified at `10.32.1`) with Node 24 (`v24.12.0`).
+- **Approved new root `devDependency`:** `concurrently@10.1.0` (pinned exact version in root `package.json`, approved on 2026-12-10).
+- **Existing frontend packages:** Unchanged (`react@19.3.1`, `react-dom@19.3.1`, `vite@8.4.2`, `@vitejs/plugin-react@6.3.1`, `typescript@7.0.2`, `@types/react@19.3.3`, `@types/react-dom@19.3.0`).
+
+## Success Criteria
+
+1. From a clean workspace install (`pnpm install`), `pnpm dev` starts Oxigraph (`127.0.0.1:7878`), ensures the store is ready (loading `data/generated/hr.ttl` automatically when empty and present), and starts the FastAPI backend (`127.0.0.1:8000`) and Vite dev server (`localhost:5173`) in one command; `http://localhost:5173/` serves the UI and proxies `/api/health` to the backend.
+2. Pressing `Ctrl+C` on `pnpm dev` stops both the backend and frontend processes cleanly (no lingering `uvicorn` or `vite` process listening on `:8000` or `:5173`).
+3. `pnpm dev:backend` starts **only** the FastAPI backend on `127.0.0.1:8000` without starting Vite (`:5173` remains unbound).
+4. Direct Python backend startup (`uv run uvicorn webapp.app:app --reload --port 8000` and `uv run python -m webapp`) still works without invoking `pnpm` or Node.
+5. `pnpm typecheck` and `pnpm build` pass and output to `webapp/static/`.
+6. `uv run --frozen pytest tests -q` passes offline (existing suite + new `tests/webapp/test_dev_store.py`; no Docker or network required).
+7. Unchanged: `pyproject.toml`, `uv.lock`, `requirements.txt`, Python module paths, `.github/workflows/ci.yml`, and `AGENTS.md` build order. `node_modules/` and `webapp/static/` remain git-ignored; `frontend/package-lock.json` is removed and replaced by `pnpm-lock.yaml`.
+
+## Boundaries
+
+Inherits all boundaries from [SPEC-web-app.md](SPEC-web-app.md#boundaries), with these deltas:
+
+- **Always:**
+  - Keep `uv` as the sole Python environment manager and `pnpm` as the sole Node workspace manager.
+  - Ensure `pnpm dev:backend` and direct `uv run` backend commands stay independent of Vite.
+  - Keep `tests/webapp/test_dev_store.py` offline and Oxigraph-free.
+- **Ask first:**
+  - Adding any npm package beyond `concurrently` and the existing `frontend/package.json` dependencies.
+  - Adding Node/pnpm steps to `.github/workflows/ci.yml`.
+- **Never:**
+  - Commit `node_modules/`, `webapp/static/`, or `data/`.
+  - Manage Python dependencies through `package.json` or `pnpm`.
+
+## Out of Scope (Deferred)
+
+- **CI frontend build/typecheck step:** `.github/workflows/ci.yml` remains Python-only in this change; trigger to add: team wants frontend build/typecheck enforced on PRs.
+- **Single-command built/production preview (`pnpm preview` / `build` + `python -m webapp`):** Deferred because only dev mode was requested.
+- **Automated pipeline build (`pipeline.build_graph`) inside `pnpm dev`:** Building `hr.ttl` from the raw CSV belongs to `data-pipeline`; `pnpm dev` should not silently regenerate data.
+
+## Open Questions
+
+None. Both open questions (`concurrently` and auto-loading an empty Oxigraph store) were resolved on 2026-12-10.
+
+## AI Usage
+
+Generative AI assisted in drafting this delta specification from the existing `SPEC-web-app.md` and `docs/packaging.md`. The team reviewed and approved the workspace layout, `concurrently` dependency, and auto-load behavior before planning and implementation.
