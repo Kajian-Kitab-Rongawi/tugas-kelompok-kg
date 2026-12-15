@@ -1,6 +1,8 @@
 # Implementation Plan: Main-branch Audit Fixes
 
-Source: main-branch audit, 2026-12-15 (five-axis review + spec conformance). No new spec is needed; the tasks bring code, tests, and docs back in line with the existing specs. Relevant specs/guides: [`specs/SPEC-web-app.md`](../specs/SPEC-web-app.md), [`specs/SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md), [`docs/web-app.md`](../docs/web-app.md), [`README.md`](../README.md).
+Status: **Completed — merged in PR #13 (2026-12-15).**
+
+Source: main-branch audit, 2026-12-15 (five-axis review + spec conformance). No new spec is needed; the tasks bring code, tests, and docs back in line with the existing specs. Relevant specs/guides: [`specs/SPEC-web-app.md`](../../../specs/SPEC-web-app.md), [`specs/SPEC-data-pipeline.md`](../../../specs/SPEC-data-pipeline.md), [`docs/web-app.md`](../../../docs/web-app.md), [`README.md`](../../../README.md).
 
 ## Overview
 
@@ -67,7 +69,7 @@ Address the five required audit findings and the agreed polish pass: fix Turtle 
 - [x] All nine tasks checked; final validation recorded
 - [x] `uv run --frozen pytest tests -q` green; `pnpm typecheck && pnpm build` clean
 - [x] `git status` shows only intended changes plus pre-existing untracked files; explicit staging only
-- [ ] Human review before merge/PR
+- [x] Human review before merge/PR (approved; merged in PR #13)
 
 ---
 

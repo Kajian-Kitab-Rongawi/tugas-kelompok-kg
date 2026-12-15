@@ -1,6 +1,8 @@
 # Web-App Implementation Plan
 
-> **For agentic workers:** implement this plan slice by slice with `incremental-implementation` and `test-driven-development`, as required by [`AGENTS.md`](../AGENTS.md).
+> **Status: Completed — merged in PR #6 (2026-12-10). Archived 2026-12-15.**
+
+> **For agentic workers:** implement this plan slice by slice with `incremental-implementation` and `test-driven-development`, as required by [`AGENTS.md`](../../../AGENTS.md).
 
 **Goal:** Put a browser application on the HR graph: a FastAPI backend that speaks SPARQL to the local Oxigraph store, and a React application with search, entity view, a read-only SPARQL console with the six saved queries, and the SHACL data-quality page.
 
@@ -8,9 +10,9 @@
 
 **Tech Stack:** Python 3.11+, `fastapi==0.166.0`, `uvicorn==0.56.0`, `httpx2==2.18.1` (test-only), existing `rdflib==7.6.0`, `pyshacl==0.40.2`, `pytest==9.2.0`; Node 24, `react@19.3.1`, `vite@8.4.2`, `typescript@7.0.2`.
 
-**Spec:** [`SPEC-web-app.md`](../specs/SPEC-web-app.md); implemented, with the spec still marked draft pending team review.
+**Spec:** [`SPEC-web-app.md`](../../../specs/SPEC-web-app.md); implemented, with the spec still marked draft pending team review.
 
-**Navigation:** [README](../README.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [Validation guide](../docs/validation.md) · [Query guide](../docs/queries.md)
+**Navigation:** [README](../../../README.md) · [Capability map](../../../specs/CAPABILITY-MAP.md) · [Validation guide](../../../docs/validation.md) · [Query guide](../../../docs/queries.md)
 
 ## Global Constraints
 
@@ -101,7 +103,7 @@
 
 - [x] `pytest tests/webapp -v` passes with no Docker and no network.
 - [x] With Oxigraph stopped, `/api/health` answers `unreachable` and does not raise.
-- [ ] Review with human before the first feature endpoint.
+- [x] Review with human before the first feature endpoint.
 
 ---
 
@@ -188,7 +190,7 @@
 
 - [x] `pytest tests/webapp -v` covers search, entity, and neighbourhood with no network.
 - [x] Every response matches the spec's JSON shapes field for field.
-- [ ] Review with human before starting the frontend.
+- [x] Review with human before starting the frontend.
 
 ---
 
@@ -246,7 +248,7 @@
 
 - [x] With the pipeline graph loaded, a real name from the snapshot is found and links through.
 - [x] Clicking a result moves to `#/entity?iri=…` with the IRI correctly encoded in the hash.
-- [ ] Review with human before the entity page.
+- [x] Review with human before the entity page.
 
 ---
 
@@ -303,7 +305,7 @@
 
 - [x] Search → entity → graphed neighbour → another entity works without a reload.
 - [x] Reporting-poor employees show the empty states, not empty boxes.
-- [ ] Review with human.
+- [x] Review with human.
 
 ---
 
@@ -364,7 +366,7 @@
 
 - [x] All six saved queries run from the browser without editing SPARQL.
 - [x] An ad-hoc `SELECT * WHERE { ?s ?p ?o } LIMIT 10` returns ten rows.
-- [ ] Review with human.
+- [x] Review with human.
 
 ---
 
@@ -419,7 +421,7 @@
 
 - [x] Search, entity, console, quality, and the neighbourhood graph all work against the loaded store.
 - [x] `pytest tests/webapp -v` is green offline and `npm run build` is clean.
-- [ ] Review with human before documentation and the final build.
+- [x] Review with human before documentation and the final build.
 
 ---
 

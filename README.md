@@ -91,7 +91,6 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Web-app spec](specs/SPEC-web-app.md) | Draft browser UI and FastAPI backend specification |
 | [Enrichment spec](specs/SPEC-enrichment.md) | Draft Skill-to-Wikidata linking; not approved |
 | [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |
-| [Web-app plan](tasks/plan.md) | Slice-by-slice breakdown; every slice is done and the human review checkpoints are still open |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
 | [Query guide](docs/queries.md) | Query catalogue, parameters, and example results |
@@ -102,6 +101,8 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived ontology implementation notes |
 | [Completed data-pipeline plan](docs/archive/tasks/plan-data-pipeline.md) | Archived data-pipeline implementation notes |
 | [Completed pnpm workspace plan](docs/archive/tasks/plan-pnpm-workspace.md) | Archived pnpm workspace implementation notes |
+| [Completed web-app plan](docs/archive/tasks/plan-web-app.md) | Archived web-app implementation notes |
+| [Completed audit-fix plan](docs/archive/tasks/plan-audit-fixes.md) | Archived main-branch audit fix notes |
 
 The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/).
 
