@@ -1,0 +1,90 @@
+# Architecture
+
+Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [C4 diagrams](c4/README.md) · [Ontology guide](ontology.md) · [Web-app guide](web-app.md)
+
+This page explains how the Enterprise HR Knowledge Graph fits together and why it is built this way. It is for a developer who is new to the repository and wants the whole picture before opening code. The commands live in the [README](../README.md) and in each module guide; the structure lives in the [C4 diagrams](c4/README.md), generated from [`architecture.dsl`](architecture.dsl).
+
+## The system in one paragraph
+
+The project models people, employment history, projects, and skills as RDF and answers five competency questions (CQ1 to CQ5) with SPARQL. Real employee, company, and employment records come from a Wikidata snapshot. Reporting lines, projects, skills, and flags are synthetic and generated from a fixed seed. An Oxigraph triple store holds the graph. A FastAPI backend reads the store and serves a React application with search, an entity page, a read-only SPARQL console, and a data-quality page.
+
+## Data flow
+
+```mermaid
+flowchart LR
+  WD[(Wikidata)] -->|fetch, on demand| CSV["data/raw/wikidata_linkedin.csv<br/>ignored snapshot"]
+  CSV -->|"normalize and build, seed 42<br/>(pySHACL gate)"| TTL["data/generated/hr.ttl<br/>sorted Turtle, ignored"]
+  TTL -->|"replace default graph<br/>PUT /store?default"| OX[("Oxigraph<br/>127.0.0.1:7878")]
+  OX -->|"SPARQL POST /query<br/>GET /store?default"| API["FastAPI<br/>127.0.0.1:8000"]
+  API --> UI[React application]
+  API --> SH[SHACL validation]
+```
+
+Only the fetch step touches the network, and only when someone runs it. Everything after it runs offline from the snapshot, which is why the build is deterministic and the same input gives byte-identical Turtle. Neither the snapshot nor the generated graph is committed.
+
+## The modules
+
+| Module | Code | What it does |
+|---|---|---|
+| ontology | `ontology/hr.ttl` | Seven classes and fourteen properties in the `hr:` namespace; see the [schema diagram](ontology.md#schema). |
+| data-pipeline | `pipeline/` | Fetch, normalize, build, and load. |
+| queries | `queries/*.rq` | Six saved queries for CQ1 to CQ5, with a binder that fills in typed parameters. |
+| shacl-validation | `validation/`, `shapes/` | Ten shapes and a stable JSON report. |
+| web-app | `webapp/`, `frontend/` | The API and the browser application. |
+| enrichment | none | Draft spec only. It would link the three synthetic skills to Wikidata items and write a second Turtle file. |
+
+The build order is ontology, data-pipeline, then queries, shacl-validation, and web-app. The [capability map](../specs/CAPABILITY-MAP.md) records the dependencies, and each module has a spec in [`specs/`](../specs/).
+
+## Design decisions
+
+The decisions below are recorded in the specs and guides linked in the last column. None has a standalone decision record.
+
+| Decision | Reason | Recorded in |
+|---|---|---|
+| Oxigraph as the only store, no reasoner, no stored inferences | One Docker container is enough, and indirect reporting is a property path (`hr:reportsTo+`), so nothing has to be materialised. | [Capability map](../specs/CAPABILITY-MAP.md#cross-module-decisions) |
+| SHACL as the advanced feature instead of OWL reasoning | SHACL runs alongside Oxigraph unchanged. OWL reasoning would need another store and would reverse the decision above. | [Capability map](../specs/CAPABILITY-MAP.md#why-this-amendment) |
+| Real Wikidata data plus a synthetic layer | Wikidata has employment history but no reporting lines, projects, or skills. | [Data-pipeline guide](data-pipeline.md) |
+| Employment as its own node | Work history carries dates and a title, so an employee links to an Employment, and the Employment links to a Company. | [Ontology guide](ontology.md#modelling-conventions) |
+| The backend is the only code that talks to the store | One boundary means one place to enforce read-only access and IRI validation. | [Web-app spec](../specs/SPEC-web-app.md) |
+| React with Vite, no router, no graph library | The hash route and a deterministic SVG ring cover the four pages. Cytoscape.js and YASGUI were declined for the first version. | [Web-app spec](../specs/SPEC-web-app.md) |
+| A uv virtual project with the source at the repository root | The `pythonpath` setting fixes the failing `pytest` commands without moving any file. | [Packaging guide](packaging.md) |
+
+## What runs where
+
+The store, the backend, and the Vite dev server each run as a separate process on the developer's machine. Everything binds to loopback, because the store has no authentication.
+
+```mermaid
+flowchart TD
+  A[pnpm dev] --> B["pnpm store:up<br/>docker compose up -d"]
+  B --> C["python -m webapp.dev_store<br/>waits up to 15 s for Oxigraph"]
+  C -->|no answer| X["exits with an error<br/>nothing else starts"]
+  C -->|store already has triples| E
+  C -->|"store empty, hr.ttl exists"| D["replace_graph<br/>PUT /store?default"] --> E
+  C -->|"store empty, no hr.ttl"| M["prints the build commands"] --> E
+  E["pnpm dev:services<br/>concurrently --kill-others"] --> F["uvicorn --reload<br/>:8000"]
+  E --> G["Vite<br/>:5173, proxies /api to :8000"]
+```
+
+The single-origin build drops Vite. `pnpm build` writes the bundle into `webapp/static/`, and `python -m webapp` serves the API and the UI from `127.0.0.1:8000`. The backend mounts the static files after every `/api` route, so the UI cannot shadow an endpoint. The [deployment view](c4/README.md#local-development-deployment) shows the development layout.
+
+## How a request travels
+
+The entity page sends two requests. The page itself calls `/api/entity`, and the neighbourhood graph component calls `/api/neighbourhood` on its own. Each route validates the IRI against the HR namespace, builds a query from a template, and sends it through the store client. The entity route runs six SELECT queries and the neighbourhood route runs two. The [request-flow diagram](c4/README.md#request-flow-entity-page) shows the steps.
+
+The data-quality page is the expensive one. `/api/quality` fetches the whole default graph through the Graph Store Protocol and runs pySHACL over it on every request, which takes about 12 seconds on the current 19,000-triple graph. Caching is a known improvement that the web-app spec defers.
+
+## Boundaries that hold the design together
+
+- The store client calls `/query` and the Graph Store GET and never `/update`. The console also rejects update keywords before a query leaves the backend.
+- Every IRI that enters a query matches `^https://example\.org/hr#[A-Za-z0-9_.-]+$` and is serialised as a `URIRef`, never spliced in as raw text.
+- The demo violations in `shapes/demo-violations.ttl` are added to an in-memory copy of the graph. They never reach a file or the store.
+- Tests run without network, Docker, or Oxigraph. The web-app tests answer SPARQL with rdflib over a fictional fixture. The optional live checks need a running store and are skipped otherwise.
+- CI runs the ontology, pipeline, queries, validation, and web-app suites on every pull request and every push to `main`.
+
+## Where to go next
+
+- To run it, start with the [README quick start](../README.md#quick-start).
+- To change a module, read its spec first, because the repository changes the spec before the code ([AGENTS.md](../AGENTS.md)).
+- To see every diagram, open the [C4 diagrams](c4/README.md). To change one, edit `architecture.dsl` and rerun `docs/c4/export.sh`.
+
+Generative AI assisted in drafting this document from the specs, the guides, and the source.
