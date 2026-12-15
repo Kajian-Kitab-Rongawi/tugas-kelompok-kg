@@ -4,18 +4,31 @@ This is the final step of the pipeline and the only part that writes to Oxigraph
 It uses the Graph Store Protocol: an HTTP ``PUT`` to ``/store?default`` replaces
 the default graph, so rerunning never duplicates triples or leaves stale ones.
 
+The endpoint is ``--endpoint`` when given, otherwise ``HR_OXIGRAPH_ENDPOINT``
+converted to a Graph Store URL, otherwise ``DEFAULT_ENDPOINT``.
+
     python -m pipeline.load_graph --input data/generated/hr.ttl \
         --endpoint 'http://localhost:7878/store?default'
 """
 
 import argparse
+import os
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 DEFAULT_ENDPOINT = "http://localhost:7878/store?default"
 CONTENT_TYPE = "text/turtle"
 TIMEOUT_SECONDS = 60
+
+
+def _store_endpoint(query_endpoint: str | None) -> str:
+    """Convert a ``/query`` endpoint to its Graph Store URL, or return the default."""
+    if not query_endpoint:
+        return DEFAULT_ENDPOINT
+    parts = urllib.parse.urlsplit(query_endpoint)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, "/store", "default", ""))
 
 
 def replace_graph(turtle_path: Path, endpoint: str = DEFAULT_ENDPOINT) -> None:
@@ -61,20 +74,29 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--input", type=Path, required=True, help="Turtle graph path")
     parser.add_argument(
         "--endpoint",
-        default=DEFAULT_ENDPOINT,
-        help=f"Graph Store Protocol endpoint (default: {DEFAULT_ENDPOINT})",
+        default=None,
+        help=(
+            "Graph Store Protocol endpoint; overrides HR_OXIGRAPH_ENDPOINT "
+            f"(default: {DEFAULT_ENDPOINT})"
+        ),
     )
     args = parser.parse_args(argv)
 
     if not args.input.is_file():
         parser.exit(2, f"error: input file not found: {args.input}\n")
 
+    endpoint = (
+        args.endpoint
+        if args.endpoint is not None
+        else _store_endpoint(os.environ.get("HR_OXIGRAPH_ENDPOINT"))
+    )
+
     try:
-        replace_graph(args.input, args.endpoint)
+        replace_graph(args.input, endpoint)
     except (OSError, RuntimeError) as exc:
         parser.exit(1, f"error: {exc}\n")
 
-    print(f"Loaded {args.input} into {args.endpoint}")
+    print(f"Loaded {args.input} into {endpoint}")
     return 0
 
 
