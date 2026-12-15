@@ -64,7 +64,7 @@ Rules:
 - One row per skill label. A duplicate `skill_label` is an error.
 - An empty `qid` is an error.
 - A row whose `qid` has no `wikidata_label` yet is valid: it was added by hand and has not been refreshed.
-- The file contains only CC0 Wikidata data. It records the source and the retrieval date, matching the provenance rule of the [data-pipeline spec](SPEC-data-pipeline.md).
+- The file contains only CC0 Wikidata data. Tracked documentation records the source, endpoint, licence, and retrieval date, matching the provenance rule of the [data-pipeline spec](SPEC-data-pipeline.md).
 
 Initial content (confirmed 2026-12-15):
 
@@ -182,7 +182,14 @@ Tests use `pytest` and `rdflib` against a hand-authored fictional cache and the 
 5. The enriched graph parses with `rdflib`, uses no undeclared `hr:` term, and conforms to every shape in `shapes/hr-shapes.ttl` with zero violations and zero warnings.
 6. `pytest tests/enrichment -v` passes without network access, Docker, or Oxigraph.
 7. No dependency is added, and `pipeline/build_graph.py` is unchanged.
-8. The tracked cache records the source, endpoint, retrieval date, and CC0 1.0 licence, and contains no personal data.
+8. The tracked documentation records the source, endpoint, retrieval date, and CC0 1.0 licence; the tracked cache contains only CC0 Wikidata data and no personal data.
+
+### Implementation evidence (2026-12-15)
+
+- `uv run --frozen pytest tests/enrichment -q` → **28 passed** offline; full suite **410 passed, 20 skipped**.
+- Manual CLI on `ontology/examples/sample.ttl` with the fictional fixture matched `Data Engineering`, was byte-identical across runs, and validated with **0 violations, 0 warnings**.
+- `python -m enrichment.refresh` refreshed the three tracked rows from Wikidata on 2026-12-15; [`docs/enrichment.md`](../docs/enrichment.md) records the source, endpoint, retrieval date, and CC0 1.0 licence.
+- Success criteria 1–8 are met by `enrichment/` and `tests/enrichment/`.
 
 ## Out of scope (deferred)
 

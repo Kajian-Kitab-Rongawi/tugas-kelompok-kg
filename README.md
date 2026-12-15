@@ -10,7 +10,7 @@ A Knowledge Graph course project that models organizational structure, employmen
 
 ## Status
 
-Five of the six modules are implemented. All six module specs are approved; `enrichment` has an approved spec and no code yet. The capability map's Stream 1 amendment is approved.
+All six modules are implemented and all six module specs are approved. The capability map's Stream 1 amendment is approved.
 
 | Module | Spec | Code | Guide |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Five of the six modules are implemented. All six module specs are approved; `enr
 | `queries` | [Approved](specs/SPEC-queries.md) | Implemented | [Queries](docs/queries.md) |
 | `shacl-validation` | [Approved](specs/SPEC-shacl-validation.md) | Implemented | [Validation](docs/validation.md) |
 | `web-app` | [Approved](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
-| `enrichment` | [Approved](specs/SPEC-enrichment.md) | Not started | None |
+| `enrichment` | [Approved](specs/SPEC-enrichment.md) | Implemented | [Enrichment](docs/enrichment.md) |
 
 The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and a data-quality page.
 
@@ -41,6 +41,10 @@ python -m pipeline.build_graph \
 
 # 4. Validate the graph against the SHACL shapes
 python -m validation data/generated/hr.ttl
+
+# 5. Link skills to Wikidata from the tracked cache (offline, deterministic)
+python -m enrichment.enrich --input data/generated/hr.ttl \
+    --output data/generated/hr-enriched.ttl
 ```
 
 To build from real Wikidata data instead, fetch a snapshot first (network; never in tests or CI), then pass `data/raw/wikidata_linkedin.csv` as `--input` to step 3:
@@ -74,7 +78,7 @@ python -m webapp      # http://127.0.0.1:8000
 pnpm store:down
 ```
 
-Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md), [queries](docs/queries.md), [validation](docs/validation.md), [web-app](docs/web-app.md), and the [ontology spec](specs/SPEC-ontology.md).
+Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md), [enrichment](docs/enrichment.md), [queries](docs/queries.md), [validation](docs/validation.md), [web-app](docs/web-app.md), and the [ontology spec](specs/SPEC-ontology.md).
 
 ## Documentation
 
@@ -95,6 +99,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
 | [Query guide](docs/queries.md) | Query catalogue, parameters, and example results |
 | [Validation guide](docs/validation.md) | SHACL shapes, validation command, and report format |
+| [Enrichment guide](docs/enrichment.md) | Skill-to-Wikidata provenance, cache contract, and run commands |
 | [Web-app guide](docs/web-app.md) | Prerequisites, dev and build commands, endpoint table, and the 503/504 behaviour |
 | [Packaging guide](docs/packaging.md) | uv environment, why the source stays at the root, and the cost of a future `src/` move |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
