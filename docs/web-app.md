@@ -7,7 +7,7 @@ The web application makes the HR graph usable in a browser. A thin FastAPI backe
 ## Prerequisites
 
 - Python 3.11+ and the project virtual environment (`uv sync`, see [packaging](packaging.md)).
-- Node 24 (Vite 8 requires Node 20.19+ or 22.12+) and `pnpm` (10+), for the frontend workspace and dev orchestration.
+- Node 22.12+ (verified with Node 24) and `pnpm` (10+), for the frontend workspace and dev orchestration. Vite 8 requires Node `^20.19 || >=22.12`, and `concurrently@10.1.0` raises the workspace floor to 22.12.
 - A local Oxigraph store with the built graph loaded (`docker compose up -d`, then `python -m pipeline.load_graph`). The backend reads the store; it never writes to it.
 - The store location comes from `HR_OXIGRAPH_ENDPOINT`, default `http://127.0.0.1:7878/query`.
 
@@ -36,7 +36,7 @@ Or run the services individually — for example, to spin up **only** the backen
 # Backend only on 127.0.0.1:8000 (or: uv run uvicorn webapp.app:app --reload --port 8000)
 pnpm dev:backend
 
-# Frontend only on 127.0.0.1:5173, proxying /api to :8000
+# Frontend only on localhost:5173, proxying /api to :8000
 pnpm dev:frontend
 ```
 
