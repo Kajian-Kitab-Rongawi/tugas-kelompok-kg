@@ -25,7 +25,7 @@ The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF g
 
 ## Quick start
 
-Everything below runs offline against the committed fixture and snapshot. Only the fetch step and the Oxigraph smoke tests need network or Docker. The environment is managed with [uv](docs/packaging.md); without it, `pip install -r requirements.txt` still works.
+Everything below runs offline against the committed fixture and snapshot. Only the fetch step, `pnpm install`, and the Oxigraph smoke tests need network or Docker. The web app also requires Node 22.12+ and `pnpm` (10+). The environment is managed with [uv](docs/packaging.md); without it, `pip install -r requirements.txt` still works.
 
 ```sh
 # 1. Environment (uv; see docs/packaging.md)
@@ -57,7 +57,7 @@ python -m pipeline.load_graph --input data/generated/hr.ttl \
 HR_OXIGRAPH_ENDPOINT=http://localhost:7878/query python -m pytest tests/queries -v
 ```
 
-Run the full dev stack (Oxigraph, auto-loading `data/generated/hr.ttl` if empty, FastAPI backend, and Vite dev server) with [pnpm](docs/packaging.md#frontend-workspace):
+Run the full dev stack (Oxigraph, auto-loading `data/generated/hr.ttl` if empty, FastAPI backend, and Vite dev server) with [pnpm](docs/packaging.md#frontend-workspace), with the virtual environment from step 1 active:
 
 ```sh
 pnpm install
