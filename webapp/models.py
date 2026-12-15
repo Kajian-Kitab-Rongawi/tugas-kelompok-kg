@@ -1,6 +1,7 @@
 """Typed response shapes for the web API (spec: specs/SPEC-web-app.md)."""
 
-from typing import Literal, TypedDict
+from typing import Literal, Union
+from typing_extensions import TypedDict
 
 
 class HealthResponse(TypedDict):
@@ -113,7 +114,7 @@ class GraphResult(TypedDict):
     data: str
 
 
-QueryResult = BindingsResult | BooleanResult | GraphResult
+QueryResult = Union[BindingsResult, BooleanResult, GraphResult]
 
 
 class QualityResult(TypedDict):
