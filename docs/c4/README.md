@@ -28,7 +28,8 @@ graph LR
     1-. "<div>Searches people and reads<br />career timelines in</div><div style='font-size: 70%'></div>" .->5
     2-. "<div>Reviews data-quality findings<br />in</div><div style='font-size: 70%'></div>" .->5
     3-. "<div>Runs the fetch, build, and<br />load commands in</div><div style='font-size: 70%'></div>" .->5
-  end```
+  end
+```
 
 ## System context
 
@@ -56,7 +57,8 @@ graph LR
     1-. "<div>Searches people and reads<br />career timelines in</div><div style='font-size: 70%'></div>" .->5
     2-. "<div>Reviews data-quality findings<br />in</div><div style='font-size: 70%'></div>" .->5
     3-. "<div>Runs the fetch, build, and<br />load commands in</div><div style='font-size: 70%'></div>" .->5
-  end```
+  end
+```
 
 ## Containers
 
@@ -113,7 +115,8 @@ graph LR
     3-. "<div>Runs the fetch, build, and<br />load commands in</div><div style='font-size: 70%'></div>" .->8
     3-. "<div>Runs offline SHACL checks<br />with</div><div style='font-size: 70%'></div>" .->29
     3-. "<div>Explores the graph through<br />the built-in Oxigraph UI in</div><div style='font-size: 70%'></div>" .->7
-  end```
+  end
+```
 
 ## Data pipeline components
 
@@ -156,7 +159,8 @@ graph LR
     12-. "<div>Replaces the default graph in</div><div style='font-size: 70%'>[HTTP PUT /store?default]</div>" .->7
     40-. "<div>Executes SPARQL 1.1 queries<br />and Graph Store reads against</div><div style='font-size: 70%'>[HTTP]</div>" .->7
     40-. "<div>Reuses replace_graph from</div><div style='font-size: 70%'>[Python import, dev only]</div>" .->12
-  end```
+  end
+```
 
 ## Web application components
 
@@ -207,7 +211,8 @@ graph LR
     44-. "<div>Executes SPARQL 1.1 queries<br />and Graph Store reads against</div><div style='font-size: 70%'>[HTTP]</div>" .->7
     45-. "<div>Polls readiness through</div><div style='font-size: 70%'></div>" .->44
     45-. "<div>Reuses replace_graph from</div><div style='font-size: 70%'>[Python import, dev only]</div>" .->8
-  end```
+  end
+```
 
 ## Query library components
 
@@ -237,7 +242,8 @@ graph LR
     25-. "<div>Binds parameters into the<br />saved queries in</div><div style='font-size: 70%'></div>" .->24
     24-. "<div>Uses the terms and modelling<br />conventions of</div><div style='font-size: 70%'></div>" .->6
     40-. "<div>Binds saved CQ queries with</div><div style='font-size: 70%'>[queries.bind_query]</div>" .->25
-  end```
+  end
+```
 
 ## Validation components
 
@@ -267,7 +273,8 @@ graph LR
     32-. "<div>Validates graph data against</div><div style='font-size: 70%'></div>" .->30
     32-. "<div>Adds in memory when requested</div><div style='font-size: 70%'></div>" .->31
     30-. "<div>Constrains the terms declared<br />in</div><div style='font-size: 70%'></div>" .->6
-  end```
+  end
+```
 
 ## Request flow: entity page
 
@@ -304,7 +311,8 @@ graph LR
     41-. "<div>6. neighbourhood(store, iri)</div><div style='font-size: 70%'></div>" .->42
     42-. "<div>7. select() twice: node<br />check, neighbours</div><div style='font-size: 70%'></div>" .->44
     44-. "<div>8. POST /query</div><div style='font-size: 70%'>[HTTP]</div>" .->7
-  end```
+  end
+```
 
 ## Request flow: data-quality page
 
@@ -337,7 +345,8 @@ graph LR
     41-. "<div>2. fetch_graph()</div><div style='font-size: 70%'></div>" .->44
     44-. "<div>3. GET /store?default<br />(Turtle)</div><div style='font-size: 70%'>[HTTP]</div>" .->7
     41-. "<div>4. validate_graph(graph,<br />demo)</div><div style='font-size: 70%'></div>" .->29
-  end```
+  end
+```
 
 ## Local development deployment
 
@@ -381,5 +390,5 @@ graph LR
     76-. "<div>Persists to</div><div style='font-size: 70%'></div>" .->77
     80-. "<div>Executes SPARQL 1.1 queries<br />and Graph Store reads against</div><div style='font-size: 70%'>[HTTP]</div>" .->76
     83-. "<div>Forwards /api to</div><div style='font-size: 70%'>[HTTP]</div>" .->80
-  end```
-
+  end
+```
