@@ -10,7 +10,7 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 | [`specs/SPEC-ontology.md`](specs/SPEC-ontology.md) | Approved RDF schema and ontology criteria. |
 | [`specs/SPEC-data-pipeline.md`](specs/SPEC-data-pipeline.md) | Approved source mapping and implementation contract. |
 | [`docs/ontology.md`](docs/ontology.md) | CQ-to-term coverage and modeling conventions. |
-| Plans | [`docs/archive/tasks/`](docs/archive/tasks/) holds the completed plans (ontology, data-pipeline, pnpm-workspace, web-app, audit-fix, enrichment/CI/cache); active plans live in `tasks/` and are archived when done. |
+| Plans | Completed plans live under [`docs/archive/tasks/`](docs/archive/tasks/); active plans live in `tasks/` and are archived when done. |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
 All six module specs are approved and all six modules are implemented. `tasks/todo.md` is a local ignored checklist, not shared documentation.
@@ -31,6 +31,7 @@ Use the commands in each module spec. The environment is uv-managed: run `uv syn
 - Keep `tasks/` active-only; archive completed task files under [`docs/archive/tasks/`](docs/archive/tasks/).
 - Do not add a dependency without approval; see the `Boundaries` section of the active module spec.
 - Change the spec first when a decision changes, then the code.
+- After any implementation or documentation work, refresh stale docs and generated files before committing: status/date lines, test counts, spec evidence, links, captions, and generated outputs such as [`docs/c4/README.md`](docs/c4/README.md). Code or tests passing is not enough.
 - Credit generative AI in any spec, plan, or design it helped shape; see the [AI usage policy](docs/ai-usage-policy.md).
 
 ## Workflow (agent-skills)
@@ -41,7 +42,7 @@ Use the commands in each module spec. The environment is uv-managed: run `uv syn
 | Break work down | `planning-and-task-breakdown` |
 | Implement | `incremental-implementation`, `test-driven-development` |
 | Something fails | `debugging-and-error-recovery` |
-| Before committing | `code-review-and-quality`, `code-simplification` |
+| Before committing | `code-review-and-quality`, `code-simplification`, plus the docs/generated-file freshness sweep in Project rules |
 | Commit | `git-workflow-and-versioning` |
 | Record a decision | `documentation-and-adrs` |
 
