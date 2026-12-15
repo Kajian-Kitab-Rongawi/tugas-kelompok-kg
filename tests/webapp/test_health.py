@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 import webapp.__main__ as entry
 from webapp.app import create_app
-from webapp.graph import StoreTimeout, StoreUnreachable
+from webapp.graph import StoreResponseError, StoreTimeout, StoreUnreachable
 
 
 class FakeStore:
@@ -42,6 +42,15 @@ def test_health_reports_a_timeout_as_unreachable():
     client = TestClient(create_app(FakeStore(error=StoreTimeout("slow"))))
 
     assert client.get("/api/health").json()["store"] == "unreachable"
+
+
+def test_health_reports_a_bad_store_response_as_unreachable():
+    client = TestClient(create_app(FakeStore(error=StoreResponseError("bad body"))))
+
+    response = client.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "store": "unreachable"}
 
 
 def test_the_api_works_when_no_build_exists(tmp_path):

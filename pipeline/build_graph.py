@@ -14,7 +14,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from rdflib import Graph, Literal, Namespace, URIRef
-from rdflib.namespace import RDF, RDFS, XSD
+from rdflib.namespace import RDF, RDFS, XSD, NamespaceManager
 
 COLUMNS = (
     "person",
@@ -505,33 +505,38 @@ def _curie(term: URIRef) -> str:
     return f"<{text}>"
 
 
-def _literal(term: Literal) -> str:
-    text = term.n3()
-    if "^^" in text:
-        lexical, datatype = text.rsplit("^^", 1)
-        return f"{lexical}^^{_curie(URIRef(datatype.strip('<>')))}"
-    return text
+def _namespace_manager() -> NamespaceManager:
+    manager = NamespaceManager(Graph())
+    for prefix, namespace in PREFIXES:
+        manager.bind(prefix, namespace)
+    return manager
 
 
-def _object(term) -> str:
+def _object(term, namespace_manager: NamespaceManager) -> str:
     if isinstance(term, URIRef):
         return _curie(term)
-    return _literal(term)
+    if isinstance(term, Literal):
+        return term.n3(namespace_manager)
+    return term.n3()
 
 
 def serialize_graph(graph: Graph) -> str:
     """Serialize ``graph`` as Turtle with a stable, sorted triple order."""
+    namespace_manager = _namespace_manager()
     grouped: dict[URIRef, list[tuple]] = {}
     for subject, predicate, obj in graph:
         grouped.setdefault(subject, []).append((predicate, obj))
 
     blocks = []
     for subject in sorted(grouped, key=str):
-        triples = sorted(grouped[subject], key=lambda pair: (str(pair[0]), _object(pair[1])))
+        triples = sorted(
+            grouped[subject],
+            key=lambda pair: (str(pair[0]), _object(pair[1], namespace_manager)),
+        )
         statements = []
         for predicate, obj in triples:
             label = "a" if predicate == RDF.type else _curie(predicate)
-            statements.append(f"    {label} {_object(obj)}")
+            statements.append(f"    {label} {_object(obj, namespace_manager)}")
         blocks.append(_curie(subject) + "\n" + " ;\n".join(statements) + " .")
 
     prefix_lines = [f"@prefix {prefix}: <{namespace}> ." for prefix, namespace in PREFIXES]

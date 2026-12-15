@@ -109,6 +109,8 @@ def test_an_omitted_optional_parameter_stays_undef_in_the_query_text():
         ("cq1_reports_to", {"manager": "https://example.org/other#employee"}, "not an HR IRI"),
         ("cq2_company_experience", {"company": "https://example.org/hr#company-Q900000010", "minYears": "three"}, "integer"),
         ("cq2_company_experience", {"company": "https://example.org/hr#company-Q900000010", "asOf": "01-01-2024"}, "ISO date"),
+        ("cq2_company_experience", {"company": "https://example.org/hr#company-Q900000010", "asOf": "20240101"}, "ISO date"),
+        ("cq2_company_experience", {"company": "https://example.org/hr#company-Q900000010", "asOf": "2024-W01-1"}, "ISO date"),
     ],
 )
 def test_bad_bindings_raise_value_error(name, values, message):
@@ -139,6 +141,24 @@ def test_an_update_is_recognised(query):
 )
 def test_a_select_is_not_mistaken_for_an_update(query):
     assert not catalogue.looks_like_update(query)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "SELECT * WHERE { ?s ?p ?o } # list employees with skills",
+        "SELECT * WHERE { ?s <https://example.org/hr#with> ?o }",
+        "SELECT * WHERE { ?s ?p ?o . FILTER(?p = <https://example.org/hr#create>) }",
+    ],
+)
+def test_keywords_in_comments_and_iris_are_not_updates(query):
+    assert not catalogue.looks_like_update(query)
+
+
+def test_an_update_with_a_comment_is_still_recognised():
+    assert catalogue.looks_like_update(
+        "CLEAR GRAPH <https://example.org/hr#> # reset the store"
+    )
 
 
 def test_no_backend_module_can_reach_the_update_endpoint():

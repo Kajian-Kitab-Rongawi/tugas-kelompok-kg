@@ -540,6 +540,19 @@ def test_serialization_parses_and_is_byte_identical(records):
     assert (HR["employee-Q1001"], RDF.type, HR.Employee) in parsed
 
 
+def test_literals_containing_double_caret_round_trip():
+    graph = Graph()
+    employee = HR["employee-Q1"]
+    employment = HR["employment-Q1"]
+    graph.add((employee, RDFS.label, Literal("A^^B")))
+    graph.add((employment, HR.jobTitle, Literal("C^^O")))
+
+    parsed = Graph().parse(data=serialize_graph(graph), format="turtle")
+
+    assert parsed.value(employee, RDFS.label) == Literal("A^^B")
+    assert parsed.value(employment, HR.jobTitle) == Literal("C^^O")
+
+
 def test_turtle_blocks_start_with_a_bare_subject(records):
     # A subject line must not end with ';'; rdflib tolerates it, strict parsers do not.
     text = serialize_graph(build_graph(records))

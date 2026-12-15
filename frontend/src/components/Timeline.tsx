@@ -22,7 +22,7 @@ export function Timeline({ employments }: { employments: Employment[] }) {
             {dates(row)}
             {row.isManagerial ? " · managerial" : ""}
             {row.position
-              ? ` · ${row.position.label ?? row.position.iri}${
+              ? ` · ${displayName(row.position)}${
                   row.position.isKeyPosition ? " (key position)" : ""
                 }`
               : ""}

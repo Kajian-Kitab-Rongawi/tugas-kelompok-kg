@@ -13,7 +13,7 @@ The project models people, employment history, projects, and skills as RDF and a
 ```mermaid
 flowchart LR
   WD[(Wikidata)] -->|fetch, on demand| CSV["data/raw/wikidata_linkedin.csv<br/>ignored snapshot"]
-  CSV -->|"normalize and build, seed 42<br/>(pySHACL gate)"| TTL["data/generated/hr.ttl<br/>sorted Turtle, ignored"]
+  CSV -->|"normalize and build, seed 42<br/>(SHACL checked in tests)"| TTL["data/generated/hr.ttl<br/>sorted Turtle, ignored"]
   TTL -->|"replace default graph<br/>PUT /store?default"| OX[("Oxigraph<br/>127.0.0.1:7878")]
   OX -->|"SPARQL POST /query<br/>GET /store?default"| API["FastAPI<br/>127.0.0.1:8000"]
   API --> UI[React application]

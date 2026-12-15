@@ -1,7 +1,6 @@
 """Saved-query metadata and read-only execution for the console (spec: SPEC-web-app.md)."""
 
 import datetime
-import json
 import re
 from dataclasses import dataclass
 
@@ -10,10 +9,11 @@ from rdflib.namespace import XSD
 
 import queries
 from webapp.entity import validate_iri
-from webapp.graph import SPARQL_JSON, StoreClient, StoreResponseError
+from webapp.graph import SPARQL_JSON, StoreClient, StoreResponseError, parse_sparql_json
 
 ACCEPT = "application/sparql-results+json, text/turtle;q=0.9"
 TURTLE = "text/turtle"
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 @dataclass(frozen=True)
@@ -103,10 +103,19 @@ CATALOGUE: dict[str, QueryInfo] = {
     ),
 }
 
-# An update keyword outside a string literal. False positives are possible (a variable
-# named ?with); the real store rejects updates anyway, this only turns them into a 400.
+# An update keyword outside a string literal, IRI, or comment. Residual false positives
+# are possible (a variable named ?with); the real store rejects updates anyway, this
+# only turns them into a 400.
 _UPDATE = re.compile(r"\b(INSERT|DELETE|LOAD|CLEAR|DROP|CREATE|ADD|MOVE|COPY|WITH)\b", re.IGNORECASE)
-_STRING = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'')
+_TOKEN = re.compile(
+    r'(?P<string>"""(?:\\.|[^\\])*?"""'
+    r"|'''(?:\\.|[^\\])*?'''"
+    r'|"(?:[^"\\]|\\.)*"'
+    r"|'(?:[^'\\]|\\.)*')"
+    r"|(?P<iri><[^<>\s]*>)"
+    r"|(?P<comment>#[^\n]*)",
+    re.DOTALL,
+)
 
 
 def describe() -> dict:
@@ -123,11 +132,13 @@ def _coerce(param: ParamInfo, raw: str) -> URIRef | Literal | int:
         except ValueError as exc:
             raise ValueError(f"{param.name} must be an integer, not {raw!r}") from exc
     if param.type == "date":
+        if not _ISO_DATE.fullmatch(raw):
+            raise ValueError(f"{param.name} must be an ISO date (YYYY-MM-DD), not {raw!r}")
         try:
-            datetime.date.fromisoformat(raw)
+            parsed = datetime.date.fromisoformat(raw)
         except ValueError as exc:
             raise ValueError(f"{param.name} must be an ISO date, not {raw!r}") from exc
-        return Literal(raw, datatype=XSD.date)
+        return Literal(parsed.isoformat(), datatype=XSD.date)
     return Literal(raw)
 
 
@@ -153,8 +164,19 @@ def bind(name: str, values: dict[str, str]) -> str:
 
 
 def looks_like_update(query: str) -> bool:
-    """True if an update keyword appears outside a string literal."""
-    return _UPDATE.search(_STRING.sub('""', query)) is not None
+    """True if an update keyword appears outside a string literal, IRI, or comment."""
+    return _UPDATE.search(_mask_tokens(query)) is not None
+
+
+def _mask_tokens(query: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        if match.lastgroup == "string":
+            return '""'
+        if match.lastgroup == "iri":
+            return "<>"
+        return ""
+
+    return _TOKEN.sub(replace, query)
 
 
 def execute(client: StoreClient, query: str) -> dict:
@@ -162,17 +184,7 @@ def execute(client: StoreClient, query: str) -> dict:
     content_type, body = client.raw(query, ACCEPT)
     media = content_type.split(";")[0].strip().lower()
     if media == SPARQL_JSON:
-        payload = json.loads(body)
-        if "boolean" in payload:
-            return {"kind": "boolean", "value": payload["boolean"]}
-        return {
-            "kind": "bindings",
-            "columns": payload["head"]["vars"],
-            "rows": [
-                [binding["value"] if (binding := row.get(name)) else None for name in payload["head"]["vars"]]
-                for row in payload["results"]["bindings"]
-            ],
-        }
+        return parse_sparql_json(content_type, body)
     if media == TURTLE:
         return {"kind": "graph", "contentType": TURTLE, "data": body.decode("utf-8", "replace")}
     raise StoreResponseError(f"the store answered {content_type!r}; expected SPARQL JSON or Turtle")

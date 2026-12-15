@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ApiError, search, type SearchResult } from "../api";
+import { ApiError, displayName, search, type SearchResult } from "../api";
 
 export function Search() {
   const [query, setQuery] = useState("");
@@ -77,7 +77,7 @@ export function Search() {
           <ul className="results">
             {rows.map((row) => (
               <li key={row.iri}>
-                <a href={`#/entity?iri=${encodeURIComponent(row.iri)}`}>{row.label ?? row.iri}</a>
+                <a href={`#/entity?iri=${encodeURIComponent(row.iri)}`}>{displayName(row)}</a>
               </li>
             ))}
           </ul>

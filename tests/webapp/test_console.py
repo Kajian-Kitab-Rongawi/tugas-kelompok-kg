@@ -58,6 +58,7 @@ def test_an_optional_parameter_can_be_omitted(client):
         ("cq1_reports_to", {"manager": "https://example.org/other#e"}, "not an HR IRI"),
         ("cq2_company_experience", {"company": COMPANY, "minYears": "three"}, "integer"),
         ("cq2_company_experience", {"company": COMPANY, "asOf": "01-01-2024"}, "ISO date"),
+        ("cq2_company_experience", {"company": COMPANY, "asOf": "20240101"}, "ISO date"),
     ],
 )
 def test_bad_requests_are_400(client, name, params, message):
@@ -76,6 +77,21 @@ def test_an_ad_hoc_select_returns_bindings(client):
     assert body["kind"] == "bindings"
     assert body["columns"] == ["s"]
     assert len(body["rows"]) == 2
+
+
+def test_a_query_with_a_comment_is_accepted(client):
+    body = client.post(
+        "/api/query",
+        json={
+            "query": (
+                "SELECT ?s WHERE { ?s a <https://example.org/hr#Employee> } "
+                "LIMIT 1 # employees with skills"
+            )
+        },
+    ).json()
+
+    assert body["kind"] == "bindings"
+    assert len(body["rows"]) == 1
 
 
 def test_an_ask_returns_a_boolean(client):
@@ -125,3 +141,15 @@ def test_an_unexpected_store_content_type_is_502():
 
     assert response.status_code == 502
     assert "text/html" in response.json()["detail"]
+
+
+def test_a_malformed_store_json_body_is_502():
+    class BadJson:
+        def raw(self, query: str, accept: str) -> tuple[str, bytes]:
+            return "application/sparql-results+json", b"{not json"
+
+    with TestClient(create_app(BadJson()), raise_server_exceptions=False) as client:
+        response = client.post("/api/query", json={"query": "SELECT * WHERE { ?s ?p ?o }"})
+
+    assert response.status_code == 502
+    assert "SPARQL JSON" in response.json()["detail"]

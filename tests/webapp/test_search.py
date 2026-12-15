@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from webapp.app import create_app
-from webapp.graph import StoreUnreachable
+from webapp.graph import StoreResponseError, StoreUnreachable
 
 TYPES = {"Employee", "Company", "Project", "Skill", "Position", "OrgUnit"}
 
@@ -90,3 +90,15 @@ def test_an_unreachable_store_is_503():
 
     assert response.status_code == 503
     assert "docker compose up -d" in response.json()["detail"]
+
+
+def test_a_bad_store_response_is_502():
+    class Bad:
+        def select(self, query: str) -> dict:
+            raise StoreResponseError("the store did not return valid SPARQL JSON")
+
+    with TestClient(create_app(Bad()), raise_server_exceptions=False) as client:
+        response = client.get("/api/search", params={"q": "li"})
+
+    assert response.status_code == 502
+    assert "SPARQL JSON" in response.json()["detail"]

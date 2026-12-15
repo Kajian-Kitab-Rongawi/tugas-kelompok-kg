@@ -6,7 +6,7 @@ import json
 import pytest
 
 from webapp import dev_store
-from webapp.graph import StoreHTTPError, StoreUnreachable
+from webapp.graph import StoreHTTPError, StoreResponseError, StoreUnreachable
 
 
 class FakeClock:
@@ -218,6 +218,28 @@ def test_retries_non_json_response_during_startup(tmp_path):
     store = FakeStore(
         [
             json.JSONDecodeError("Expecting value", "", 0),
+            {"columns": [], "rows": [], "boolean": True},
+        ]
+    )
+
+    status = dev_store.ensure_store(
+        client=store,
+        turtle_path=tmp_path / "missing.ttl",
+        timeout_seconds=2.0,
+        poll_interval=0.25,
+        sleep=clock.sleep,
+        monotonic=clock.monotonic,
+    )
+
+    assert status == "populated"
+    assert clock.sleeps == [0.25]
+
+
+def test_retries_store_response_error_during_startup(tmp_path):
+    clock = FakeClock(step=0.25)
+    store = FakeStore(
+        [
+            StoreResponseError("not json while booting"),
             {"columns": [], "rows": [], "boolean": True},
         ]
     )

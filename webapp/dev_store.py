@@ -15,6 +15,7 @@ from pipeline.load_graph import replace_graph
 from webapp.graph import (
     StoreClient,
     StoreHTTPError,
+    StoreResponseError,
     StoreTimeout,
     StoreUnreachable,
     store_url,
@@ -27,6 +28,7 @@ STORE_RETRY_ERRORS = (
     StoreUnreachable,
     StoreTimeout,
     StoreHTTPError,
+    StoreResponseError,
     http.client.HTTPException,
     OSError,
     ValueError,
