@@ -251,7 +251,7 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 6. Every page renders a deliberate empty state when its data is missing: no manager, no skills, no projects, no search results, no reporting chain. **Met:** the entity page's "No project collaboration recorded." and the search "No matches for …" states were exercised; reporting-poor employees show the empty states.
 7. `pnpm typecheck` and `pnpm build` succeed, and the build lands in `webapp/static` so one origin serves both. **Met:** the build wrote `webapp/static/index.html` and assets; `/` and every `#/` route are served from `127.0.0.1:8000`, and an unknown `/api/*` path is a JSON 404.
 8. With Oxigraph stopped, every page shows the documented 503 message instead of a blank screen or a stack trace. **Met:** after `docker compose stop oxigraph`, search, entity, console, and quality each rendered `Oxigraph is not reachable at … Start it with 'docker compose up -d'.` with no uncaught errors.
-9. `GET /api/quality` caches successful reports for 60 s per `demo` value, re-fetches after expiry, and never caches store or validation errors. **(Pending implementation.)**
+9. `GET /api/quality` caches successful reports for 60 s per `demo` value, re-fetches after expiry, and never caches store or validation errors. **Met (2026-12-15):** `tests/webapp/test_quality.py` covers the TTL window, expiry, independent `demo` keys, and errors not being cached; `/api/quality` tests pass in `tests/webapp`.
 
 ## Out of Scope (Deferred)
 
