@@ -1,6 +1,6 @@
 # Spec: enrichment — V1
 
-Status: **Draft — not approved.** Written from the `enrichment` row of the [capability map](CAPABILITY-MAP.md). The team must review and approve this spec before any code exists.
+Status: **Approved — reviewed 2026-12-15.** Written from the `enrichment` row of the [capability map](CAPABILITY-MAP.md); the 2026-12-15 review resolved the design questions below.
 
 Module id: `enrichment`. Depends on [`data-pipeline`](SPEC-data-pipeline.md).
 
@@ -66,13 +66,13 @@ Rules:
 - A row whose `qid` has no `wikidata_label` yet is valid: it was added by hand and has not been refreshed.
 - The file contains only CC0 Wikidata data. It records the source and the retrieval date, matching the provenance rule of the [data-pipeline spec](SPEC-data-pipeline.md).
 
-Initial content, subject to review:
+Initial content (confirmed 2026-12-15):
 
 | skill_label | qid | Note |
 |---|---|---|
-| `Data Analysis` | to be confirmed | Candidate items exist; the team confirms the choice |
-| `Project Management` | to be confirmed | Candidate items exist; the team confirms the choice |
-| `Python` | `Q28865` | The programming language, not the snake |
+| `Data Analysis` | `Q1988917` | Wikidata item "data analysis" (activity for gaining insight from data) |
+| `Project Management` | `Q179012` | Wikidata item "project management" (practice of initiating, planning, executing, controlling, and closing work) |
+| `Python` | `Q28865` | Wikidata item "Python" (general-purpose programming language, not the snake) |
 
 ## RDF mapping
 
@@ -81,7 +81,7 @@ Initial content, subject to review:
 | `hr:skill-… owl:sameAs wd:Q…` | `owl:sameAs` | External identity. Standard vocabulary, so the approved ontology does not change. |
 | `hr:skill-… rdfs:comment "…"` | `rdfs:comment` | The short description. Reuses the vocabulary the graph already imports for `rdfs:label`. |
 
-No `hr:` property is needed, so no ontology revision is needed. If the team prefers a declared `hr:wikidataId` datatype property instead, the ontology spec must change first; see Open Questions.
+No `hr:` property is needed, so no ontology revision is needed. A declared `hr:wikidataId` datatype property was considered and rejected on 2026-12-15 because it would require an ontology revision and store a literal instead of a link.
 
 ## Tech stack
 
@@ -193,14 +193,14 @@ Tests use `pytest` and `rdflib` against a hand-authored fictional cache and the 
 - **Periodic refresh.** The command is manual and explicit.
 - **Linking skills to each other across sources**, for example a Wikidata-to-ESCO mapping.
 
-## Open questions
+## Decisions (approved 2026-12-15)
 
-1. **`owl:sameAs` or a declared `hr:wikidataId` datatype property?** `owl:sameAs` needs no ontology change and is the standard answer for an external identity. A declared property needs an ontology revision and gives a literal instead of a link. This spec assumes `owl:sameAs`.
-2. **Which Q-ID for `Data Analysis` and `Project Management`?** Both names are ambiguous in Wikidata. The team confirms the rows.
-3. **Is the "Python means the programming language" choice correct for this course context?** It is assumed above.
-4. **Should `refresh` also record the query or endpoint per row?** The current design records one endpoint in the documentation, not per row.
-5. **Should the web-app delta follow immediately, or wait for the next web-app version?**
+1. **Vocabulary:** `owl:sameAs` on each `hr:Skill` pointing at the Wikidata item; no `hr:` term and no ontology revision. A declared `hr:wikidataId` datatype property was rejected.
+2. **Q-IDs confirmed:** `Data Analysis` → `Q1988917`, `Project Management` → `Q179012`, `Python` → `Q28865`.
+3. **Python meaning:** the general-purpose programming language (`Q28865`), not the snake.
+4. **Provenance:** record the endpoint, licence, and retrieval date once in tracked documentation; keep the cache columns as specified and add no per-row endpoint or query columns.
+5. **Web-app skill badge:** deferred to a later web-app delta; enrichment V1 makes no web-app changes.
 
 ## AI usage
 
-Generative AI assisted with this specification. The project team approves the source scope, the vocabulary choice, the skill-to-item mapping, and the deferred list before implementation starts.
+Generative AI assisted with this specification; Command Code recorded the 2026-12-15 decision resolutions. The project team approves the source scope, the vocabulary choice, the skill-to-item mapping, and the deferred list before implementation starts.

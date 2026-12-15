@@ -1,15 +1,15 @@
 # Capability Map: Enterprise HR Knowledge Graph
 
-Status: **Approved — Stream 1 amendment reviewed by the team on 2026-12-07.** The original map was approved before any module spec was written. The amendment adds the modules the course's Stream 1 (PoC Application) brief requires; see [Why this amendment](#why-this-amendment). Approved modules: `ontology` and the revised `data-pipeline` (Wikidata LinkedIn source). **Implemented:** `ontology`, `data-pipeline`, `queries`, `shacl-validation`, and `web-app`. `enrichment` has a [draft spec](SPEC-enrichment.md) and no code.
+Status: **Approved — Stream 1 amendment reviewed by the team on 2026-12-07; all module specs approved on 2026-12-15.** The original map was approved before any module spec was written. The amendment adds the modules the course's Stream 1 (PoC Application) brief requires; see [Why this amendment](#why-this-amendment). **Implemented:** `ontology`, `data-pipeline`, `queries`, `shacl-validation`, and `web-app`. `enrichment` has an [approved spec](SPEC-enrichment.md) and no code yet.
 
 | Module id | Responsibility | Depends on |
 |---|---|---|
 | `ontology` | **Implemented:** [approved spec](SPEC-ontology.md). Lightweight RDFS/OWL schema in Turtle for Employee, OrgUnit, Company, Employment, Position, Project, Skill, and relations; CQ1-CQ5 acceptance criteria. | — |
 | `data-pipeline` | **Implemented:** [approved spec](SPEC-data-pipeline.md), [archived plan](../docs/archive/tasks/plan-data-pipeline.md), and [pipeline guide](../docs/data-pipeline.md). Wikidata LinkedIn employment snapshot loader for real Employee/Company/Employment data, deterministic synthetic reporting/Project/Skill enrichment, Oxigraph Compose service, and load scripts. | ontology |
-| `queries` | **Implemented:** [draft spec](SPEC-queries.md) and [query guide](../docs/queries.md). CQ1-CQ5 as named, parameterised `.rq` files, offline pytest tests on a fixture with rdflib, and an optional check against local Oxigraph. | data-pipeline |
-| `enrichment` | **Planned:** [draft spec](SPEC-enrichment.md), not approved, no code. Link `hr:Skill` instances to Wikidata (ESCO is deferred in the draft) and write the external IRIs and descriptions to a second graph file, so the pipeline's byte-identical output stays intact. Lookups run offline from a committed cache file; the network is used only by an explicit refresh command. | data-pipeline |
-| `shacl-validation` | **Implemented:** [draft spec](SPEC-shacl-validation.md) and [validation guide](../docs/validation.md) (advanced feature): SHACL shapes for data quality, such as end date not before start date, at most one direct manager, no reporting cycles, and a project lead who also collaborates. Produces a validation report for the UI. Demo violations are injected into a separate demo graph and never into the source snapshot. | data-pipeline |
-| `web-app` | **Implemented:** [draft spec](SPEC-web-app.md), [archived plan](../docs/archive/tasks/plan-web-app.md), and [guide](../docs/web-app.md). Web UI and thin backend API offering entity search, an entity view (attributes, career timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), an embedded read-only SPARQL console with the saved CQ queries, and a data-quality page showing the SHACL report. | queries, shacl-validation (`enrichment` is optional; the skill badge is deferred) |
+| `queries` | **Implemented:** [approved spec](SPEC-queries.md) and [query guide](../docs/queries.md). CQ1-CQ5 as named, parameterised `.rq` files, offline pytest tests on a fixture with rdflib, and an optional check against local Oxigraph. | data-pipeline |
+| `enrichment` | **Approved, not implemented:** [approved spec](SPEC-enrichment.md), no code yet. Link `hr:Skill` instances to Wikidata (ESCO is deferred) and write the external IRIs and descriptions to a second graph file, so the pipeline's byte-identical output stays intact. Lookups run offline from a committed cache file; the network is used only by an explicit refresh command. | data-pipeline |
+| `shacl-validation` | **Implemented:** [approved spec](SPEC-shacl-validation.md) and [validation guide](../docs/validation.md) (advanced feature): SHACL shapes for data quality, such as end date not before start date, at most one direct manager, no reporting cycles, and a project lead who also collaborates. Produces a validation report for the UI. Demo violations are injected into a separate demo graph and never into the source snapshot. | data-pipeline |
+| `web-app` | **Implemented:** [approved spec](SPEC-web-app.md), [archived plan](../docs/archive/tasks/plan-web-app.md), and [guide](../docs/web-app.md). Web UI and thin backend API offering entity search, an entity view (attributes, career timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), an embedded read-only SPARQL console with the saved CQ queries, and a data-quality page showing the SHACL report. | queries, shacl-validation (`enrichment` is optional; the skill badge is deferred) |
 
 Build order: ontology → data-pipeline → queries, enrichment, shacl-validation (in parallel) → web-app. The web-app skeleton can begin early against the `ontology/examples/sample.ttl` fixture.
 
@@ -38,7 +38,7 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 - Approved new dependencies: `pyshacl` for `shacl-validation` and the data-pipeline conformance gate, and FastAPI for the `web-app` backend. Each module spec lists its exact packages and version pins.
 - No network access in automated tests. Enrichment tests read the committed cache; SHACL tests run pySHACL against local fixtures.
 - The `web-app` backend uses FastAPI: it validates request parameters through type hints and generates OpenAPI docs, which the frontend developer can use as the API contract.
-- The "interactive explorer" is the `web-app` module. It reads the live Oxigraph store through a FastAPI backend and renders a React + Vite frontend ([draft spec](SPEC-web-app.md)); Oxigraph's built-in UI remains available for developers.
+- The "interactive explorer" is the `web-app` module. It reads the live Oxigraph store through a FastAPI backend and renders a React + Vite frontend ([spec](SPEC-web-app.md)); Oxigraph's built-in UI remains available for developers.
 - All repository documents, code, comments, and identifiers are in English.
 - Default to open-source components; record provenance for the CC0 1.0 Wikidata source.
 
@@ -56,7 +56,7 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 
 ## Cross-module open questions
 
-1. The definitions of "key position" and "managerial experience" for CQ5 are not final. The placeholders are documented in the [ontology spec](SPEC-ontology.md); the [draft queries spec](SPEC-queries.md#query-semantics) proposes final definitions.
+1. ~~The definitions of "key position" and "managerial experience" for CQ5 are not final.~~ **Resolved 2026-12-15:** the definitions in the [queries spec](SPEC-queries.md#query-semantics) are approved as implemented.
 2. ~~The frontend stack needs team approval before the `web-app` spec is written.~~ **Resolved 2026-12-09:** React 19 + Vite, reading the live Oxigraph store. The [web-app spec](SPEC-web-app.md) declines Cytoscape.js and YASGUI for V1 (deterministic SVG and a plain console), so neither is approved. Approved on 2026-12-07: `pyshacl` (shacl-validation) and FastAPI (web-app backend).
 3. Whether the ontology adds alignment links to public vocabularies (for example `rdfs:subClassOf foaf:Person`, W3C ORG) to support the design-justification requirement. This would change the approved ontology spec.
 

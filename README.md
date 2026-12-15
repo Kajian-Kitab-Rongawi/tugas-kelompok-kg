@@ -10,16 +10,16 @@ A Knowledge Graph course project that models organizational structure, employmen
 
 ## Status
 
-Five of the six modules are implemented. Three of their specs are still drafts waiting for team review, and `enrichment` has a draft spec but no code. The capability map's Stream 1 amendment is approved.
+Five of the six modules are implemented. All six module specs are approved; `enrichment` has an approved spec and no code yet. The capability map's Stream 1 amendment is approved.
 
 | Module | Spec | Code | Guide |
 |---|---|---|---|
 | `ontology` | [Approved](specs/SPEC-ontology.md) | Implemented | [Ontology](docs/ontology.md) |
 | `data-pipeline` | [Approved](specs/SPEC-data-pipeline.md) | Implemented | [Data pipeline](docs/data-pipeline.md) |
-| `queries` | [Draft, in review](specs/SPEC-queries.md) | Implemented | [Queries](docs/queries.md) |
-| `shacl-validation` | [Draft, in review](specs/SPEC-shacl-validation.md) | Implemented | [Validation](docs/validation.md) |
-| `web-app` | [Draft, in review](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
-| `enrichment` | [Draft, not approved](specs/SPEC-enrichment.md) | Not started | None |
+| `queries` | [Approved](specs/SPEC-queries.md) | Implemented | [Queries](docs/queries.md) |
+| `shacl-validation` | [Approved](specs/SPEC-shacl-validation.md) | Implemented | [Validation](docs/validation.md) |
+| `web-app` | [Approved](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
+| `enrichment` | [Approved](specs/SPEC-enrichment.md) | Not started | None |
 
 The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and a data-quality page.
 
@@ -86,10 +86,10 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [C4 diagrams](docs/c4/README.md) | Ten Mermaid views generated from [`docs/architecture.dsl`](docs/architecture.dsl): landscape, context, containers, components, request flows, and local deployment |
 | [Ontology spec](specs/SPEC-ontology.md) | Approved RDF schema and ontology acceptance criteria |
 | [Data-pipeline spec](specs/SPEC-data-pipeline.md) | Approved source mapping and pipeline contract |
-| [Queries spec](specs/SPEC-queries.md) | Draft query definitions for CQ1-CQ5 |
-| [SHACL validation spec](specs/SPEC-shacl-validation.md) | Draft data-quality shapes and validation report |
-| [Web-app spec](specs/SPEC-web-app.md) | Draft browser UI and FastAPI backend specification |
-| [Enrichment spec](specs/SPEC-enrichment.md) | Draft Skill-to-Wikidata linking; not approved |
+| [Queries spec](specs/SPEC-queries.md) | Approved query definitions for CQ1-CQ5 |
+| [SHACL validation spec](specs/SPEC-shacl-validation.md) | Approved data-quality shapes and validation report |
+| [Web-app spec](specs/SPEC-web-app.md) | Approved browser UI and FastAPI backend specification |
+| [Enrichment spec](specs/SPEC-enrichment.md) | Approved Skill-to-Wikidata linking |
 | [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
@@ -98,6 +98,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Web-app guide](docs/web-app.md) | Prerequisites, dev and build commands, endpoint table, and the 503/504 behaviour |
 | [Packaging guide](docs/packaging.md) | uv environment, why the source stays at the root, and the cost of a future `src/` move |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
+| [Spec decisions intent](docs/intent/spec-decisions.md) | Confirmed 2026-12-15 decisions for specs and deferred improvements |
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived ontology implementation notes |
 | [Completed data-pipeline plan](docs/archive/tasks/plan-data-pipeline.md) | Archived data-pipeline implementation notes |
 | [Completed pnpm workspace plan](docs/archive/tasks/plan-pnpm-workspace.md) | Archived pnpm workspace implementation notes |

@@ -31,7 +31,7 @@ Only the fetch step touches the network, and only when someone runs it. Everythi
 | queries | `queries/*.rq` | Six saved queries for CQ1 to CQ5, with a binder that fills in typed parameters. |
 | shacl-validation | `validation/`, `shapes/` | Ten shapes and a stable JSON report. |
 | web-app | `webapp/`, `frontend/` | The API and the browser application. |
-| enrichment | none | Draft spec only. It would link the three synthetic skills to Wikidata items and write a second Turtle file. |
+| enrichment | none | Approved spec; no code yet. It will link the three synthetic skills to Wikidata items and write a second Turtle file. |
 
 The build order is ontology, data-pipeline, then queries, shacl-validation, and web-app. The [capability map](../specs/CAPABILITY-MAP.md) records the dependencies, and each module has a spec in [`specs/`](../specs/).
 

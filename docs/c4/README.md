@@ -10,7 +10,7 @@ Who and what the HR knowledge graph touches.
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["System Landscape"]
+  subgraph diagram ["System Landscape View"]
     style diagram fill:#ffffff,stroke:#ffffff
 
     1["<div style='font-weight: bold'>HR Analyst</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Asks competency questions<br />about reporting lines,<br />experience, shared history,<br />and succession candidates.</div>"]
@@ -28,6 +28,7 @@ graph LR
     1-. "<div>Searches people and reads<br />career timelines in</div><div style='font-size: 70%'></div>" .->5
     2-. "<div>Reviews data-quality findings<br />in</div><div style='font-size: 70%'></div>" .->5
     3-. "<div>Runs the fetch, build, and<br />load commands in</div><div style='font-size: 70%'></div>" .->5
+
   end
 ```
 
@@ -39,7 +40,7 @@ The system, its users, and Wikidata.
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["Enterprise HR Knowledge Graph - System Context"]
+  subgraph diagram ["System Context View: Enterprise HR Knowledge Graph"]
     style diagram fill:#ffffff,stroke:#ffffff
 
     1["<div style='font-weight: bold'>HR Analyst</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Asks competency questions<br />about reporting lines,<br />experience, shared history,<br />and succession candidates.</div>"]
@@ -57,6 +58,7 @@ graph LR
     1-. "<div>Searches people and reads<br />career timelines in</div><div style='font-size: 70%'></div>" .->5
     2-. "<div>Reviews data-quality findings<br />in</div><div style='font-size: 70%'></div>" .->5
     3-. "<div>Runs the fetch, build, and<br />load commands in</div><div style='font-size: 70%'></div>" .->5
+
   end
 ```
 
@@ -68,7 +70,7 @@ The modules and the store. The dashed Skill Enrichment container has a draft spe
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["Enterprise HR Knowledge Graph - Containers"]
+  subgraph diagram ["Container View: Enterprise HR Knowledge Graph"]
     style diagram fill:#ffffff,stroke:#ffffff
 
     1["<div style='font-weight: bold'>HR Analyst</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Asks competency questions<br />about reporting lines,<br />experience, shared history,<br />and succession candidates.</div>"]
@@ -87,7 +89,7 @@ graph LR
       style 23 fill:#438dd5,stroke:#2e6295,color:#ffffff
       29["<div style='font-weight: bold'>SHACL Validation</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, pySHACL 0.40.2]</div><div style='font-size: 80%; margin-top:10px'>Checks the graph against ten<br />data-quality shapes and<br />returns a stable JSON report<br />for the UI.</div>"]
       style 29 fill:#438dd5,stroke:#2e6295,color:#ffffff
-      37["<div style='font-weight: bold'>Skill Enrichment (planned)</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Draft spec only, no code.<br />Links the hr:Skill instances<br />to Wikidata items from a<br />committed offline cache and<br />writes a second Turtle file,<br />so the pipeline's<br />byte-identical output stays<br />intact; the network is used<br />only by an explicit refresh<br />command.</div>"]
+      37["<div style='font-weight: bold'>Skill Enrichment (approved, not implemented)</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Approved spec, no code yet.<br />Links the hr:Skill instances<br />to Wikidata items from a<br />committed offline cache and<br />writes a second Turtle file,<br />so the pipeline's<br />byte-identical output stays<br />intact; the network is used<br />only by an explicit refresh<br />command.</div>"]
       style 37 fill:#438dd5,stroke:#2e6295,color:#ffffff
       40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
       style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
@@ -115,6 +117,7 @@ graph LR
     3-. "<div>Runs the fetch, build, and<br />load commands in</div><div style='font-size: 70%'></div>" .->8
     3-. "<div>Runs offline SHACL checks<br />with</div><div style='font-size: 70%'></div>" .->29
     3-. "<div>Explores the graph through<br />the built-in Oxigraph UI in</div><div style='font-size: 70%'></div>" .->7
+
   end
 ```
 
@@ -126,29 +129,34 @@ From the Wikidata snapshot to the loaded store.
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["Enterprise HR Knowledge Graph - Data Pipeline - Components"]
+  subgraph diagram ["Component View: Enterprise HR Knowledge Graph - Data Pipeline"]
     style diagram fill:#ffffff,stroke:#ffffff
 
     4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment is<br />a later, cached lookup.</div>"]
     style 4 fill:#8c8c8c,stroke:#626262,color:#ffffff
-    6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
-    style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
-    7[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
-    style 7 fill:#2e6da4,stroke:#204c72,color:#ffffff
-    40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
-    style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
 
-    subgraph 8 ["Data Pipeline"]
-      style 8 fill:#ffffff,stroke:#2e6295,color:#2e6295
+    subgraph 5 ["Enterprise HR Knowledge Graph"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
 
-      10["<div style='font-weight: bold'>Snapshot Validator and Normalizer</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, csv]</div><div style='font-size: 80%; margin-top:10px'>Validates the nine-column<br />contract, normalizes dates,<br />deduplicates Employments, and<br />elects the current Position.</div>"]
-      style 10 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      11["<div style='font-weight: bold'>RDF Graph Builder</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, rdflib]</div><div style='font-size: 80%; margin-top:10px'>Maps normalized records to<br />Employee, Company, and<br />Employment, adds<br />deterministic synthetic<br />reporting, projects, skills,<br />and flags, and serialises<br />sorted Turtle.</div>"]
-      style 11 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      12["<div style='font-weight: bold'>Oxigraph Loader</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Replaces the default graph<br />through the Graph Store<br />Protocol so reruns never<br />duplicate or leave stale<br />triples.</div>"]
-      style 12 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      9["<div style='font-weight: bold'>Wikidata Fetcher</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Runs the scoped WDQS query on<br />demand and freezes the<br />nine-column CSV snapshot in<br />ignored data/raw/. Never runs<br />in tests or CI.</div>"]
-      style 9 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      subgraph 8 ["Data Pipeline"]
+        style 8 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        10["<div style='font-weight: bold'>Snapshot Validator and Normalizer</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, csv]</div><div style='font-size: 80%; margin-top:10px'>Validates the nine-column<br />contract, normalizes dates,<br />deduplicates Employments, and<br />elects the current Position.</div>"]
+        style 10 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        11["<div style='font-weight: bold'>RDF Graph Builder</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, rdflib]</div><div style='font-size: 80%; margin-top:10px'>Maps normalized records to<br />Employee, Company, and<br />Employment, adds<br />deterministic synthetic<br />reporting, projects, skills,<br />and flags, and serialises<br />sorted Turtle.</div>"]
+        style 11 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        12["<div style='font-weight: bold'>Oxigraph Loader</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Replaces the default graph<br />through the Graph Store<br />Protocol so reruns never<br />duplicate or leave stale<br />triples.</div>"]
+        style 12 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        9["<div style='font-weight: bold'>Wikidata Fetcher</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Runs the scoped WDQS query on<br />demand and freezes the<br />nine-column CSV snapshot in<br />ignored data/raw/. Never runs<br />in tests or CI.</div>"]
+        style 9 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      end
+
+      40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
+      style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
+      style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
+      7[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
+      style 7 fill:#2e6da4,stroke:#204c72,color:#ffffff
     end
 
     9-. "<div>Queries the employment<br />snapshot from</div><div style='font-size: 70%'>[WDQS SPARQL, on demand]</div>" .->4
@@ -159,6 +167,7 @@ graph LR
     12-. "<div>Replaces the default graph in</div><div style='font-size: 70%'>[HTTP PUT /store?default]</div>" .->7
     40-. "<div>Executes SPARQL 1.1 queries<br />and Graph Store reads against</div><div style='font-size: 70%'>[HTTP]</div>" .->7
     40-. "<div>Reuses replace_graph from</div><div style='font-size: 70%'>[Python import, dev only]</div>" .->12
+
   end
 ```
 
@@ -170,33 +179,37 @@ The FastAPI modules, the React app, and everything they call.
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["Enterprise HR Knowledge Graph - HR Web Application - Components"]
+  subgraph diagram ["Component View: Enterprise HR Knowledge Graph - HR Web Application"]
     style diagram fill:#ffffff,stroke:#ffffff
 
-    7[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
-    style 7 fill:#2e6da4,stroke:#204c72,color:#ffffff
-    8["<div style='font-weight: bold'>Data Pipeline</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python 3.11, rdflib, urllib]</div><div style='font-size: 80%; margin-top:10px'>Two-step, local pipeline:<br />fetch a small Wikidata<br />employment snapshot on<br />demand, then offline build<br />ontology-conformant RDF with<br />deterministic synthetic<br />reporting, project, and skill<br />data, and replace the local<br />Oxigraph default graph.</div>"]
-    style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
-    23["<div style='font-weight: bold'>SPARQL Query Library</div><div style='font-size: 70%; margin-top: 0px'>[Container: SPARQL 1.1, Python]</div><div style='font-size: 80%; margin-top:10px'>Six named SPARQL 1.1 queries<br />answering CQ1-CQ5, plus a<br />binder that rewrites their<br />parameter block for the API.</div>"]
-    style 23 fill:#438dd5,stroke:#2e6295,color:#ffffff
-    29["<div style='font-weight: bold'>SHACL Validation</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, pySHACL 0.40.2]</div><div style='font-size: 80%; margin-top:10px'>Checks the graph against ten<br />data-quality shapes and<br />returns a stable JSON report<br />for the UI.</div>"]
-    style 29 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    subgraph 5 ["Enterprise HR Knowledge Graph"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
 
-    subgraph 40 ["HR Web Application"]
-      style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
+      subgraph 40 ["HR Web Application"]
+        style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-      41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
-      style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
-      style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      43["<div style='font-weight: bold'>Query Console Service</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Typed parameter metadata for<br />the six saved queries, the<br />update-keyword guard, and<br />classification of the store's<br />answer by Content-Type.</div>"]
-      style 43 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
-      style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      45["<div style='font-weight: bold'>Dev Store Helper</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Waits for Oxigraph and loads<br />data/generated/hr.ttl when<br />the default graph is empty.<br />Used only by pnpm dev.</div>"]
-      style 45 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
-      style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
+        style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
+        style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        43["<div style='font-weight: bold'>Query Console Service</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Typed parameter metadata for<br />the six saved queries, the<br />update-keyword guard, and<br />classification of the store's<br />answer by Content-Type.</div>"]
+        style 43 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
+        style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        45["<div style='font-weight: bold'>Dev Store Helper</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Waits for Oxigraph and loads<br />data/generated/hr.ttl when<br />the default graph is empty.<br />Used only by pnpm dev.</div>"]
+        style 45 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
+        style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      end
+
+      23["<div style='font-weight: bold'>SPARQL Query Library</div><div style='font-size: 70%; margin-top: 0px'>[Container: SPARQL 1.1, Python]</div><div style='font-size: 80%; margin-top:10px'>Six named SPARQL 1.1 queries<br />answering CQ1-CQ5, plus a<br />binder that rewrites their<br />parameter block for the API.</div>"]
+      style 23 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      29["<div style='font-weight: bold'>SHACL Validation</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, pySHACL 0.40.2]</div><div style='font-size: 80%; margin-top:10px'>Checks the graph against ten<br />data-quality shapes and<br />returns a stable JSON report<br />for the UI.</div>"]
+      style 29 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      7[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
+      style 7 fill:#2e6da4,stroke:#204c72,color:#ffffff
+      8["<div style='font-weight: bold'>Data Pipeline</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python 3.11, rdflib, urllib]</div><div style='font-size: 80%; margin-top:10px'>Two-step, local pipeline:<br />fetch a small Wikidata<br />employment snapshot on<br />demand, then offline build<br />ontology-conformant RDF with<br />deterministic synthetic<br />reporting, project, and skill<br />data, and replace the local<br />Oxigraph default graph.</div>"]
+      style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
     end
 
     8-. "<div>Replaces the default graph in</div><div style='font-size: 70%'>[HTTP PUT /store?default]</div>" .->7
@@ -211,6 +224,7 @@ graph LR
     44-. "<div>Executes SPARQL 1.1 queries<br />and Graph Store reads against</div><div style='font-size: 70%'>[HTTP]</div>" .->7
     45-. "<div>Polls readiness through</div><div style='font-size: 70%'></div>" .->44
     45-. "<div>Reuses replace_graph from</div><div style='font-size: 70%'>[Python import, dev only]</div>" .->8
+
   end
 ```
 
@@ -222,26 +236,31 @@ The saved queries and the parameter binder.
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["Enterprise HR Knowledge Graph - SPARQL Query Library - Components"]
+  subgraph diagram ["Component View: Enterprise HR Knowledge Graph - SPARQL Query Library"]
     style diagram fill:#ffffff,stroke:#ffffff
 
-    6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
-    style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
-    40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
-    style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    subgraph 5 ["Enterprise HR Knowledge Graph"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
 
-    subgraph 23 ["SPARQL Query Library"]
-      style 23 fill:#ffffff,stroke:#2e6295,color:#2e6295
+      subgraph 23 ["SPARQL Query Library"]
+        style 23 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-      24["<div style='font-weight: bold'>Query Catalogue</div><div style='font-size: 70%; margin-top: 0px'>[Component: SPARQL 1.1]</div><div style='font-size: 80%; margin-top:10px'>One .rq file per competency<br />question, each with<br />documented parameters, stable<br />result columns, and example<br />values that run in a console.</div>"]
-      style 24 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      25["<div style='font-weight: bold'>Parameter Binder</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, rdflib]</div><div style='font-size: 80%; margin-top:10px'>load_query and bind_query<br />rewrite the single VALUES<br />block with typed parameters<br />and reject unknown or missing<br />required names.</div>"]
-      style 25 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        24["<div style='font-weight: bold'>Query Catalogue</div><div style='font-size: 70%; margin-top: 0px'>[Component: SPARQL 1.1]</div><div style='font-size: 80%; margin-top:10px'>One .rq file per competency<br />question, each with<br />documented parameters, stable<br />result columns, and example<br />values that run in a console.</div>"]
+        style 24 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        25["<div style='font-weight: bold'>Parameter Binder</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, rdflib]</div><div style='font-size: 80%; margin-top:10px'>load_query and bind_query<br />rewrite the single VALUES<br />block with typed parameters<br />and reject unknown or missing<br />required names.</div>"]
+        style 25 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      end
+
+      40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
+      style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
+      style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
     end
 
     25-. "<div>Binds parameters into the<br />saved queries in</div><div style='font-size: 70%'></div>" .->24
     24-. "<div>Uses the terms and modelling<br />conventions of</div><div style='font-size: 70%'></div>" .->6
     40-. "<div>Binds saved CQ queries with</div><div style='font-size: 70%'>[queries.bind_query]</div>" .->25
+
   end
 ```
 
@@ -253,26 +272,31 @@ The shape catalogue, the demo violations, and the engine.
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["Enterprise HR Knowledge Graph - SHACL Validation - Components"]
+  subgraph diagram ["Component View: Enterprise HR Knowledge Graph - SHACL Validation"]
     style diagram fill:#ffffff,stroke:#ffffff
 
-    6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
-    style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
+    subgraph 5 ["Enterprise HR Knowledge Graph"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
 
-    subgraph 29 ["SHACL Validation"]
-      style 29 fill:#ffffff,stroke:#2e6295,color:#2e6295
+      subgraph 29 ["SHACL Validation"]
+        style 29 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-      30["<div style='font-weight: bold'>Shape Catalogue</div><div style='font-size: 70%; margin-top: 0px'>[Component: SHACL, Turtle]</div><div style='font-size: 80%; margin-top:10px'>Ten SHACL node shapes<br />covering dates, company and<br />ownership, reporting, project<br />leads, key positions, labels,<br />and a single current<br />position.</div>"]
-      style 30 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      31["<div style='font-weight: bold'>Demo Violations</div><div style='font-size: 70%; margin-top: 0px'>[Component: Turtle]</div><div style='font-size: 80%; margin-top:10px'>Fictional data with exactly<br />one problem per shape, added<br />in memory only when a report<br />is requested with demo=True.<br />Never written to a file or to<br />the store.</div>"]
-      style 31 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      32["<div style='font-weight: bold'>Validation Engine</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, pySHACL]</div><div style='font-size: 80%; margin-top:10px'>Runs pySHACL with<br />inference=none, maps results<br />to catalogue shapes, sorts<br />them, and exposes<br />validate_graph plus a CLI.</div>"]
-      style 32 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        30["<div style='font-weight: bold'>Shape Catalogue</div><div style='font-size: 70%; margin-top: 0px'>[Component: SHACL, Turtle]</div><div style='font-size: 80%; margin-top:10px'>Ten SHACL node shapes<br />covering dates, company and<br />ownership, reporting, project<br />leads, key positions, labels,<br />and a single current<br />position.</div>"]
+        style 30 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        31["<div style='font-weight: bold'>Demo Violations</div><div style='font-size: 70%; margin-top: 0px'>[Component: Turtle]</div><div style='font-size: 80%; margin-top:10px'>Fictional data with exactly<br />one problem per shape, added<br />in memory only when a report<br />is requested with demo=True.<br />Never written to a file or to<br />the store.</div>"]
+        style 31 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        32["<div style='font-weight: bold'>Validation Engine</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, pySHACL]</div><div style='font-size: 80%; margin-top:10px'>Runs pySHACL with<br />inference=none, maps results<br />to catalogue shapes, sorts<br />them, and exposes<br />validate_graph plus a CLI.</div>"]
+        style 32 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      end
+
+      6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
+      style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
     end
 
     32-. "<div>Validates graph data against</div><div style='font-size: 70%'></div>" .->30
     32-. "<div>Adds in memory when requested</div><div style='font-size: 70%'></div>" .->31
     30-. "<div>Constrains the terms declared<br />in</div><div style='font-size: 70%'></div>" .->6
+
   end
 ```
 
@@ -284,20 +308,27 @@ The two requests one entity page sends.
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["HR Web Application - Dynamic"]
+  subgraph diagram ["Dynamic View: Enterprise HR Knowledge Graph - HR Web Application"]
     style diagram fill:#ffffff,stroke:#ffffff
 
-    subgraph 40 ["HR Web Application"]
-      style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
+    subgraph 5 ["Enterprise HR Knowledge Graph"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
 
-      41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
-      style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
-      style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
-      style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
-      style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      subgraph 40 ["HR Web Application"]
+        style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
+        style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
+        style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
+        style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
+        style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      end
+
+      7[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
+      style 7 fill:#2e6da4,stroke:#204c72,color:#ffffff
     end
 
     7[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
@@ -311,6 +342,7 @@ graph LR
     41-. "<div>6. neighbourhood(store, iri)</div><div style='font-size: 70%'></div>" .->42
     42-. "<div>7. select() twice: node<br />check, neighbours</div><div style='font-size: 70%'></div>" .->44
     44-. "<div>8. POST /query</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+
   end
 ```
 
@@ -322,18 +354,27 @@ One request fetches the whole graph and re-validates it, which takes about 12 s 
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["HR Web Application - Dynamic"]
+  subgraph diagram ["Dynamic View: Enterprise HR Knowledge Graph - HR Web Application"]
     style diagram fill:#ffffff,stroke:#ffffff
 
-    subgraph 40 ["HR Web Application"]
-      style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
+    subgraph 5 ["Enterprise HR Knowledge Graph"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
 
-      41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
-      style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
-      style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
-      46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
-      style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      subgraph 40 ["HR Web Application"]
+        style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
+        style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
+        style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
+        style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      end
+
+      29["<div style='font-weight: bold'>SHACL Validation</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, pySHACL 0.40.2]</div><div style='font-size: 80%; margin-top:10px'>Checks the graph against ten<br />data-quality shapes and<br />returns a stable JSON report<br />for the UI.</div>"]
+      style 29 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      7[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
+      style 7 fill:#2e6da4,stroke:#204c72,color:#ffffff
     end
 
     7[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
@@ -345,6 +386,7 @@ graph LR
     41-. "<div>2. fetch_graph()</div><div style='font-size: 70%'></div>" .->44
     44-. "<div>3. GET /store?default<br />(Turtle)</div><div style='font-size: 70%'>[HTTP]</div>" .->7
     41-. "<div>4. validate_graph(graph,<br />demo)</div><div style='font-size: 70%'></div>" .->29
+
   end
 ```
 
@@ -356,33 +398,33 @@ Three processes on loopback. The Vite dev server is absent in the single-origin 
 graph LR
   linkStyle default fill:#ffffff
 
-  subgraph diagram ["Enterprise HR Knowledge Graph - Deployment - Local development"]
+  subgraph diagram ["Deployment View: Enterprise HR Knowledge Graph - Local development"]
     style diagram fill:#ffffff,stroke:#ffffff
 
     subgraph 74 ["Developer workstation"]
-      style 74 fill:#ffffff,stroke:#888888,color:#000000
+      style 74 fill:#ffffff,stroke:#444444,color:#444444
 
       subgraph 75 ["Docker Compose"]
-        style 75 fill:#ffffff,stroke:#888888,color:#000000
+        style 75 fill:#ffffff,stroke:#444444,color:#444444
 
         76[("<div style='font-weight: bold'>Oxigraph Store</div><div style='font-size: 70%; margin-top: 0px'>[Container: Oxigraph 0.5.13, Docker]</div><div style='font-size: 80%; margin-top:10px'>Local single-node triple<br />store holding the default<br />graph; persisted in a Docker<br />volume and published only on<br />host loopback 127.0.0.1:7878.</div>")]
         style 76 fill:#2e6da4,stroke:#204c72,color:#ffffff
         77["<div style='font-weight: bold'>oxigraph-data</div><div style='font-size: 70%; margin-top: 0px'>[Infrastructure Node: Docker named volume]</div><div style='font-size: 80%; margin-top:10px'>Keeps the store across<br />restarts.</div>"]
-        style 77 fill:#dddddd,stroke:#9a9a9a,color:#000000
+        style 77 fill:#ffffff,stroke:#444444,color:#444444
       end
 
       subgraph 79 ["Python environment"]
-        style 79 fill:#ffffff,stroke:#888888,color:#000000
+        style 79 fill:#ffffff,stroke:#444444,color:#444444
 
         80["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
         style 80 fill:#438dd5,stroke:#2e6295,color:#ffffff
       end
 
       subgraph 82 ["Vite dev server"]
-        style 82 fill:#ffffff,stroke:#888888,color:#000000
+        style 82 fill:#ffffff,stroke:#444444,color:#444444
 
         83["<div style='font-weight: bold'>Dev proxy</div><div style='font-size: 70%; margin-top: 0px'>[Infrastructure Node: Vite server.proxy]</div><div style='font-size: 80%; margin-top:10px'>Forwards /api to the backend<br />on :8000.</div>"]
-        style 83 fill:#dddddd,stroke:#9a9a9a,color:#000000
+        style 83 fill:#ffffff,stroke:#444444,color:#444444
       end
 
     end
@@ -390,5 +432,6 @@ graph LR
     76-. "<div>Persists to</div><div style='font-size: 70%'></div>" .->77
     80-. "<div>Executes SPARQL 1.1 queries<br />and Graph Store reads against</div><div style='font-size: 70%'>[HTTP]</div>" .->76
     83-. "<div>Forwards /api to</div><div style='font-size: 70%'>[HTTP]</div>" .->80
+
   end
 ```

@@ -1,6 +1,6 @@
 # Spec: queries — V1
 
-Status: **Draft — pending team review**.
+Status: **Approved — reviewed 2026-12-15.**
 
 Module id: `queries` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [data-pipeline module](SPEC-data-pipeline.md) for the full graph and on the [ontology module](SPEC-ontology.md) for the schema.
 
@@ -37,7 +37,7 @@ Every query uses only terms declared in `ontology/hr.ttl` and follows the ontolo
   - Overlapping work history reuses `cq4_overlapping_employment.rq` with `?employee` = X and `?other` = Y.
   - A multi-hop path across several relation types (for example X → shared project → Z → reports to → Y) is a graph search and is deferred to the `relationship-discovery` module, not part of this module.
 - **CQ4:** pairs of Employments at the same Company held by `?employee` and another Employee whose periods overlap. `?employee` and `?other` are always distinct. Periods are inclusive and an ongoing period ends at `?asOf`. Two periods overlap when `startA <= endB && startB <= endA`. `?overlapStart` is the later start, `?overlapEnd` is the earlier end, and `?overlapMonths` is whole months between them. Each row is one Employment pair, and `?employment` / `?otherEmployment` identify it when two pairs show the same dates. Rows are ordered by `?companyLabel`, `?overlapStart`, then `?otherLabel`.
-- **CQ5:** the candidates for a key position `?position` (`hr:isKeyPosition true`). This proposes a resolution to the [capability map's open question 1](CAPABILITY-MAP.md#cross-module-open-questions):
+- **CQ5:** the candidates for a key position `?position` (`hr:isKeyPosition true`). This resolves the [capability map's open question 1](CAPABILITY-MAP.md#cross-module-open-questions) (approved 2026-12-15):
   - A **key position** is a Position with `hr:isKeyPosition true`. This is data-defined, so the pipeline decides which positions are key.
   - **Managerial experience** is the total whole months across Employments with `hr:isManagerial true`, at any company, with an ongoing Employment measured up to `?asOf`.
   - An **internal candidate** is an Employee with a current position (an Employment at the organisation's own Company with no `hr:endDate` that carries `hr:hasPosition`, per ontology convention 5), who has at least one Skill required by `?position`, and who does not currently hold `?position`.
@@ -170,7 +170,7 @@ Follow the ontology module's conventions: English identifiers, `hr:` prefix, one
 1. Each of the six `.rq` files parses with rdflib and runs unmodified in a SPARQL console with the query fixture loaded and its example parameters.
 2. `pytest tests/queries -v` passes offline and covers every positive, negative, and edge case listed in the testing strategy.
 3. `bind_query` replaces parameter values correctly and rejects unknown or missing required parameters.
-4. CQ5's definitions of key position, managerial experience, internal candidate, and ranking are recorded here and in `docs/queries.md`, proposing a resolution to the capability map's open question 1.
+4. CQ5's definitions of key position, managerial experience, internal candidate, and ranking are recorded here and in `docs/queries.md`, resolving the capability map's open question 1.
 5. With the data-pipeline graph loaded into local Oxigraph, every query runs without error and returns at least one row for parameters chosen from the generated data (manual check).
 6. `docs/queries.md` documents each query's parameters, result columns, and an example result.
 
@@ -181,12 +181,12 @@ Follow the ontology module's conventions: English identifiers, `hr:` prefix, one
 - Weighted succession scoring.
 - SPARQL Update, the backend API, and UI integration of saved queries (`web-app`).
 
-## Open Questions
+## Decisions (approved 2026-12-15)
 
-1. Is the proposed CQ5 definition (lexicographic ranking, at least one matched skill, "in holder chain" as a factor) acceptable to the team?
-2. CQ2 is read as "worked at company Y" including current employment, not only past employment. Should a past-only variant be added?
-3. CQ5 requires candidates' and holders' current Employment to be "at the organisation's own Company", but the ontology has no term marking which Company is the organisation's own. The query currently relies on ontology convention 5: only own-company Employments carry `hr:hasPosition`, so an ongoing Employment with `hr:hasPosition` is treated as own-company. Should the pipeline guarantee this as an invariant (tested in its CQ5 pattern check), or should the query take the own Company as a parameter?
+1. **CQ5 definition:** accepted as implemented — lexicographic ranking by matched skills, managerial months, led projects, in-holder-chain, then label; at least one matched skill; no weighted score.
+2. **CQ2 past-only variant:** not added in V1. "Worked at company Y" includes current employment; add a past-only variant only if a user needs it.
+3. **Own-company convention:** keep ontology convention 5 and the pipeline's position-election invariant (at most one ongoing Employment per Employee carries `hr:hasPosition`, verified by the pipeline tests). CQ5 keeps treating an ongoing Employment with `hr:hasPosition` as the current position and does not take an own-Company parameter.
 
 ## AI Usage
 
-Generative AI (Claude) assisted with drafting this specification from the course brief, the competency questions, and the approved ontology. The project team reviews and approves the query definitions.
+Generative AI (Claude) assisted with drafting this specification from the course brief, the competency questions, and the approved ontology; Command Code recorded the 2026-12-15 decision resolutions. The project team approves the query definitions.

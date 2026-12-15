@@ -118,4 +118,4 @@ python -m pytest tests/validation -v
 
 The tests run offline and cover: the shapes file itself (catalogue, names and messages, only declared ontology terms, no imports); the two valid fixtures; one minimal broken graph per problem, each expected to trigger exactly one shape; the demo graph; the report format; and the command's exit codes. CI runs them on every pull request.
 
-Generative AI assisted in drafting this document, the shapes, and the validation code from the draft SHACL validation spec.
+Generative AI assisted in drafting this document, the shapes, and the validation code from the approved SHACL validation spec.

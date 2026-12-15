@@ -1,6 +1,6 @@
 # Spec: shacl-validation — V1
 
-Status: **Draft — pending team review**.
+Status: **Approved — reviewed 2026-12-15.**
 
 Module id: `shacl-validation` (see the [capability map](CAPABILITY-MAP.md)). It is the project's advanced feature. Depends on the [ontology module](SPEC-ontology.md) for the schema and on the [data-pipeline module](SPEC-data-pipeline.md) for the graph it validates.
 
@@ -31,7 +31,7 @@ All shapes use the namespace `https://example.org/hr/shapes#` (prefix `hrsh:`). 
 | `hrsh:ProjectLeadShape` | `hr:Project` | SPARQL constraint: every `hr:hasLead` value also has `hr:collaboratedOn` this Project (ontology convention) | Violation | CQ3 shared projects, CQ5 `?ledProjects` |
 | `hrsh:KeyPositionShape` | `hr:Position` | At most one `hr:isKeyPosition` (`xsd:boolean`); SPARQL constraint: a Position with `hr:isKeyPosition true` has at least one `hr:requiresSkill` | Violation | CQ5 (a key position without required skills has no candidates) |
 | `hrsh:LabelShape` | `hr:Employee`, `hr:Company`, `hr:Project`, `hr:Position`, `hr:Skill`, `hr:OrgUnit` | Exactly one `rdfs:label` | Violation | Every query returns labels |
-| `hrsh:SingleCurrentPositionShape` | `hr:Employee` | SPARQL constraint: at most one ongoing Employment (no `hr:endDate`) carries `hr:hasPosition` | Warning | CQ5 current position and holder ([queries open question 3](SPEC-queries.md#open-questions)) |
+| `hrsh:SingleCurrentPositionShape` | `hr:Employee` | SPARQL constraint: at most one ongoing Employment (no `hr:endDate`) carries `hr:hasPosition` | Warning | CQ5 current position and holder ([queries decision 3](SPEC-queries.md#decisions-approved-2026-12-15)) |
 
 Typing: targets use `sh:targetClass` and the data graph must type its instances explicitly (`a hr:Employee`, and so on). This is already true of the ontology example, the query fixture, and the pipeline contract. No `rdfs:subClassOf` reasoning is needed because the ontology has no class hierarchy.
 
@@ -149,10 +149,10 @@ Follow the project conventions: English identifiers, `hr:` and `hrsh:` prefixes,
 - **Always:**
   - Run pySHACL with `inference="none"` and no network access.
   - Keep demo violations in `shapes/demo-violations.ttl` and in memory only.
+  - Keep the pipeline conformance test (`tests/pipeline/test_shacl_conformance.py`) running the shapes on the fixture-built graph.
   - Update this spec, `docs/validation.md`, and the `web-app` spec together when the report format changes.
 - **Ask first:**
   - Adding a shape that would make the current query fixture or pipeline output fail, or changing a shape's severity.
-  - Making the data pipeline or its tests call this module.
   - Adding an ontology term or another dependency.
 - **Never:**
   - Enable OWL/RDFS inference or add a reasoner.
@@ -168,19 +168,21 @@ Follow the project conventions: English identifiers, `hr:` and `hrsh:` prefixes,
 5. With the data-pipeline graph built, `python -m validation data/generated/hr.ttl` exits 0 (manual check, after pipeline Tasks 2–4).
 6. `docs/validation.md` documents each shape, its message, the report format, and the commands.
 7. CI runs `pytest tests/validation`.
+8. `tests/pipeline/test_shacl_conformance.py` validates the fixture-built graph with zero violations and zero warnings.
 
 ## Out of Scope
 
 - The HTTP endpoint and data-quality page (`web-app`).
 - Validating data stored in Oxigraph directly; the caller passes an rdflib graph (the `web-app` spec decides how it obtains one).
 - Automatic repair of invalid data, SHACL rules, and OWL reasoning.
+- A shape flagging an employee's overlapping Employments at the same company (deferred 2026-12-15; CQ4 does not depend on it).
 
-## Open Questions
+## Decisions (approved 2026-12-15)
 
-1. Should `hrsh:SingleCurrentPositionShape` be a Violation instead of a Warning? Doing so would turn queries open question 3 into a hard pipeline invariant.
-2. Should a shape flag an employee whose own Employments at the same company overlap? This is likely a data error, but CQ4 does not depend on it.
-3. Should the pipeline's test suite run the shapes on its fixture output (it would then depend on this module), or is the manual check in success criterion 5 enough?
+1. `hrsh:SingleCurrentPositionShape` stays `sh:Warning`; CQ5 semantics do not require a hard violation.
+2. No shape flags an employee's overlapping Employments at the same company in V1; it is recorded under Out of Scope.
+3. The pipeline test suite runs the shapes on its fixture output through `tests/pipeline/test_shacl_conformance.py`; the manual CLI check remains.
 
 ## AI Usage
 
-Generative AI (Claude) assisted with drafting this specification from the capability map, the approved ontology, and the queries spec. The project team reviews and approves the shapes and report format.
+Generative AI (Claude) assisted with drafting this specification from the capability map, the approved ontology, and the queries spec; Command Code recorded the 2026-12-15 decision resolutions. The project team approves the shapes and report format.

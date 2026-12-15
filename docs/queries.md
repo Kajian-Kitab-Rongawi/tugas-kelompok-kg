@@ -52,7 +52,7 @@ Each file declares its parameters in one `VALUES` line directly after a `# @para
 - **Months** are whole completed months: 2017-01-01 to 2020-12-31 is 47 months, and 2015-05-01 to 2019-05-01 is 48.
 - **CQ2 total experience** sums all of an employee's Employments at the company, including current employment. `?role` matches any job title at that company containing the text, ignoring case. It chooses employees, not periods, so the total still covers every period.
 - **CQ4 overlap** treats periods as inclusive: a period that starts on another's last day overlaps for one day (0 months). Each row is one pair of Employment periods, identified by `?employment` and `?otherEmployment`.
-- **CQ5 candidates** (proposed; see the spec's open questions):
+- **CQ5 candidates** (approved 2026-12-15):
   - A **key position** has `hr:isKeyPosition true`.
   - A **candidate** has a current position, at least one skill the position requires, and does not hold the position now.
   - **Managerial experience** is the total months of `hr:isManagerial true` Employments at any company.
@@ -126,4 +126,4 @@ HR_OXIGRAPH_ENDPOINT=http://localhost:7878/query python -m pytest tests/queries 
 
 The Oxigraph check is skipped unless `HR_OXIGRAPH_ENDPOINT` is set. It runs each file unmodified, then again with parameters found in the loaded graph, and expects at least one row from each. It is a manual step, not part of CI.
 
-Generative AI assisted in drafting this document and the query files from the approved ontology and the draft queries spec.
+Generative AI assisted in drafting this document and the query files from the approved ontology and the approved queries spec.

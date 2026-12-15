@@ -1,6 +1,6 @@
 # Spec Delta: pnpm Workspace & Full-Stack Dev Orchestration
 
-Status: **Implemented — 2026-12-10.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists.
+Status: **Implemented — 2026-12-10; CI frontend gate approved 2026-12-15.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists.
 
 Base specs & docs: [web-app spec](SPEC-web-app.md) · [web-app guide](../docs/web-app.md) · [packaging guide](../docs/packaging.md) · [project guide](../README.md)
 
@@ -69,6 +69,12 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 
 - Update `README.md`, `docs/web-app.md`, and `docs/packaging.md` so `pnpm install`, `pnpm dev`, `pnpm dev:backend`, and `pnpm build` replace `cd frontend && npm ...` instructions.
 
+### CI frontend gate (approved 2026-12-15)
+
+- `.github/workflows/ci.yml` keeps the existing Python test steps and adds a `frontend` job on `ubuntu-latest`.
+- The job sets up Node 24 and pnpm, runs `pnpm install --frozen-lockfile` from the repository root, then runs `pnpm typecheck` and `pnpm build`.
+- The job runs on every pull request to `main` and every push to `main`, alongside the Python tests. Build output stays git-ignored and is not committed.
+
 ## Dependencies & Tooling
 
 - **Package manager:** `pnpm` (`10.x`, local installation verified at `10.32.1`) with Node 24 (`v24.12.0`).
@@ -84,7 +90,8 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 4. Direct Python backend startup (`uv run uvicorn webapp.app:app --reload --port 8000` and `uv run python -m webapp`) still works without invoking `pnpm` or Node.
 5. `pnpm typecheck` and `pnpm build` pass and output to `webapp/static/`.
 6. `uv run --frozen pytest tests -q` passes offline (existing suite + new `tests/webapp/test_dev_store.py`; no Docker or network required).
-7. Unchanged: `pyproject.toml`, `uv.lock`, `requirements.txt`, Python module paths, `.github/workflows/ci.yml`, and `AGENTS.md` build order. `node_modules/` and `webapp/static/` remain git-ignored; `frontend/package-lock.json` is removed and replaced by `pnpm-lock.yaml`.
+7. Unchanged: `pyproject.toml`, `uv.lock`, Python module paths, and `AGENTS.md` build order. `node_modules/` and `webapp/static/` remain git-ignored; `frontend/package-lock.json` is removed and replaced by `pnpm-lock.yaml`.
+8. CI runs a Node 24 frontend job with `pnpm install --frozen-lockfile`, `pnpm typecheck`, and `pnpm build`; the existing Python test steps stay.
 
 ## Boundaries
 
@@ -94,18 +101,22 @@ Inherits all boundaries from [SPEC-web-app.md](SPEC-web-app.md#boundaries), with
   - Keep `uv` as the sole Python environment manager and `pnpm` as the sole Node workspace manager.
   - Ensure `pnpm dev:backend` and direct `uv run` backend commands stay independent of Vite.
   - Keep `tests/webapp/test_dev_store.py` offline and Oxigraph-free.
+  - Keep the CI frontend job on Node 24 with a frozen pnpm install and both typecheck and build.
 - **Ask first:**
   - Adding any npm package beyond `concurrently` and the existing `frontend/package.json` dependencies.
-  - Adding Node/pnpm steps to `.github/workflows/ci.yml`.
+  - Changing the CI frontend job's Node version, install mode, or checks.
 - **Never:**
   - Commit `node_modules/`, `webapp/static/`, or `data/`.
   - Manage Python dependencies through `package.json` or `pnpm`.
 
 ## Out of Scope (Deferred)
 
-- **CI frontend build/typecheck step:** `.github/workflows/ci.yml` remains Python-only in this change; trigger to add: team wants frontend build/typecheck enforced on PRs.
 - **Single-command built/production preview (`pnpm preview` / `build` + `python -m webapp`):** Deferred because only dev mode was requested.
 - **Automated pipeline build (`pipeline.build_graph`) inside `pnpm dev`:** Building `hr.ttl` from the raw CSV belongs to `data-pipeline`; `pnpm dev` should not silently regenerate data.
+
+## Decisions (approved 2026-12-15)
+
+- **CI frontend gate:** approved; the previous deferred trigger was met. The workflow adds a Node 24 `frontend` job with a frozen pnpm install, typecheck, and build.
 
 ## Open Questions
 

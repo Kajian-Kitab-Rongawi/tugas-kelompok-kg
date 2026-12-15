@@ -206,4 +206,4 @@ Patterns that must exist in `sample.ttl`:
 | 3 | `OrgUnit` / `belongsTo` | Kept although no CQ uses them: the map is approved and the source dataset almost certainly carries departments. Their CQ column stays "—". |
 | 4 | `WORKED_AT` | Path `hr:hasEmployment/hr:atCompany` only, no shortcut edge. |
 | 5 | Experience duration | Derived in the query. No duration triple. |
-| 6 | CQ5 definition | Does not block this module. Finalisation is deferred to the future queries spec; it only affects `Position`, `isManagerial`, and `hasLead`. See the [capability map's open question](CAPABILITY-MAP.md#cross-module-open-questions). |
+| 6 | CQ5 definition | Does not block this module. Finalised in the [queries spec](SPEC-queries.md#decisions-approved-2026-12-15) on 2026-12-15; it only affects `Position`, `isManagerial`, and `hasLead`. |

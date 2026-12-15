@@ -13,11 +13,11 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 | Plans | [`docs/archive/tasks/`](docs/archive/tasks/) holds the completed ontology, data-pipeline, pnpm-workspace, web-app, and audit-fix plans; active plans live in `tasks/` and are archived when done. |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
-[`specs/SPEC-queries.md`](specs/SPEC-queries.md), [`specs/SPEC-shacl-validation.md`](specs/SPEC-shacl-validation.md), and [`specs/SPEC-web-app.md`](specs/SPEC-web-app.md) are drafts pending team review, and [`specs/SPEC-enrichment.md`](specs/SPEC-enrichment.md) is a draft with no code. `tasks/todo.md` is a local ignored checklist, not shared documentation.
+All six module specs are approved; [`specs/SPEC-enrichment.md`](specs/SPEC-enrichment.md) has no code yet. `tasks/todo.md` is a local ignored checklist, not shared documentation.
 
 ## Build order
 
-`ontology` → `data-pipeline` → `queries` → `shacl-validation` → `web-app`. The approved amendment adds `enrichment`, `shacl-validation`, and `web-app`; write and approve each module's spec before coding it. Each module's status is in the [README](README.md#status). Prove every success criterion before starting the next module.
+`ontology` → `data-pipeline` → `queries` → `shacl-validation` → `web-app`. The approved amendment adds `enrichment`, `shacl-validation`, and `web-app`; write and approve a new module's spec before coding it. Each module's status is in the [README](README.md#status). Prove every success criterion before starting the next module.
 
 ## Commands
 

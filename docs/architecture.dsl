@@ -56,7 +56,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
                 shapes -> ontology "Constrains the terms declared in"
             }
 
-            enrichment = container "Skill Enrichment (planned)" "Draft spec only, no code. Links the hr:Skill instances to Wikidata items from a committed offline cache and writes a second Turtle file, so the pipeline's byte-identical output stays intact; the network is used only by an explicit refresh command." "Python, urllib" {
+            enrichment = container "Skill Enrichment (approved, not implemented)" "Approved spec, no code yet. Links the hr:Skill instances to Wikidata items from a committed offline cache and writes a second Turtle file, so the pipeline's byte-identical output stays intact; the network is used only by an explicit refresh command." "Python, urllib" {
                 tags "Planned"
                 enrichment -> pipeline "Reads the generated hr.ttl from"
                 enrichment -> wikidata "Refreshes cached skill attributes from" "explicit refresh only"

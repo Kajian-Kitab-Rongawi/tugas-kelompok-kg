@@ -1,6 +1,6 @@
 # Spec: web-app — V1
 
-Status: **Draft — pending team review.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map.
+Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement.
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
@@ -170,7 +170,7 @@ Rules that the contract depends on:
 - `wikidataId` is the trailing `Q<digits>` of the local name, for Employee and Company only; otherwise `null`.
 - `/api/query` inspects the store's response `Content-Type` rather than sniffing the query text. The frontend displays at most 500 bindings rows and states how many were withheld.
 - Every store request uses a 30 s socket timeout and fails as `503` (unreachable) or `504` (timeout). There is no server-side row cap: Oxigraph has already computed and serialised the full result before the backend reads it, so truncating in the backend would pay the cost and then withhold the answer. The timeout is the guard that matters — it stops a query that never finishes from holding the single worker.
-- `/api/quality` fetches the default graph once per request via the Graph Store Protocol, parses it with rdflib, and calls `validation.validate_graph`. The report format is exactly as documented in [the validation guide](../docs/validation.md#report-format); the web-app never reshapes it.
+- `/api/quality` fetches the default graph via the Graph Store Protocol, parses it with rdflib, and calls `validation.validate_graph` on a cache miss. The app keeps a process-local 60 s TTL cache of successful reports keyed by `demo`; cache hits return the same report without fetching or validating, and errors are never cached. The report format is exactly as documented in [the validation guide](../docs/validation.md#report-format); the web-app never reshapes it.
 - `/api/cq/{name}` coerces each parameter by its catalogue type: `iri` → `URIRef`, `int` → `int`, `date`/`string` → `Literal`. An unknown name or parameter is `400`.
 
 ## Pages
@@ -217,7 +217,7 @@ Coverage required:
 - **Entity:** the full response shape for the unknown-IRI 404 and the bad-IRI 400; a node with no manager and no skills yields `null` / `[]`; `wikidataId` present for Employee and Company, absent otherwise; employments ordered newest first; `isLead` true for the led project.
 - **Neighbourhood:** one-hop nodes and edges in both directions (incoming `reportsTo` appears as an edge to the manager), `truncated` flag when the node cap is exceeded.
 - **Console:** `/api/queries` lists exactly the six `.rq` files and no others; `test_catalogue.py` asserts the catalogue and `queries/*.rq` agree on names and parameter names, so the two cannot drift; a bound CQ with an IRI parameter reaches the client as a `URIRef`; unknown query or parameter is 400; the query proxy returns bindings, boolean, and graph responses; the client's request URL always ends in `/query`, never `/update`.
-- **Quality:** the report passes through unchanged; `demo=true` adds the demo results; an unreachable store is 503 with the documented message.
+- **Quality:** the report passes through unchanged; `demo=true` adds the demo results; an unreachable store is 503 with the documented message; a second request within the 60 s TTL is served from cache per `demo` key without another fetch, a request after expiry re-fetches, and errors are not cached.
 - **Live (optional):** with `HR_OXIGRAPH_ENDPOINT` set, the same endpoints answer against the real store; skipped otherwise, exactly like `tests/queries/test_oxigraph_smoke.py`.
 
 The frontend has no test runner in V1. Verification is `pnpm typecheck`, `pnpm build`, and the manual checklist in the Success Criteria. Adding Vitest is deferred (see Boundaries).
@@ -251,6 +251,7 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 6. Every page renders a deliberate empty state when its data is missing: no manager, no skills, no projects, no search results, no reporting chain. **Met:** the entity page's "No project collaboration recorded." and the search "No matches for …" states were exercised; reporting-poor employees show the empty states.
 7. `pnpm typecheck` and `pnpm build` succeed, and the build lands in `webapp/static` so one origin serves both. **Met:** the build wrote `webapp/static/index.html` and assets; `/` and every `#/` route are served from `127.0.0.1:8000`, and an unknown `/api/*` path is a JSON 404.
 8. With Oxigraph stopped, every page shows the documented 503 message instead of a blank screen or a stack trace. **Met:** after `docker compose stop oxigraph`, search, entity, console, and quality each rendered `Oxigraph is not reachable at … Start it with 'docker compose up -d'.` with no uncaught errors.
+9. `GET /api/quality` caches successful reports for 60 s per `demo` value, re-fetches after expiry, and never caches store or validation errors. **(Pending implementation.)**
 
 ## Out of Scope (Deferred)
 
@@ -265,7 +266,6 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 | CQ1-CQ5 dashboard panels | The console already runs them with parameters; dashboards would duplicate the formats of five different result sets. Trigger: a manager needs one page of answers without typing. |
 | Mobile-native layout and i18n | Responsive down to 320 px only. |
 | Deployment (reverse proxy, TLS, container) | A local course demo. Trigger: the app must be reachable by the team. |
-| Caching the data-quality report | `/api/quality` re-fetches the default graph and reruns pySHACL on every request. This is a known improvement, not a V1 defect: the fetch is local and the graph is about 19k triples (19,167 measured on the 2026-12-09 snapshot). Trigger: the graph passes ~50k triples, or the page feels slow to a user. A TTL cache keyed by `demo` would be the first step. |
 
 ## Open Questions
 
@@ -273,4 +273,4 @@ None. The last one — search ordering — was decided on 2026-12-09: prefix mat
 
 ## AI Usage
 
-Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code. The team reviews and approves the scope, the dependency pins, and the API contract.
+Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. The team approves the scope, the dependency pins, and the API contract.

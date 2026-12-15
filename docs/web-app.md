@@ -70,7 +70,7 @@ All paths are relative to the same origin. The full response shapes are in the [
 
 The console is read-only: `/api/query` forwards only to Oxigraph's `/query` endpoint, and `/update` is never called. An update keyword outside strings, comments, and IRIs in a free-form query is rejected with `400` before it reaches the store.
 
-`/api/quality` re-fetches the default graph and reruns pySHACL on every request, which takes roughly 12 s for the 19k-triple graph. Caching is a known improvement (see the spec's Out of Scope table), not a V1 defect.
+`/api/quality` validates the default graph, which takes roughly 12 s for the 19k-triple graph; the approved V1 spec requires a process-local 60 s TTL cache keyed by `demo` (implementation pending).
 
 ## When the store is down
 
