@@ -108,11 +108,6 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
     }
 
     views {
-        systemLandscape "system-landscape" "Enterprise HR Knowledge Graph — system landscape." {
-            include *
-            autolayout lr
-        }
-
         systemContext hrkg "system-context" "Enterprise HR Knowledge Graph — system context." {
             include *
             autolayout lr

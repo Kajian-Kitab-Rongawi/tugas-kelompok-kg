@@ -87,7 +87,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Agent instructions](AGENTS.md) | Workflow, constraints, and sources of truth |
 | [Capability map](specs/CAPABILITY-MAP.md) | Modules, dependencies, and cross-module decisions |
 | [Architecture](docs/architecture.md) | How the modules fit together, the data flow, and the design decisions |
-| [C4 diagrams](docs/c4/README.md) | Ten Mermaid views generated from [`docs/architecture.dsl`](docs/architecture.dsl): landscape, context, containers, components, request flows, and local deployment |
+| [C4 diagrams](docs/c4/README.md) | Nine Mermaid views generated from [`docs/architecture.dsl`](docs/architecture.dsl): context, containers, components, request flows, and local deployment |
 | [Ontology spec](specs/SPEC-ontology.md) | Approved RDF schema and ontology acceptance criteria |
 | [Data-pipeline spec](specs/SPEC-data-pipeline.md) | Approved source mapping and pipeline contract |
 | [Queries spec](specs/SPEC-queries.md) | Approved query definitions for CQ1-CQ5 |
