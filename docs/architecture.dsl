@@ -1,7 +1,7 @@
 // C4 model for the Enterprise HR Knowledge Graph course project.
 // Generative AI assisted in drafting this model from the project specs; the project team reviews it.
 // Validate: structurizr-cli validate -workspace docs/architecture.dsl
-// Export:   structurizr-cli export -workspace docs/architecture.dsl -format mermaid -output docs/c4
+// Export:   docs/c4/export.sh   (rewrites docs/c4/README.md with every view as Mermaid)
 
 workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: ontology, data pipeline, Oxigraph store, CQ queries, SHACL validation, and the React web application with a FastAPI backend." {
     !identifiers hierarchical
@@ -48,26 +48,39 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
 
             validation = container "SHACL Validation" "Checks the graph against ten data-quality shapes and returns a stable JSON report for the UI." "Python, pySHACL 0.40.2" {
                 shapes = component "Shape Catalogue" "Ten SHACL node shapes covering dates, company and ownership, reporting, project leads, key positions, labels, and a single current position." "SHACL, Turtle"
+                demo = component "Demo Violations" "Fictional data with exactly one problem per shape, added in memory only when a report is requested with demo=True. Never written to a file or to the store." "Turtle"
                 engine = component "Validation Engine" "Runs pySHACL with inference=none, maps results to catalogue shapes, sorts them, and exposes validate_graph plus a CLI." "Python, pySHACL"
 
                 engine -> shapes "Validates graph data against"
+                engine -> demo "Adds in memory when requested"
                 shapes -> ontology "Constrains the terms declared in"
             }
 
-            enrichment = container "Skill Enrichment (planned)" "Links hr:Skill instances to Wikidata IRIs and selected attributes from a committed offline cache; the network is used only by an explicit refresh command." "Python, HTTP" {
+            enrichment = container "Skill Enrichment (planned)" "Draft spec only, no code. Links the hr:Skill instances to Wikidata items from a committed offline cache and writes a second Turtle file, so the pipeline's byte-identical output stays intact; the network is used only by an explicit refresh command." "Python, urllib" {
                 tags "Planned"
-                enrichment -> wikidata "Resolves Skill IRIs from" "committed cache; explicit refresh only"
-                enrichment -> store "Adds external Skill links to"
+                enrichment -> pipeline "Reads the generated hr.ttl from"
+                enrichment -> wikidata "Refreshes cached skill attributes from" "explicit refresh only"
             }
 
             web = container "HR Web Application" "Entity search and entity view with career timeline, skills, reporting chain, and neighbourhood graph; a read-only SPARQL console with the six CQ queries; and a data-quality page." "FastAPI, React 19, Vite 8, TypeScript" {
-                backend = component "FastAPI Backend" "Owns every SPARQL and SHACL call, validates IRI parameters, and exposes eight endpoints under /api; serves the built UI on one origin." "Python, FastAPI, uvicorn"
+                api = component "API Routes" "Exposes eight endpoints under /api, maps store failures to 503, 504, and 502, rejects update keywords in ad-hoc queries, and mounts the built UI last so it cannot shadow an API route." "Python, FastAPI, uvicorn"
+                entityReads = component "Entity Reads" "Label search, entity detail, and the depth-1 neighbourhood. Every IRI is checked against the HR namespace before it reaches a query." "Python, SPARQL"
+                console = component "Query Console Service" "Typed parameter metadata for the six saved queries, the update-keyword guard, and classification of the store's answer by Content-Type." "Python"
+                storeClient = component "Store Client" "The only code that opens a connection to Oxigraph: SPARQL over POST /query and a Graph Store GET. It never calls /update." "Python, urllib"
+                devStore = component "Dev Store Helper" "Waits for Oxigraph and loads data/generated/hr.ttl when the default graph is empty. Used only by pnpm dev." "Python"
                 frontend = component "React Application" "Hash-routed single page with four pages and a deterministic SVG neighbourhood graph; no router, no force layout, no CDN." "React 19, TypeScript, Vite"
 
-                frontend -> backend "Calls /api through" "JSON over HTTP"
-                backend -> store "Executes SPARQL 1.1 queries against" "HTTP"
-                backend -> queries "Loads and parameterises saved CQ queries from"
-                backend -> validation "Requests a data-quality report from"
+                frontend -> api "Calls /api through" "JSON over HTTP"
+                api -> entityReads "Delegates search, entity, and neighbourhood reads to"
+                api -> console "Delegates saved and ad-hoc queries to"
+                api -> storeClient "Checks health and fetches the default graph through"
+                api -> validation "Requests a data-quality report from"
+                entityReads -> storeClient "Runs SPARQL SELECTs through"
+                console -> storeClient "Runs SPARQL queries through"
+                console -> queries.binder "Binds saved CQ queries with" "queries.bind_query"
+                storeClient -> store "Executes SPARQL 1.1 queries and Graph Store reads against" "HTTP"
+                devStore -> storeClient "Polls readiness through"
+                devStore -> pipeline.loader "Reuses replace_graph from" "Python import, dev only"
             }
         }
 
@@ -76,6 +89,23 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
         developer -> hrkg.pipeline "Runs the fetch, build, and load commands in"
         developer -> hrkg.validation "Runs offline SHACL checks with"
         developer -> hrkg.store "Explores the graph through the built-in Oxigraph UI in"
+
+        local = deploymentEnvironment "Local development" {
+            workstation = deploymentNode "Developer workstation" "Runs everything on loopback; nothing is exposed to the network." "Linux, macOS, or Windows" {
+                docker = deploymentNode "Docker Compose" "docker-compose.yml; pnpm store:up" "Docker" {
+                    oxigraph = containerInstance hrkg.store
+                    volume = infrastructureNode "oxigraph-data" "Keeps the store across restarts." "Docker named volume"
+                    oxigraph -> volume "Persists to"
+                }
+                python = deploymentNode "Python environment" "uv sync; 127.0.0.1:8000" "Python 3.11+, uvicorn" {
+                    api = containerInstance hrkg.web
+                }
+                vite = deploymentNode "Vite dev server" "pnpm dev; localhost:5173; absent in the single-origin build" "Node 24, Vite 8" {
+                    proxy = infrastructureNode "Dev proxy" "Forwards /api to the backend on :8000." "Vite server.proxy"
+                }
+                vite.proxy -> python.api "Forwards /api to" "HTTP"
+            }
+        }
     }
 
     views {
@@ -95,6 +125,46 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
         }
 
         component hrkg.pipeline "pipeline-components" "Data Pipeline — components." {
+            include *
+            autolayout lr
+        }
+
+        component hrkg.web "web-components" "HR Web Application — components." {
+            include *
+            autolayout lr
+        }
+
+        component hrkg.queries "queries-components" "SPARQL Query Library — components." {
+            include *
+            autolayout lr
+        }
+
+        component hrkg.validation "validation-components" "SHACL Validation — components." {
+            include *
+            autolayout lr
+        }
+
+        dynamic hrkg.web "entity-request" "Entity page: the two requests behind one entity." {
+            hrkg.web.frontend -> hrkg.web.api "GET /api/entity?iri=..."
+            hrkg.web.api -> hrkg.web.entityReads "entity_detail(store, iri)"
+            hrkg.web.entityReads -> hrkg.web.storeClient "select() six times: node, unit, reporting, employments, skills, projects"
+            hrkg.web.storeClient -> hrkg.store "POST /query"
+            hrkg.web.frontend -> hrkg.web.api "GET /api/neighbourhood?iri=... (sent by the graph component)"
+            hrkg.web.api -> hrkg.web.entityReads "neighbourhood(store, iri)"
+            hrkg.web.entityReads -> hrkg.web.storeClient "select() twice: node check, neighbours"
+            hrkg.web.storeClient -> hrkg.store "POST /query"
+            autolayout lr
+        }
+
+        dynamic hrkg.web "quality-request" "Data-quality page: one request re-validates the whole graph." {
+            hrkg.web.frontend -> hrkg.web.api "GET /api/quality?demo=false"
+            hrkg.web.api -> hrkg.web.storeClient "fetch_graph()"
+            hrkg.web.storeClient -> hrkg.store "GET /store?default (Turtle)"
+            hrkg.web.api -> hrkg.validation "validate_graph(graph, demo)"
+            autolayout lr
+        }
+
+        deployment hrkg "Local development" "local-development" "Local development: three processes on loopback." {
             include *
             autolayout lr
         }
