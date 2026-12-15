@@ -4,6 +4,41 @@ Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md)
 
 The schema in [`ontology/hr.ttl`](../ontology/hr.ttl) defines the terms used by the HR knowledge graph. The approved [`ontology spec`](../specs/SPEC-ontology.md) is authoritative; the CQ table below maps its inventory to the fixture in [`ontology/examples/sample.ttl`](../ontology/examples/sample.ttl).
 
+## Schema
+
+Seven classes and fourteen properties, all in the `hr:` namespace. Arrows are object properties and point from the domain to the range. Datatype properties sit inside the class that is their domain.
+
+```mermaid
+classDiagram
+  direction LR
+  class Employee
+  class OrgUnit
+  class Company
+  class Employment {
+    jobTitle : string
+    startDate : date
+    endDate : date
+    isManagerial : boolean
+  }
+  class Position {
+    isKeyPosition : boolean
+  }
+  class Project
+  class Skill
+
+  Employee --> Employee : reportsTo (functional)
+  Employee --> OrgUnit : belongsTo
+  Employee --> Employment : hasEmployment
+  Employment --> Company : atCompany
+  Employment --> Position : hasPosition
+  Employee --> Project : collaboratedOn
+  Project --> Employee : hasLead
+  Employee --> Skill : hasSkill
+  Position --> Skill : requiresSkill
+```
+
+`hr:endDate` is optional, and its absence means the Employment is current. The [validation guide](validation.md) lists the shapes that constrain these terms further, such as exactly one `hr:atCompany` per Employment.
+
 ## CQ-to-term coverage
 
 | CQ | Schema terms | Fixture example |

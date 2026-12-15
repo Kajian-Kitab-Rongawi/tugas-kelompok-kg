@@ -79,7 +79,7 @@ person,personLabel,personLinkedIn,company,companyLabel,companyLinkedIn,startDate
 
 ```sh
 # Setup
-python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+uv sync && source .venv/bin/activate   # or: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 
 # Step 1 — fetch the snapshot on demand (network; never in tests or CI)
 python -m pipeline.fetch_wikidata --limit 2000 --output data/raw/wikidata_linkedin.csv

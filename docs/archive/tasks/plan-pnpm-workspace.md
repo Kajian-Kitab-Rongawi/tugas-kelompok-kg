@@ -1,6 +1,6 @@
 # Implementation Plan: pnpm Workspace & Full-Stack Dev Orchestration
 
-Source spec: [`SPEC-pnpm-workspace.md`](../specs/SPEC-pnpm-workspace.md)
+Source spec: [`SPEC-pnpm-workspace.md`](../../../specs/SPEC-pnpm-workspace.md)
 
 ## Overview
 
