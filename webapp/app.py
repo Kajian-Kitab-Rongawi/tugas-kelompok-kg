@@ -4,6 +4,8 @@ Spec: specs/SPEC-web-app.md. Routes live under ``/api``; the built React app is
 mounted last at ``/`` so it can never shadow an API route.
 """
 
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Request
@@ -32,11 +34,19 @@ from validation import validate_graph
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 STORE_ERRORS = (StoreUnreachable, StoreTimeout, StoreHTTPError, StoreResponseError)
+QUALITY_CACHE_TTL_SECONDS = 60.0
 
 
-def create_app(client: StoreClient | None = None, static_dir: Path | None = None) -> FastAPI:
+def create_app(
+    client: StoreClient | None = None,
+    static_dir: Path | None = None,
+    *,
+    quality_ttl: float = QUALITY_CACHE_TTL_SECONDS,
+    clock: Callable[[], float] = time.monotonic,
+) -> FastAPI:
     """Build the application. Tests pass a fake client and a temporary static directory."""
     store = client or StoreClient()
+    quality_cache: dict[bool, tuple[float, QualityReport]] = {}
     app = FastAPI(
         title="Enterprise HR Knowledge Graph",
         docs_url="/api/docs",
@@ -124,12 +134,14 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
 
     @app.get("/api/quality", response_model=QualityReport)
     def api_quality(demo: bool = False) -> QualityReport:
-        """The SHACL report for the store's default graph.
-
-        The graph is re-fetched and re-validated on every request; caching is a known
-        improvement, not a correctness gap (spec: SPEC-web-app.md).
-        """
-        return validate_graph(store.fetch_graph(), demo=demo)
+        """The SHACL report for the store's default graph, cached for 60 s per demo flag."""
+        now = clock()
+        cached = quality_cache.get(demo)
+        if cached is not None and now - cached[0] < quality_ttl:
+            return cached[1]
+        report = validate_graph(store.fetch_graph(), demo=demo)
+        quality_cache[demo] = (clock(), report)
+        return report
 
     static = static_dir or STATIC_DIR
     if (static / "index.html").is_file():
