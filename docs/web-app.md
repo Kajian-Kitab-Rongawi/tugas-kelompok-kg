@@ -68,7 +68,7 @@ All paths are relative to the same origin. The full response shapes are in the [
 | `POST` | `/api/query` | Free-form SPARQL, read-only (`{"query": "…"}`) |
 | `GET` | `/api/quality?demo=false` | The SHACL report for the store's default graph |
 
-The console is read-only: `/api/query` forwards only to Oxigraph's `/query` endpoint, and `/update` is never called. An update keyword in a free-form query is rejected with `400` before it reaches the store.
+The console is read-only: `/api/query` forwards only to Oxigraph's `/query` endpoint, and `/update` is never called. An update keyword outside strings, comments, and IRIs in a free-form query is rejected with `400` before it reaches the store.
 
 `/api/quality` re-fetches the default graph and reruns pySHACL on every request, which takes roughly 12 s for the 19k-triple graph. Caching is a known improvement (see the spec's Out of Scope table), not a V1 defect.
 
@@ -80,7 +80,7 @@ Every route that needs the store returns a documented status instead of a stack 
 |---|---|---|
 | `503` | Oxigraph refuses the connection | `{"detail": "Oxigraph is not reachable at <url>: … Start it with 'docker compose up -d'."}` |
 | `504` | Oxigraph does not answer within 30 s | `{"detail": "Oxigraph at <url> timed out after 30.0s"}` |
-| `502` | Oxigraph answers non-2xx, or with a body we cannot use | the store's status and message, verbatim |
+| `502` | Oxigraph answers non-2xx, or with a malformed/unusable body (invalid SPARQL JSON or non-Turtle) | the store's status and message, verbatim |
 
 The pages show what the API returns: the message, with its HTTP status, in place of the result.
 

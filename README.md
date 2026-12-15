@@ -21,11 +21,11 @@ Five of the six modules are implemented. Three of their specs are still drafts w
 | `web-app` | [Draft, in review](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
 | `enrichment` | [Draft, not approved](specs/SPEC-enrichment.md) | Not started | None |
 
-The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph behind a pySHACL gate, and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and a data-quality page.
+The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and a data-quality page.
 
 ## Quick start
 
-Everything below runs offline against the committed fixture and snapshot. Only the fetch step, `pnpm install`, and the Oxigraph smoke tests need network or Docker. The web app also requires Node 22.12+ and `pnpm` (10+). The environment is managed with [uv](docs/packaging.md); without it, `pip install -r requirements.txt` still works.
+Everything below runs offline against the committed fixtures. Only the fetch step, `pnpm install`, and the Oxigraph smoke tests need network or Docker. The web app also requires Node 22.12+ and `pnpm` (10+). The environment is managed with [uv](docs/packaging.md); without it, `pip install -r requirements.txt` still works.
 
 ```sh
 # 1. Environment (uv; see docs/packaging.md)
@@ -34,15 +34,16 @@ uv sync && source .venv/bin/activate
 # 2. Offline test suite (no Docker, Oxigraph, or network)
 python -m pytest tests -q
 
-# 3. Build the RDF graph from the snapshot (deterministic)
+# 3. Build the RDF graph from the committed fictional fixture (deterministic)
 python -m pipeline.build_graph \
-    --input data/raw/wikidata_linkedin.csv --output data/generated/hr.ttl --seed 42
+    --input tests/pipeline/fixtures/wikidata_employment.csv \
+    --output data/generated/hr.ttl --seed 42
 
 # 4. Validate the graph against the SHACL shapes
 python -m validation data/generated/hr.ttl
 ```
 
-Refresh the snapshot from Wikidata only when you need new data (network; never in tests or CI):
+To build from real Wikidata data instead, fetch a snapshot first (network; never in tests or CI), then pass `data/raw/wikidata_linkedin.csv` as `--input` to step 3:
 
 ```sh
 python -m pipeline.fetch_wikidata --limit 2000 --output data/raw/wikidata_linkedin.csv

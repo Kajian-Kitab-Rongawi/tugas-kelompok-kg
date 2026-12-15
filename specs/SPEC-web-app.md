@@ -76,7 +76,8 @@ specs/
 webapp/
   __init__.py
   app.py                           → FastAPI app: routes, static mount, dependency wiring
-  graph.py                         → OxigraphClient (SPARQL over HTTP, Graph Store fetch)
+  models.py                        → TypedDict response models for the OpenAPI contract
+  graph.py                         → StoreClient (SPARQL over HTTP, Graph Store fetch)
   entity.py                        → SPARQL for search, entity view, neighbourhood
   catalogue.py                     → Curated metadata for the six saved CQ queries
   dev_store.py                     → Oxigraph readiness and auto-load for pnpm dev
@@ -98,7 +99,7 @@ frontend/
     components/Timeline.tsx
 tests/
   webapp/
-    conftest.py                    → FakeGraphClient over an rdflib fixture
+    conftest.py                    → FakeStore over an rdflib fixture
     fixtures/graph.ttl             → Hand-authored fictional graph with QID-style IRIs
     test_search.py
     test_entity.py
@@ -106,12 +107,13 @@ tests/
     test_console.py
     test_quality.py
     test_catalogue.py
+    test_openapi.py                → Concrete response schemas in /api/openapi.json
     test_live.py                   → Optional, skipped without HR_OXIGRAPH_ENDPOINT
 ```
 
 ## API contract
 
-The backend responses are the frontend contract. Paths below are relative to the same origin.
+The backend responses are the frontend contract. The route response shapes are declared as `TypedDict` models in `webapp/models.py` and exposed by `/api/openapi.json`. Paths below are relative to the same origin.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -186,11 +188,12 @@ English identifiers, type hints on every Python function, no `Any` in the TypeSc
 
 ```python
 # webapp/entity.py
-async def entity(client: GraphClient, iri: str) -> dict:
-    """Return every value the entity page renders for ``iri``."""
-    rows = await client.select(_ENTITY_QUERY, iri=iri)
-    if not rows:
-        raise LookupError(iri)
+def entity_detail(client, iri: str) -> dict:
+    """Return everything the entity page renders for ``iri``."""
+    subject = validate_iri(iri).n3()
+    node_rows = client.select(_NODE.substitute(iri=subject))["rows"]
+    if not node_rows:
+        raise EntityNotFound(iri)
     ...
 ```
 
@@ -204,7 +207,7 @@ export function Timeline({ employments }: { employments: Employment[] }) {
 
 ## Testing Strategy
 
-`pytest` and `httpx`'s `TestClient`, entirely offline. `tests/webapp/conftest.py` defines a `FakeGraphClient` that answers the backend's SPARQL with rdflib over `tests/webapp/fixtures/graph.ttl`, and the app's client dependency is overridden to return it. No Docker, no Oxigraph, no network.
+`pytest` and `httpx2`'s `TestClient`, entirely offline. `tests/webapp/conftest.py` defines a `FakeStore` that answers the backend's SPARQL with rdflib over `tests/webapp/fixtures/graph.ttl`, and the app's client dependency is overridden to return it. No Docker, no Oxigraph, no network.
 
 The fixture is fictional and uses only ontology terms: one employee with two employments at different companies (one ongoing), a skill, a project they lead, a manager two levels up, and a second employee with no manager, skills, or projects. Employee and company IRIs are QID-shaped so the Wikidata badge is exercised; one node without a QID proves the `null` case.
 
@@ -262,7 +265,7 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 | CQ1-CQ5 dashboard panels | The console already runs them with parameters; dashboards would duplicate the formats of five different result sets. Trigger: a manager needs one page of answers without typing. |
 | Mobile-native layout and i18n | Responsive down to 320 px only. |
 | Deployment (reverse proxy, TLS, container) | A local course demo. Trigger: the app must be reachable by the team. |
-| Caching the data-quality report | `/api/quality` re-fetches the default graph and reruns pySHACL on every request. This is a known improvement, not a V1 defect: the fetch is local and the graph is about 10k triples. Trigger: the graph passes ~50k triples, or the page feels slow to a user. A TTL cache keyed by `demo` would be the first step. |
+| Caching the data-quality report | `/api/quality` re-fetches the default graph and reruns pySHACL on every request. This is a known improvement, not a V1 defect: the fetch is local and the graph is about 19k triples (19,167 measured on the 2026-12-09 snapshot). Trigger: the graph passes ~50k triples, or the page feels slow to a user. A TTL cache keyed by `demo` would be the first step. |
 
 ## Open Questions
 
