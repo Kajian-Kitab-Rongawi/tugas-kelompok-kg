@@ -52,7 +52,7 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 | `pnpm build` | `pnpm --filter hr-web-app build` | Type-check and build frontend into `webapp/static/` |
 | `pnpm typecheck` | `pnpm --filter hr-web-app typecheck` | Run `tsc --noEmit` in `frontend/` |
 
-`pnpm store:load` relies on `pipeline.load_graph`'s default endpoint (`http://localhost:7878/store?default`) and no longer passes `--endpoint`, so the command is not broken by literal single quotes on Windows `cmd.exe`.
+`pnpm store:load` passes no `--endpoint`: `pipeline.load_graph` reads `HR_OXIGRAPH_ENDPOINT` when set, converts it to a `/store?default` Graph Store URL, and otherwise falls back to its default endpoint (`http://localhost:7878/store?default`). Dropping the literal single-quoted argument also keeps the command working on Windows `cmd.exe`.
 
 ### Process & Oxigraph lifecycle in `pnpm dev`
 

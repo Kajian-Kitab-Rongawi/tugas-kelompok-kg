@@ -170,6 +170,8 @@ python -m pipeline.load_graph --input data/generated/hr.ttl --endpoint 'http://l
 
 The loader must replace the default graph rather than append triples by sending HTTP `PUT` with `Content-Type: text/turtle` to the Oxigraph Graph Store Protocol endpoint. Rerunning it must not duplicate data or leave stale triples. The Compose port must be published only on host loopback. The raw snapshot (`data/raw/`) and generated graph (`data/generated/`) are local and ignored.
 
+The loader's endpoint precedence is: an explicit `--endpoint` wins; otherwise `HR_OXIGRAPH_ENDPOINT` (the store's `/query` URL, the same variable `webapp.graph.StoreClient` uses) is converted by keeping its scheme and host and setting the path to `/store` and the query to `default`; otherwise `DEFAULT_ENDPOINT`. An unset or empty variable means the default. `main()` reads the variable at call time and `--endpoint` defaults to `None`, so importing the module never depends on the environment. This amendment was approved by the repo owner on 2026-12-15.
+
 ## Project Structure
 
 ```text
@@ -272,4 +274,4 @@ No reasoner or network access is used by the automated tests; pySHACL runs offli
 
 ## AI Usage
 
-Generative AI assisted with the Wikidata source research, property mapping, and this revision of the specification. The project team approves the source contract and the synthetic/real data split before implementation.
+Generative AI assisted with the Wikidata source research, property mapping, this revision of the specification, and the 2026-12-15 loader endpoint amendment. The project team approves the source contract and the synthetic/real data split before implementation.

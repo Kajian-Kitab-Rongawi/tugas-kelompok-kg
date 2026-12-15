@@ -113,6 +113,52 @@ def test_cli_loads_the_input(monkeypatch, tmp_path):
     assert calls[0].get_method() == "PUT"
 
 
+def test_cli_reads_the_endpoint_from_the_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("HR_OXIGRAPH_ENDPOINT", "http://127.0.0.1:7878/query")
+    calls = patch_urlopen(monkeypatch, FakeResponse())
+
+    assert main(["--input", str(write_turtle(tmp_path))]) == 0
+
+    assert calls[0].full_url == "http://127.0.0.1:7878/store?default"
+
+
+def test_cli_flag_wins_over_the_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("HR_OXIGRAPH_ENDPOINT", "http://127.0.0.1:7878/query")
+    calls = patch_urlopen(monkeypatch, FakeResponse())
+    endpoint = "http://127.0.0.1:9999/store?default"
+
+    assert main(["--input", str(write_turtle(tmp_path)), "--endpoint", endpoint]) == 0
+
+    assert calls[0].full_url == endpoint
+
+
+def test_cli_uses_the_default_when_the_environment_is_unset(monkeypatch, tmp_path):
+    monkeypatch.delenv("HR_OXIGRAPH_ENDPOINT", raising=False)
+    calls = patch_urlopen(monkeypatch, FakeResponse())
+
+    assert main(["--input", str(write_turtle(tmp_path))]) == 0
+
+    assert calls[0].full_url == DEFAULT_ENDPOINT
+
+
+def test_cli_uses_the_default_when_the_environment_is_empty(monkeypatch, tmp_path):
+    monkeypatch.setenv("HR_OXIGRAPH_ENDPOINT", "")
+    calls = patch_urlopen(monkeypatch, FakeResponse())
+
+    assert main(["--input", str(write_turtle(tmp_path))]) == 0
+
+    assert calls[0].full_url == DEFAULT_ENDPOINT
+
+
+def test_cli_keeps_the_environment_port(monkeypatch, tmp_path):
+    monkeypatch.setenv("HR_OXIGRAPH_ENDPOINT", "http://127.0.0.1:9999/query")
+    calls = patch_urlopen(monkeypatch, FakeResponse())
+
+    assert main(["--input", str(write_turtle(tmp_path))]) == 0
+
+    assert calls[0].full_url == "http://127.0.0.1:9999/store?default"
+
+
 def test_cli_rejects_a_missing_input(monkeypatch, tmp_path):
     calls = patch_urlopen(monkeypatch, FakeResponse())
 
