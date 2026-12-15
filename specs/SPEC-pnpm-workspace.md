@@ -48,14 +48,16 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 | `pnpm dev:frontend` | `pnpm --filter hr-web-app dev` | Spin up only the Vite dev server |
 | `pnpm store:up` | `docker compose up -d` | Start Oxigraph only |
 | `pnpm store:down` | `docker compose down` | Stop Oxigraph |
-| `pnpm store:load` | `uv run python -m pipeline.load_graph --input data/generated/hr.ttl --endpoint 'http://localhost:7878/store?default'` | Load/replace default graph in local Oxigraph |
+| `pnpm store:load` | `uv run python -m pipeline.load_graph --input data/generated/hr.ttl` | Load/replace default graph in local Oxigraph |
 | `pnpm build` | `pnpm --filter hr-web-app build` | Type-check and build frontend into `webapp/static/` |
 | `pnpm typecheck` | `pnpm --filter hr-web-app typecheck` | Run `tsc --noEmit` in `frontend/` |
+
+`pnpm store:load` relies on `pipeline.load_graph`'s default endpoint (`http://localhost:7878/store?default`) and no longer passes `--endpoint`, so the command is not broken by literal single quotes on Windows `cmd.exe`.
 
 ### Process & Oxigraph lifecycle in `pnpm dev`
 
 1. Oxigraph is started via `docker compose up -d` (idempotent if already running). Oxigraph stays running in Docker when `pnpm dev` exits (`Ctrl+C`), matching standard `docker compose up -d` workflow; `pnpm store:down` stops it explicitly.
-2. `uv run python -m webapp.dev_store` polls `HR_OXIGRAPH_ENDPOINT` (default `http://127.0.0.1:7878/query`) with `ASK { ?s ?p ?o }` until Oxigraph responds (bounded wait, default 15 s).
+2. `uv run python -m webapp.dev_store` polls `HR_OXIGRAPH_ENDPOINT` (default `http://127.0.0.1:7878/query`) with `ASK { ?s ?p ?o }` until Oxigraph responds (bounded wait, default 15 s). It fails fast on 4xx store responses instead of waiting out the timeout, and retries `ValueError` (such as non-JSON bodies while Oxigraph boots) along with the other transient startup errors.
    - If the store already contains triples (`boolean == true`), it skips loading.
    - If the store is empty (`boolean == false`) and `data/generated/hr.ttl` exists, it calls `pipeline.load_graph.replace_graph` against `store_url(endpoint)`.
    - If the store is empty and `data/generated/hr.ttl` is missing, it prints a reminder showing the `pipeline.build_graph` + `pnpm store:load` commands and exits `0` so dev servers still start (the UI surfaces the empty state cleanly).
@@ -70,6 +72,7 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 ## Dependencies & Tooling
 
 - **Package manager:** `pnpm` (`10.x`, local installation verified at `10.32.1`) with Node 24 (`v24.12.0`).
+- **Node engine:** root `package.json` declares `engines.node` as `>=22.12` (`concurrently@10.1.0` requires Node 22+; verified with Node 24).
 - **Approved new root `devDependency`:** `concurrently@10.1.0` (pinned exact version in root `package.json`, approved on 2026-12-10).
 - **Existing frontend packages:** Unchanged (`react@19.3.1`, `react-dom@19.3.1`, `vite@8.4.2`, `@vitejs/plugin-react@6.3.1`, `typescript@7.0.2`, `@types/react@19.3.3`, `@types/react-dom@19.3.0`).
 

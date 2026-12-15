@@ -4,7 +4,7 @@ Status: **Draft — pending team review.** The frontend stack was approved on 20
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
-Related: [project guide](../README.md) · [query guide](../docs/queries.md) · [validation guide](../docs/validation.md).
+Related: [project guide](../README.md) · [query guide](../docs/queries.md) · [validation guide](../docs/validation.md) · [pnpm workspace spec](SPEC-pnpm-workspace.md).
 
 ## Objective
 
@@ -33,7 +33,7 @@ It covers the four Stream 1 requirements assigned to this module by the [capabil
 - Test-only: `httpx2==2.18.1`, required by `fastapi.testclient`. Starlette 1.10 deprecated the plain `httpx` client, so this is the supported package. No other test dependency.
 - Reused as-is: `rdflib==7.6.0`, `pyshacl==0.40.2`, `queries.bind_query`, `validation.validate_graph`. Standard library for HTTP to Oxigraph (`urllib.request`).
 - Frontend: `react@19.3.1`, `react-dom@19.3.1`, `vite@8.4.2`, `@vitejs/plugin-react@6.3.1`, `typescript@7.0.2`, `@types/react@19.3.3`, `@types/react-dom@19.3.0`. No runtime dependency beyond React.
-- Node 24 (Vite 8 requires Node 20.19+ or 22.12+) and pnpm 10+ for the workspace.
+- Node 24 (Vite 8 requires Node 20.19+ or 22.12+) and pnpm 10+ for the workspace. The workspace tooling (`pnpm`, `concurrently`) is governed by the [pnpm workspace spec](SPEC-pnpm-workspace.md).
 
 Nothing here changes an existing module. `ontology/examples/sample.ttl`, `tests/queries/`, and `queries/*.rq` are read-only.
 
