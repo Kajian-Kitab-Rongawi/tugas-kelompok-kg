@@ -9,6 +9,7 @@ dependencies = [
     "fastapi==0.166.0",
     "uvicorn==0.56.0",
     "pyshacl==0.40.2",
+    "typing-extensions==4.16.0",
 ]
 
 [dependency-groups]
