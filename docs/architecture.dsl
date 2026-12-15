@@ -11,7 +11,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
         dataSteward = person "HR Data Steward" "Checks the graph for data-quality problems and decides how to resolve them."
         developer = person "Developer" "Builds and runs the pipeline, the query library, and the validation module."
 
-        wikidata = softwareSystem "Wikidata" "Open public knowledge graph, CC0 1.0. The employment snapshot is queried on demand through the Wikidata Query Service; Skill enrichment is a later, cached lookup." {
+        wikidata = softwareSystem "Wikidata" "Open public knowledge graph, CC0 1.0. The employment snapshot is queried on demand through the Wikidata Query Service; Skill enrichment uses a committed offline cache refreshed on demand." {
             tags "External System" "Data Source"
         }
 
@@ -56,14 +56,13 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
                 shapes -> ontology "Constrains the terms declared in"
             }
 
-            enrichment = container "Skill Enrichment (approved, not implemented)" "Approved spec, no code yet. Links the hr:Skill instances to Wikidata items from a committed offline cache and writes a second Turtle file, so the pipeline's byte-identical output stays intact; the network is used only by an explicit refresh command." "Python, urllib" {
-                tags "Planned"
+            enrichment = container "Skill Enrichment" "Links the hr:Skill instances to Wikidata items with owl:sameAs and copies rdfs:comment descriptions; reads a committed offline cache and writes a second Turtle file, so the pipeline's byte-identical output stays intact. The network is used only by an explicit refresh command." "Python, urllib" {
                 enrichment -> pipeline "Reads the generated hr.ttl from"
                 enrichment -> wikidata "Refreshes cached skill attributes from" "explicit refresh only"
             }
 
             web = container "HR Web Application" "Entity search and entity view with career timeline, skills, reporting chain, and neighbourhood graph; a read-only SPARQL console with the six CQ queries; and a data-quality page." "FastAPI, React 19, Vite 8, TypeScript" {
-                api = component "API Routes" "Exposes eight endpoints under /api, maps store failures to 503, 504, and 502, rejects update keywords in ad-hoc queries, and mounts the built UI last so it cannot shadow an API route." "Python, FastAPI, uvicorn"
+                api = component "API Routes" "Exposes eight endpoints under /api, maps store failures to 503, 504, and 502, rejects update keywords in ad-hoc queries, caches quality reports for 60 s per demo flag, and mounts the built UI last so it cannot shadow an API route." "Python, FastAPI, uvicorn"
                 entityReads = component "Entity Reads" "Label search, entity detail, and the depth-1 neighbourhood. Every IRI is checked against the HR namespace before it reaches a query." "Python, SPARQL"
                 console = component "Query Console Service" "Typed parameter metadata for the six saved queries, the update-keyword guard, and classification of the store's answer by Content-Type." "Python"
                 storeClient = component "Store Client" "The only code that opens a connection to Oxigraph: SPARQL over POST /query and a Graph Store GET. It never calls /update." "Python, urllib"
@@ -156,7 +155,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
             autolayout lr
         }
 
-        dynamic hrkg.web "quality-request" "Data-quality page: one request re-validates the whole graph." {
+        dynamic hrkg.web "quality-request" "Data-quality page: the report is cached for 60 s per demo flag; a cache miss re-validates the whole graph." {
             hrkg.web.frontend -> hrkg.web.api "GET /api/quality?demo=false"
             hrkg.web.api -> hrkg.web.storeClient "fetch_graph()"
             hrkg.web.storeClient -> hrkg.store "GET /store?default (Turtle)"

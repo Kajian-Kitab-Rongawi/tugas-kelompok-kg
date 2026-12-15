@@ -19,7 +19,7 @@ graph LR
     style 2 fill:#08427b,stroke:#052e56,color:#ffffff
     3["<div style='font-weight: bold'>Developer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Builds and runs the pipeline,<br />the query library, and the<br />validation module.</div>"]
     style 3 fill:#08427b,stroke:#052e56,color:#ffffff
-    4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment is<br />a later, cached lookup.</div>"]
+    4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment<br />uses a committed offline<br />cache refreshed on demand.</div>"]
     style 4 fill:#8c8c8c,stroke:#626262,color:#ffffff
     5["<div style='font-weight: bold'>Enterprise HR Knowledge Graph</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>RDF graph of organizational<br />structure, employment<br />history, projects, and<br />skills, queried with SPARQL<br />to answer five competency<br />questions.</div>"]
     style 5 fill:#1168bd,stroke:#0b4884,color:#ffffff
@@ -49,7 +49,7 @@ graph LR
     style 2 fill:#08427b,stroke:#052e56,color:#ffffff
     3["<div style='font-weight: bold'>Developer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Builds and runs the pipeline,<br />the query library, and the<br />validation module.</div>"]
     style 3 fill:#08427b,stroke:#052e56,color:#ffffff
-    4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment is<br />a later, cached lookup.</div>"]
+    4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment<br />uses a committed offline<br />cache refreshed on demand.</div>"]
     style 4 fill:#8c8c8c,stroke:#626262,color:#ffffff
     5["<div style='font-weight: bold'>Enterprise HR Knowledge Graph</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>RDF graph of organizational<br />structure, employment<br />history, projects, and<br />skills, queried with SPARQL<br />to answer five competency<br />questions.</div>"]
     style 5 fill:#1168bd,stroke:#0b4884,color:#ffffff
@@ -79,7 +79,7 @@ graph LR
     style 2 fill:#08427b,stroke:#052e56,color:#ffffff
     3["<div style='font-weight: bold'>Developer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Builds and runs the pipeline,<br />the query library, and the<br />validation module.</div>"]
     style 3 fill:#08427b,stroke:#052e56,color:#ffffff
-    4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment is<br />a later, cached lookup.</div>"]
+    4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment<br />uses a committed offline<br />cache refreshed on demand.</div>"]
     style 4 fill:#8c8c8c,stroke:#626262,color:#ffffff
 
     subgraph 5 ["Enterprise HR Knowledge Graph"]
@@ -89,7 +89,7 @@ graph LR
       style 23 fill:#438dd5,stroke:#2e6295,color:#ffffff
       29["<div style='font-weight: bold'>SHACL Validation</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, pySHACL 0.40.2]</div><div style='font-size: 80%; margin-top:10px'>Checks the graph against ten<br />data-quality shapes and<br />returns a stable JSON report<br />for the UI.</div>"]
       style 29 fill:#438dd5,stroke:#2e6295,color:#ffffff
-      37["<div style='font-weight: bold'>Skill Enrichment (approved, not implemented)</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Approved spec, no code yet.<br />Links the hr:Skill instances<br />to Wikidata items from a<br />committed offline cache and<br />writes a second Turtle file,<br />so the pipeline's<br />byte-identical output stays<br />intact; the network is used<br />only by an explicit refresh<br />command.</div>"]
+      37["<div style='font-weight: bold'>Skill Enrichment</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Links the hr:Skill instances<br />to Wikidata items with<br />owl:sameAs and copies<br />rdfs:comment descriptions;<br />reads a committed offline<br />cache and writes a second<br />Turtle file, so the<br />pipeline's byte-identical<br />output stays intact. The<br />network is used only by an<br />explicit refresh command.</div>"]
       style 37 fill:#438dd5,stroke:#2e6295,color:#ffffff
       40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
       style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
@@ -132,7 +132,7 @@ graph LR
   subgraph diagram ["Component View: Enterprise HR Knowledge Graph - Data Pipeline"]
     style diagram fill:#ffffff,stroke:#ffffff
 
-    4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment is<br />a later, cached lookup.</div>"]
+    4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment<br />uses a committed offline<br />cache refreshed on demand.</div>"]
     style 4 fill:#8c8c8c,stroke:#626262,color:#ffffff
 
     subgraph 5 ["Enterprise HR Knowledge Graph"]
@@ -188,7 +188,7 @@ graph LR
       subgraph 40 ["HR Web Application"]
         style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, and mounts the built UI<br />last so it cannot shadow an<br />API route.</div>"]
         style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
         42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
         style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
@@ -317,7 +317,7 @@ graph LR
       subgraph 40 ["HR Web Application"]
         style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, and mounts the built UI<br />last so it cannot shadow an<br />API route.</div>"]
         style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
         42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
         style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
@@ -363,7 +363,7 @@ graph LR
       subgraph 40 ["HR Web Application"]
         style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, and mounts the built<br />UI last so it cannot shadow<br />an API route.</div>"]
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, and mounts the built UI<br />last so it cannot shadow an<br />API route.</div>"]
         style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
         44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
         style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000

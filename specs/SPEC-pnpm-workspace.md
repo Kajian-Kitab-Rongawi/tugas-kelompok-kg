@@ -1,6 +1,6 @@
 # Spec Delta: pnpm Workspace & Full-Stack Dev Orchestration
 
-Status: **Implemented — 2026-12-10; CI frontend gate approved 2026-12-15.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists.
+Status: **Implemented — 2026-12-10; CI frontend gate implemented 2026-12-15.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists.
 
 Base specs & docs: [web-app spec](SPEC-web-app.md) · [web-app guide](../docs/web-app.md) · [packaging guide](../docs/packaging.md) · [project guide](../README.md)
 
@@ -91,7 +91,7 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 5. `pnpm typecheck` and `pnpm build` pass and output to `webapp/static/`.
 6. `uv run --frozen pytest tests -q` passes offline (existing suite + new `tests/webapp/test_dev_store.py`; no Docker or network required).
 7. Unchanged: `pyproject.toml`, `uv.lock`, Python module paths, and `AGENTS.md` build order. `node_modules/` and `webapp/static/` remain git-ignored; `frontend/package-lock.json` is removed and replaced by `pnpm-lock.yaml`.
-8. CI runs a Node 24 frontend job with `pnpm install --frozen-lockfile`, `pnpm typecheck`, and `pnpm build`; the existing Python test steps stay.
+8. CI runs a Node 24 frontend job with `pnpm install --frozen-lockfile`, `pnpm typecheck`, and `pnpm build`; the existing Python test steps stay. **Met (2026-12-15):** `.github/workflows/ci.yml` adds the `frontend` job; `actionlint` and local `pnpm typecheck`/`pnpm build` pass.
 
 ## Boundaries
 

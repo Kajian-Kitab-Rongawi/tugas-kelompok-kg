@@ -1,6 +1,6 @@
 # Architecture
 
-Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [C4 diagrams](c4/README.md) · [Ontology guide](ontology.md) · [Web-app guide](web-app.md)
+Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [C4 diagrams](c4/README.md) · [Ontology guide](ontology.md) · [Enrichment guide](enrichment.md) · [Web-app guide](web-app.md)
 
 This page explains how the Enterprise HR Knowledge Graph fits together and why it is built this way. It is for a developer who is new to the repository and wants the whole picture before opening code. The commands live in the [README](../README.md) and in each module guide; the structure lives in the [C4 diagrams](c4/README.md), generated from [`architecture.dsl`](architecture.dsl).
 
@@ -14,13 +14,16 @@ The project models people, employment history, projects, and skills as RDF and a
 flowchart LR
   WD[(Wikidata)] -->|fetch, on demand| CSV["data/raw/wikidata_linkedin.csv<br/>ignored snapshot"]
   CSV -->|"normalize and build, seed 42<br/>(SHACL checked in tests)"| TTL["data/generated/hr.ttl<br/>sorted Turtle, ignored"]
+  WD -->|"refresh, on demand"| CACHE["enrichment/cache/wikidata_skills.csv<br/>tracked"]
+  TTL -->|"offline enrich"| ENR["data/generated/hr-enriched.ttl<br/>sorted Turtle, ignored"]
+  CACHE --> ENR
   TTL -->|"replace default graph<br/>PUT /store?default"| OX[("Oxigraph<br/>127.0.0.1:7878")]
   OX -->|"SPARQL POST /query<br/>GET /store?default"| API["FastAPI<br/>127.0.0.1:8000"]
   API --> UI[React application]
   API --> SH[SHACL validation]
 ```
 
-Only the fetch step touches the network, and only when someone runs it. Everything after it runs offline from the snapshot, which is why the build is deterministic and the same input gives byte-identical Turtle. Neither the snapshot nor the generated graph is committed.
+Only the fetch and enrichment refresh commands touch the network, and only when someone runs them. Everything else runs offline, which is why the build and enrichment are deterministic and the same input gives byte-identical Turtle. Neither the snapshot nor the generated graphs are committed.
 
 ## The modules
 
@@ -31,9 +34,9 @@ Only the fetch step touches the network, and only when someone runs it. Everythi
 | queries | `queries/*.rq` | Six saved queries for CQ1 to CQ5, with a binder that fills in typed parameters. |
 | shacl-validation | `validation/`, `shapes/` | Ten shapes and a stable JSON report. |
 | web-app | `webapp/`, `frontend/` | The API and the browser application. |
-| enrichment | none | Approved spec; no code yet. It will link the three synthetic skills to Wikidata items and write a second Turtle file. |
+| enrichment | `enrichment/` | Links the three synthetic skills to Wikidata items with `owl:sameAs` and `rdfs:comment`, writing a second Turtle file. |
 
-The build order is ontology, data-pipeline, then queries, shacl-validation, and web-app. The [capability map](../specs/CAPABILITY-MAP.md) records the dependencies, and each module has a spec in [`specs/`](../specs/).
+The build order is ontology, data-pipeline, then queries, enrichment, shacl-validation, and web-app. The [capability map](../specs/CAPABILITY-MAP.md) records the dependencies, and each module has a spec in [`specs/`](../specs/).
 
 ## Design decisions
 
@@ -71,7 +74,7 @@ The single-origin build drops Vite. `pnpm build` writes the bundle into `webapp/
 
 The entity page sends two requests. The page itself calls `/api/entity`, and the neighbourhood graph component calls `/api/neighbourhood` on its own. Each route validates the IRI against the HR namespace, builds a query from a template, and sends it through the store client. The entity route runs six SELECT queries and the neighbourhood route runs two. The [request-flow diagram](c4/README.md#request-flow-entity-page) shows the steps.
 
-The data-quality page is the expensive one. `/api/quality` fetches the whole default graph through the Graph Store Protocol and runs pySHACL over it on every request, which takes about 12 seconds on the current 19,000-triple graph. Caching is a known improvement that the web-app spec defers.
+The data-quality page is the expensive one. `/api/quality` fetches the whole default graph through the Graph Store Protocol and runs pySHACL over it on a cache miss, which takes about 12 seconds on the current 19,000-triple graph. Successful reports are cached in-process for 60 seconds per `demo` flag; errors are not cached.
 
 ## Boundaries that hold the design together
 
@@ -79,7 +82,7 @@ The data-quality page is the expensive one. `/api/quality` fetches the whole def
 - Every IRI that enters a query matches `^https://example\.org/hr#[A-Za-z0-9_.-]+$` and is serialised as a `URIRef`, never spliced in as raw text.
 - The demo violations in `shapes/demo-violations.ttl` are added to an in-memory copy of the graph. They never reach a file or the store.
 - Tests run without network, Docker, or Oxigraph. The web-app tests answer SPARQL with rdflib over a fictional fixture. The optional live checks need a running store and are skipped otherwise.
-- CI runs the ontology, pipeline, queries, validation, and web-app suites on every pull request and every push to `main`.
+- CI runs the ontology, pipeline, enrichment, queries, validation, and web-app suites plus the frontend typecheck/build job on every pull request and every push to `main`.
 
 ## Where to go next
 

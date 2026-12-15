@@ -29,6 +29,14 @@ class GraphStore:
         return self.graph
 
 
+class FakeClock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
 @pytest.fixture(scope="module")
 def people() -> Graph:
     return Graph().parse(FIXTURE, format="turtle")
@@ -66,13 +74,75 @@ def test_demo_never_writes_to_the_store(people):
     assert store.fetches == 1
 
 
-def test_the_graph_is_refetched_every_request(people):
+def test_the_report_is_cached_within_the_ttl(people):
     store = GraphStore(people)
-    client = TestClient(create_app(store))
+    clock = FakeClock()
+    client = TestClient(create_app(store, clock=clock))
+
+    first = client.get("/api/quality").json()
+    clock.now = 59.9
+    second = client.get("/api/quality").json()
+
+    assert first == second
+    assert store.fetches == 1
+
+
+def test_the_report_is_refetched_after_the_ttl(people):
+    store = GraphStore(people)
+    clock = FakeClock()
+    client = TestClient(create_app(store, clock=clock))
 
     client.get("/api/quality")
+    clock.now = 60.0
     client.get("/api/quality")
 
+    assert store.fetches == 2
+
+
+def test_the_ttl_can_be_overridden_for_tests(people):
+    store = GraphStore(people)
+    clock = FakeClock()
+    client = TestClient(create_app(store, quality_ttl=5.0, clock=clock))
+
+    client.get("/api/quality")
+    clock.now = 4.9
+    client.get("/api/quality")
+    assert store.fetches == 1
+
+    clock.now = 5.0
+    client.get("/api/quality")
+    assert store.fetches == 2
+
+
+def test_demo_and_live_caches_are_independent(people):
+    store = GraphStore(people)
+    clock = FakeClock()
+    client = TestClient(create_app(store, clock=clock))
+
+    live = client.get("/api/quality").json()
+    demo = client.get("/api/quality", params={"demo": "true"}).json()
+    cached_live = client.get("/api/quality").json()
+    cached_demo = client.get("/api/quality", params={"demo": "true"}).json()
+
+    assert live["conforms"] is True
+    assert demo["conforms"] is False
+    assert cached_live == live
+    assert cached_demo == demo
+    assert store.fetches == 2
+
+
+def test_errors_are_not_cached(people):
+    store = GraphStore(error=StoreUnreachable("Oxigraph is not reachable at http://x"))
+    clock = FakeClock()
+    client = TestClient(create_app(store, clock=clock), raise_server_exceptions=False)
+
+    first = client.get("/api/quality")
+    store.error = None
+    store.graph = people
+    second = client.get("/api/quality")
+
+    assert first.status_code == 503
+    assert second.status_code == 200
     assert store.fetches == 2
 
 

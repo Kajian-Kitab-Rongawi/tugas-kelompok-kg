@@ -13,7 +13,7 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 | Plans | [`docs/archive/tasks/`](docs/archive/tasks/) holds the completed ontology, data-pipeline, pnpm-workspace, web-app, and audit-fix plans; active plans live in `tasks/` and are archived when done. |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
-All six module specs are approved; [`specs/SPEC-enrichment.md`](specs/SPEC-enrichment.md) has no code yet. `tasks/todo.md` is a local ignored checklist, not shared documentation.
+All six module specs are approved and all six modules are implemented. `tasks/todo.md` is a local ignored checklist, not shared documentation.
 
 ## Build order
 
