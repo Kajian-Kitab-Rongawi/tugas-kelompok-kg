@@ -27,7 +27,7 @@ Every shape targets instances by `rdf:type`, so the data must type its nodes exp
 
 ## Running it
 
-From the repository root, after `pip install -r requirements.txt`:
+From the repository root, after `uv sync` and `source .venv/bin/activate` (see the [packaging guide](packaging.md)):
 
 ```sh
 # Validate a Turtle file (for example the pipeline output)
