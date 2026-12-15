@@ -29,6 +29,7 @@ STORE_RETRY_ERRORS = (
     StoreHTTPError,
     http.client.HTTPException,
     OSError,
+    ValueError,
 )
 
 
@@ -45,6 +46,12 @@ def _wait_until_ready(
         try:
             result = client.select("ASK { ?s ?p ?o }")
             return bool(result.get("boolean"))
+        except StoreHTTPError as exc:
+            if 400 <= exc.status < 500:
+                raise
+            if monotonic() >= deadline:
+                raise
+            sleep(poll_interval)
         except STORE_RETRY_ERRORS:
             if monotonic() >= deadline:
                 raise
@@ -74,6 +81,7 @@ def ensure_store(
 def main(
     argv: list[str] | None = None,
     client: StoreClient | None = None,
+    loader: Callable[[Path, str], None] = replace_graph,
     sleep: Callable[[float], None] = time.sleep,
     monotonic: Callable[[], float] = time.monotonic,
 ) -> int:
@@ -99,6 +107,7 @@ def main(
         status = ensure_store(
             client=client,
             turtle_path=args.input,
+            loader=loader,
             timeout_seconds=args.timeout,
             sleep=sleep,
             monotonic=monotonic,
