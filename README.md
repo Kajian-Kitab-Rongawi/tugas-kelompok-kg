@@ -5,8 +5,23 @@ A Knowledge Graph course project that models organizational structure, employmen
 ## Start here
 
 - **Coding agents:** read [AGENTS.md](AGENTS.md) for project rules and the current work gate.
+- **How it fits together:** read the [architecture](docs/architecture.md) and browse the [C4 diagrams](docs/c4/README.md).
 - **Project structure and build order:** see the [capability map](specs/CAPABILITY-MAP.md).
-- **Current handoff:** five of the six modules are implemented — `ontology`, `data-pipeline`, `queries`, `shacl-validation`, and `web-app`; `enrichment` has no spec yet. The [data-pipeline spec](specs/SPEC-data-pipeline.md) is approved and its implementation is complete: an on-demand Wikidata fetcher, an offline validator/normalizer, a deterministic RDF builder with a pySHACL gate, and a local Oxigraph loader. See the [data-pipeline guide](docs/data-pipeline.md). The [queries spec](specs/SPEC-queries.md) is drafted and in review; its CQ1-CQ5 queries are implemented and tested against a fixture. The capability map's Stream 1 amendment is approved. The [SHACL validation spec](specs/SPEC-shacl-validation.md) is drafted and in review; its shapes, validation command, and demo graph are implemented and tested. The [web-app spec](specs/SPEC-web-app.md) is drafted and in review, and its implementation is complete: a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and the data-quality page. See the [web-app guide](docs/web-app.md). The `enrichment` spec is next.
+
+## Status
+
+Five of the six modules are implemented. Three of their specs are still drafts waiting for team review, and `enrichment` has a draft spec but no code. The capability map's Stream 1 amendment is approved.
+
+| Module | Spec | Code | Guide |
+|---|---|---|---|
+| `ontology` | [Approved](specs/SPEC-ontology.md) | Implemented | [Ontology](docs/ontology.md) |
+| `data-pipeline` | [Approved](specs/SPEC-data-pipeline.md) | Implemented | [Data pipeline](docs/data-pipeline.md) |
+| `queries` | [Draft, in review](specs/SPEC-queries.md) | Implemented | [Queries](docs/queries.md) |
+| `shacl-validation` | [Draft, in review](specs/SPEC-shacl-validation.md) | Implemented | [Validation](docs/validation.md) |
+| `web-app` | [Draft, in review](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
+| `enrichment` | [Draft, not approved](specs/SPEC-enrichment.md) | Not started | None |
+
+The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph behind a pySHACL gate, and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and a data-quality page.
 
 ## Quick start
 
@@ -66,13 +81,16 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 |---|---|
 | [Agent instructions](AGENTS.md) | Workflow, constraints, and sources of truth |
 | [Capability map](specs/CAPABILITY-MAP.md) | Modules, dependencies, and cross-module decisions |
-| [C4 model](docs/architecture.dsl) | Structurizr DSL views: landscape, context, containers, pipeline components |
+| [Architecture](docs/architecture.md) | How the modules fit together, the data flow, and the design decisions |
+| [C4 diagrams](docs/c4/README.md) | Ten Mermaid views generated from [`docs/architecture.dsl`](docs/architecture.dsl): landscape, context, containers, components, request flows, and local deployment |
 | [Ontology spec](specs/SPEC-ontology.md) | Approved RDF schema and ontology acceptance criteria |
 | [Data-pipeline spec](specs/SPEC-data-pipeline.md) | Approved source mapping and pipeline contract |
 | [Queries spec](specs/SPEC-queries.md) | Draft query definitions for CQ1-CQ5 |
 | [SHACL validation spec](specs/SPEC-shacl-validation.md) | Draft data-quality shapes and validation report |
 | [Web-app spec](specs/SPEC-web-app.md) | Draft browser UI and FastAPI backend specification |
-| [Web-app plan](tasks/plan.md) | Active implementation task breakdown |
+| [Enrichment spec](specs/SPEC-enrichment.md) | Draft Skill-to-Wikidata linking; not approved |
+| [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |
+| [Web-app plan](tasks/plan.md) | Slice-by-slice breakdown; every slice is done and the human review checkpoints are still open |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |
 | [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
 | [Query guide](docs/queries.md) | Query catalogue, parameters, and example results |
@@ -82,6 +100,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived ontology implementation notes |
 | [Completed data-pipeline plan](docs/archive/tasks/plan-data-pipeline.md) | Archived data-pipeline implementation notes |
+| [Completed pnpm workspace plan](docs/archive/tasks/plan-pnpm-workspace.md) | Archived pnpm workspace implementation notes |
 
 The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/).
 

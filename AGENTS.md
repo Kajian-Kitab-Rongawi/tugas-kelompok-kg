@@ -10,14 +10,14 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 | [`specs/SPEC-ontology.md`](specs/SPEC-ontology.md) | Approved RDF schema and ontology criteria. |
 | [`specs/SPEC-data-pipeline.md`](specs/SPEC-data-pipeline.md) | Approved source mapping and implementation contract. |
 | [`docs/ontology.md`](docs/ontology.md) | CQ-to-term coverage and modeling conventions. |
-| Plans | [`tasks/plan.md`](tasks/plan.md) (active web-app implementation plan); [`docs/archive/tasks/`](docs/archive/tasks/) holds the completed ontology and data-pipeline plans. |
+| Plans | [`tasks/plan.md`](tasks/plan.md) (active web-app implementation plan); [`docs/archive/tasks/`](docs/archive/tasks/) holds the completed ontology, data-pipeline, and pnpm-workspace plans. |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
-[`specs/SPEC-queries.md`](specs/SPEC-queries.md), [`specs/SPEC-shacl-validation.md`](specs/SPEC-shacl-validation.md), and [`specs/SPEC-web-app.md`](specs/SPEC-web-app.md) are drafts pending team review. `tasks/todo.md` is a local ignored checklist, not shared documentation.
+[`specs/SPEC-queries.md`](specs/SPEC-queries.md), [`specs/SPEC-shacl-validation.md`](specs/SPEC-shacl-validation.md), and [`specs/SPEC-web-app.md`](specs/SPEC-web-app.md) are drafts pending team review, and [`specs/SPEC-enrichment.md`](specs/SPEC-enrichment.md) is a draft with no code. `tasks/todo.md` is a local ignored checklist, not shared documentation.
 
 ## Build order
 
-`ontology` → `data-pipeline` → `queries` → `shacl-validation` → `web-app`. The approved amendment adds `enrichment`, `shacl-validation`, and `web-app`; write and approve each module's spec before coding it. Implemented: `ontology`, `data-pipeline`, `queries`, `shacl-validation`, and `web-app`; `enrichment` has no spec yet. Prove every success criterion before starting the next module.
+`ontology` → `data-pipeline` → `queries` → `shacl-validation` → `web-app`. The approved amendment adds `enrichment`, `shacl-validation`, and `web-app`; write and approve each module's spec before coding it. Each module's status is in the [README](README.md#status). Prove every success criterion before starting the next module.
 
 ## Commands
 
