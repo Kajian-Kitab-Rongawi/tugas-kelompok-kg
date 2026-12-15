@@ -59,6 +59,8 @@ Do not start this move without a spec revision first; [AGENTS.md](../AGENTS.md) 
 
 ### What it costs
 
+The counts below were taken on 2026-12-10 and drift as the code changes.
+
 1. **31 import lines in `tests/`** become `from tk_kg.pipeline import …` and similar.
 2. **28 `python -m` commands** (5 in the README, the rest in the guides and specs) change their module path. The command name follows the directory path.
 3. **85 path references** across the five module specs and seven guides change.
