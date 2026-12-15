@@ -25,3 +25,4 @@ node_modules/
 /docs/archive/tasks/todo-data-pipeline.md
 /docs/archive/tasks/todo-web-app.md
 /docs/archive/tasks/todo-audit-fixes.md
+/docs/archive/tasks/todo-enrichment-ci-cache.md

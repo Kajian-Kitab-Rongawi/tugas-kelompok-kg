@@ -109,6 +109,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Completed pnpm workspace plan](docs/archive/tasks/plan-pnpm-workspace.md) | Archived pnpm workspace implementation notes |
 | [Completed web-app plan](docs/archive/tasks/plan-web-app.md) | Archived web-app implementation notes |
 | [Completed audit-fix plan](docs/archive/tasks/plan-audit-fixes.md) | Archived main-branch audit fix notes |
+| [Completed enrichment/CI/cache plan](docs/archive/tasks/plan-enrichment-ci-cache.md) | Archived CI gate, quality cache, and enrichment notes |
 
 The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/).
 

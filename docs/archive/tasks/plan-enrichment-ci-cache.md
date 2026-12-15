@@ -1,12 +1,12 @@
 # Implementation Plan: CI Gate, Quality Cache, and Enrichment
 
-Status: **Implemented — awaiting human review (2026-12-15).**
+Status: **Completed — merged in PR #14 (2026-12-15).**
 
 Source specs:
-- [`SPEC-pnpm-workspace.md`](../specs/SPEC-pnpm-workspace.md) — CI frontend gate (approved 2026-12-15)
-- [`SPEC-web-app.md`](../specs/SPEC-web-app.md) — 60 s demo-keyed quality-report cache (approved 2026-12-15)
-- [`SPEC-enrichment.md`](../specs/SPEC-enrichment.md) — Skill-to-Wikidata enrichment (approved 2026-12-15)
-- Confirmed decisions: [`docs/intent/spec-decisions.md`](../docs/intent/spec-decisions.md)
+- [`SPEC-pnpm-workspace.md`](../../../specs/SPEC-pnpm-workspace.md) — CI frontend gate (approved 2026-12-15)
+- [`SPEC-web-app.md`](../../../specs/SPEC-web-app.md) — 60 s demo-keyed quality-report cache (approved 2026-12-15)
+- [`SPEC-enrichment.md`](../../../specs/SPEC-enrichment.md) — Skill-to-Wikidata enrichment (approved 2026-12-15)
+- Confirmed decisions: [`docs/intent/spec-decisions.md`](../../../docs/intent/spec-decisions.md)
 
 ## Overview
 
@@ -72,7 +72,7 @@ Implement the three follow-up items approved on 2026-12-15: add the frontend typ
 - [x] All tasks green: full pytest suite, `pnpm typecheck && pnpm build`, `actionlint`, link check
 - [x] Manual enrichment commands work; enriched sample conforms with zero violations/warnings
 - [x] Simulated cache-refresh and CI checks documented; `git status` clean except known local untracked noise
-- [ ] Human review before commit/PR; push `main` first if a PR is requested
+- [x] Human review before commit/PR; push `main` first if a PR is requested (approved and merged in PR #14)
 
 ---
 

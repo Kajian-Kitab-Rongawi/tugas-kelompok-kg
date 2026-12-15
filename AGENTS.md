@@ -10,7 +10,7 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 | [`specs/SPEC-ontology.md`](specs/SPEC-ontology.md) | Approved RDF schema and ontology criteria. |
 | [`specs/SPEC-data-pipeline.md`](specs/SPEC-data-pipeline.md) | Approved source mapping and implementation contract. |
 | [`docs/ontology.md`](docs/ontology.md) | CQ-to-term coverage and modeling conventions. |
-| Plans | [`docs/archive/tasks/`](docs/archive/tasks/) holds the completed ontology, data-pipeline, pnpm-workspace, web-app, and audit-fix plans; active plans live in `tasks/` and are archived when done. |
+| Plans | [`docs/archive/tasks/`](docs/archive/tasks/) holds the completed plans (ontology, data-pipeline, pnpm-workspace, web-app, audit-fix, enrichment/CI/cache); active plans live in `tasks/` and are archived when done. |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
 All six module specs are approved and all six modules are implemented. `tasks/todo.md` is a local ignored checklist, not shared documentation.

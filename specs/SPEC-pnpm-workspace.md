@@ -91,7 +91,7 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 5. `pnpm typecheck` and `pnpm build` pass and output to `webapp/static/`.
 6. `uv run --frozen pytest tests -q` passes offline (existing suite + new `tests/webapp/test_dev_store.py`; no Docker or network required).
 7. Unchanged: `pyproject.toml`, `uv.lock`, Python module paths, and `AGENTS.md` build order. `node_modules/` and `webapp/static/` remain git-ignored; `frontend/package-lock.json` is removed and replaced by `pnpm-lock.yaml`.
-8. CI runs a Node 24 frontend job with `pnpm install --frozen-lockfile`, `pnpm typecheck`, and `pnpm build`; the existing Python test steps stay. **Met (2026-12-15):** `.github/workflows/ci.yml` adds the `frontend` job; `actionlint` and local `pnpm typecheck`/`pnpm build` pass.
+8. CI runs a Node 24 frontend job with `pnpm install --frozen-lockfile`, `pnpm typecheck`, and `pnpm build`; the existing Python test steps stay. **Met (2026-12-15):** `.github/workflows/ci.yml` adds the `frontend` job; `actionlint`, local `pnpm typecheck`/`pnpm build`, and the `frontend` and `tests` checks on PR #14 passed.
 
 ## Boundaries
 
