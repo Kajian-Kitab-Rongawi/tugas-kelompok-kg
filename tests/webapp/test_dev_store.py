@@ -1,11 +1,12 @@
 """Offline tests for the dev-mode Oxigraph readiness and auto-load helper."""
 
 import http.client
+import json
 
 import pytest
 
 from webapp import dev_store
-from webapp.graph import StoreUnreachable
+from webapp.graph import StoreHTTPError, StoreUnreachable
 
 
 class FakeClock:
@@ -170,3 +171,131 @@ def test_main_returns_nonzero_when_store_unreachable(capsys, tmp_path):
     captured = capsys.readouterr()
     assert exit_code == 1
     assert "connection refused" in captured.err
+
+
+def test_4xx_store_response_raises_immediately_without_sleeping(tmp_path):
+    clock = FakeClock(step=0.25)
+    store = FakeStore([StoreHTTPError(404, "not found")])
+
+    with pytest.raises(StoreHTTPError) as excinfo:
+        dev_store.ensure_store(
+            client=store,
+            turtle_path=tmp_path / "missing.ttl",
+            timeout_seconds=15.0,
+            poll_interval=0.25,
+            sleep=clock.sleep,
+            monotonic=clock.monotonic,
+        )
+
+    assert excinfo.value.status == 404
+    assert clock.sleeps == []
+
+
+def test_retries_5xx_store_response_until_success(tmp_path):
+    clock = FakeClock(step=0.25)
+    store = FakeStore(
+        [
+            StoreHTTPError(503, "starting"),
+            {"columns": [], "rows": [], "boolean": True},
+        ]
+    )
+
+    status = dev_store.ensure_store(
+        client=store,
+        turtle_path=tmp_path / "missing.ttl",
+        timeout_seconds=2.0,
+        poll_interval=0.25,
+        sleep=clock.sleep,
+        monotonic=clock.monotonic,
+    )
+
+    assert status == "populated"
+    assert clock.sleeps == [0.25]
+
+
+def test_retries_non_json_response_during_startup(tmp_path):
+    clock = FakeClock(step=0.25)
+    store = FakeStore(
+        [
+            json.JSONDecodeError("Expecting value", "", 0),
+            {"columns": [], "rows": [], "boolean": True},
+        ]
+    )
+
+    status = dev_store.ensure_store(
+        client=store,
+        turtle_path=tmp_path / "missing.ttl",
+        timeout_seconds=2.0,
+        poll_interval=0.25,
+        sleep=clock.sleep,
+        monotonic=clock.monotonic,
+    )
+
+    assert status == "populated"
+    assert clock.sleeps == [0.25]
+
+
+def test_propagates_loader_error(tmp_path):
+    store = FakeStore([{"columns": [], "rows": [], "boolean": False}])
+    turtle = tmp_path / "hr.ttl"
+    turtle.write_text("@prefix hr: <https://example.org/hr#> .\n", encoding="utf-8")
+
+    def failing_loader(path, url):
+        raise RuntimeError("load failed")
+
+    with pytest.raises(RuntimeError, match="load failed"):
+        dev_store.ensure_store(
+            client=store,
+            turtle_path=turtle,
+            loader=failing_loader,
+        )
+
+
+def test_main_returns_nonzero_when_loader_fails(capsys, tmp_path):
+    store = FakeStore([{"columns": [], "rows": [], "boolean": False}])
+    turtle = tmp_path / "hr.ttl"
+    turtle.write_text("@prefix hr: <https://example.org/hr#> .\n", encoding="utf-8")
+
+    def failing_loader(path, url):
+        raise RuntimeError("load failed")
+
+    exit_code = dev_store.main(
+        ["--input", str(turtle)],
+        client=store,
+        loader=failing_loader,
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "load failed" in captured.err
+
+
+def test_main_prints_already_has_data_when_populated(capsys, tmp_path):
+    store = FakeStore([{"columns": [], "rows": [], "boolean": True}])
+
+    exit_code = dev_store.main(
+        ["--input", str(tmp_path / "missing.ttl")],
+        client=store,
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "already has data" in captured.out
+
+
+def test_main_prints_loaded_when_graph_loaded(capsys, tmp_path):
+    store = FakeStore([{"columns": [], "rows": [], "boolean": False}])
+    loaded: list[tuple] = []
+    turtle = tmp_path / "hr.ttl"
+    turtle.write_text("@prefix hr: <https://example.org/hr#> .\n", encoding="utf-8")
+
+    exit_code = dev_store.main(
+        ["--input", str(turtle)],
+        client=store,
+        loader=lambda path, url: loaded.append((path, url)),
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "loaded" in captured.out
+    assert loaded == [(turtle, "http://127.0.0.1:7878/store?default")]
