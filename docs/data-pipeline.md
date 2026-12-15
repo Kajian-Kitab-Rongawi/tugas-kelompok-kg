@@ -96,9 +96,12 @@ docker compose up -d
 docker compose down
 
 # Replace the default graph (HTTP PUT, idempotent)
+# --endpoint wins; otherwise HR_OXIGRAPH_ENDPOINT is converted to /store?default
 python -m pipeline.load_graph --input data/generated/hr.ttl \
     --endpoint 'http://localhost:7878/store?default'
 ```
+
+When `--endpoint` is omitted, the loader reads `HR_OXIGRAPH_ENDPOINT`, the same variable the web app uses. It keeps the variable's scheme and host and targets `/store?default`, so `http://127.0.0.1:7878/query` becomes `http://127.0.0.1:7878/store?default`. An unset or empty variable falls back to `http://localhost:7878/store?default`.
 
 ## What the builder does
 
