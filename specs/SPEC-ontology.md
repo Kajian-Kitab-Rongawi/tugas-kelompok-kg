@@ -182,7 +182,7 @@ Patterns that must exist in `sample.ttl`:
   - Changing a modelling convention (reified `Employment`, optional `endDate`, derived experience)
   - Adding a dependency (for example `pyshacl`, `owlrl`)
 - **Never:**
-  - Commit real HR data, PII, or the Kaggle dataset to `ontology/examples/`
+  - Commit real HR data, PII, or the Wikidata snapshot to `ontology/examples/`
   - Store derived values (duration, indirect managers) as triples
   - Rename or remove a term already used by another module without updating that module
   - Delete a failing test without approval

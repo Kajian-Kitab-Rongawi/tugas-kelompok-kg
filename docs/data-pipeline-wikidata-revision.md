@@ -1,5 +1,7 @@
 # Data-pipeline revision: Kaggle → Wikidata
 
+> **Historical record (2026-12-07):** This was the handoff for the Wikidata revision. Every follow-up below is complete and the spec is approved; see the [data-pipeline guide](data-pipeline.md) and [SPEC-data-pipeline](../specs/SPEC-data-pipeline.md) for the current contract.
+
 Revision date: 2026-12-07. Scope of this change: **`specs/SPEC-data-pipeline.md` only**. No code, tests, ontology, SHACL shapes, or queries were modified.
 
 ## What changed in the spec

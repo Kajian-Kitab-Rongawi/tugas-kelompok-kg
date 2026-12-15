@@ -1,5 +1,7 @@
 # Input summary for Wikidata mapping
 
+> **Historical inventory (2026-12-07):** Prepared before the Wikidata revision; it describes the retired Kaggle/Egypt model. See the [data-pipeline guide](data-pipeline.md), [ontology guide](ontology.md), and [SPEC-data-pipeline](../specs/SPEC-data-pipeline.md) for the current source and model.
+
 Read-only inventory of the current model, shapes, spec, queries, and loader, prepared so each
 item can be mapped directly against Wikidata properties (P6634, P4264, P108, P39, P580, P582, ...).
 Sources: `ontology/hr.ttl`, `shapes/hr-shapes.ttl`, `specs/SPEC-data-pipeline.md`,

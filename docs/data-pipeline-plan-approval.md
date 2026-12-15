@@ -1,5 +1,7 @@
 # Data-pipeline plan and governance update
 
+> **Historical record (2026-12-07):** Record of the plan and governance update for the Wikidata revision. The pipeline work listed below is complete; see the [data-pipeline guide](data-pipeline.md) and [SPEC-data-pipeline](../specs/SPEC-data-pipeline.md) for the current state.
+
 Date: 2026-12-07. Scope: planning and governance docs only. No Python code or tests were modified; the new fixture named in the plan does not exist yet.
 
 ## What changed

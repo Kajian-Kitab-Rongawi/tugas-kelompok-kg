@@ -81,7 +81,7 @@ CI runs Python 3.11 through the `python-version` input of `setup-uv`. A local `.
 
 ## Verification
 
-On 2026-12-10: `uv run pytest tests -q` reported 336 passed and 20 skipped. `uv run --frozen pytest` reported the same for the four CI steps.
+On 2026-12-15: `uv run --frozen pytest tests -q` reported 410 passed and 20 skipped on Python 3.13 and Python 3.11; `pnpm typecheck`, `pnpm build`, and `actionlint .github/workflows/ci.yml` passed.
 
 ## AI usage
 

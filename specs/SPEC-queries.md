@@ -162,7 +162,7 @@ Follow the ontology module's conventions: English identifiers, `hr:` prefix, one
   - Adding a dependency, changing the CQ5 definitions above, or adding an ontology term.
   - Making the Oxigraph check part of CI.
 - **Never:**
-  - Modify `ontology/examples/sample.ttl` or put real HR data or Kaggle rows in fixtures.
+  - Modify `ontology/examples/sample.ttl` or put real HR data or Wikidata snapshot rows in fixtures.
   - Use a reasoner or network access in the default test run.
 
 ## Success Criteria

@@ -157,7 +157,7 @@ Follow the project conventions: English identifiers, `hr:` and `hrsh:` prefixes,
 - **Never:**
   - Enable OWL/RDFS inference or add a reasoner.
   - Write validation results or demo triples into the source CSV, generated graph, or Oxigraph default graph.
-  - Put real HR data or Kaggle rows in fixtures or the demo graph.
+  - Put real HR data or Wikidata snapshot rows in fixtures or the demo graph.
 
 ## Success Criteria
 

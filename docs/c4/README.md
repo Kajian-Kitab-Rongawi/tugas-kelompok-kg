@@ -64,7 +64,7 @@ graph LR
 
 ## Containers
 
-The modules and the store. The dashed Skill Enrichment container has a draft spec and no code.
+The modules and the store. Skill Enrichment links the three skills to Wikidata from a committed cache and writes a second Turtle file.
 
 ```mermaid
 graph LR
@@ -348,7 +348,7 @@ graph LR
 
 ## Request flow: data-quality page
 
-One request fetches the whole graph and re-validates it, which takes about 12 s on the 19k-triple graph.
+Successful reports are cached for 60 s per demo flag; a cache miss fetches and re-validates the whole graph, which takes about 12 s on the 19k-triple graph.
 
 ```mermaid
 graph LR
