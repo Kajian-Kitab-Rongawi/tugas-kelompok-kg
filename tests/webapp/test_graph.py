@@ -16,6 +16,7 @@ from webapp.graph import (
     DEFAULT_ENDPOINT,
     StoreClient,
     StoreHTTPError,
+    StoreResponseError,
     StoreTimeout,
     StoreUnreachable,
     store_url,
@@ -107,6 +108,30 @@ def test_select_returns_a_boolean_for_ask(stub):
     stub.responder = lambda path, headers: (200, "application/sparql-results+json", b'{"head":{},"boolean":true}')
 
     assert _client(stub).select("ASK { ?s ?p ?o }") == {"columns": [], "rows": [], "boolean": True}
+
+
+@pytest.mark.parametrize(
+    ("content_type", "payload"),
+    [
+        ("text/html", b"<html>nope</html>"),
+        ("application/sparql-results+json", b"not json"),
+        ("application/sparql-results+json", b'{"head": {}, "results": {"bindings": []}}'),
+        (
+            "application/sparql-results+json",
+            b'{"head": {"vars": ["x"]}, "results": {"bindings": [{"x": 1}]}}',
+        ),
+        ("application/sparql-results+json", b"[1, 2]"),
+        (
+            "application/sparql-results+json",
+            b'{"head": {"vars": ["x"]}, "boolean": "yes"}',
+        ),
+    ],
+)
+def test_select_rejects_bad_store_bodies(stub, content_type, payload):
+    stub.responder = lambda path, headers: (200, content_type, payload)
+
+    with pytest.raises(StoreResponseError):
+        _client(stub).select("SELECT ?x WHERE { ?x ?p ?o }")
 
 
 def test_raw_returns_the_content_type_and_body(stub):

@@ -18,11 +18,20 @@ from webapp.graph import (
     StoreTimeout,
     StoreUnreachable,
 )
+from webapp.models import (
+    EntityResponse,
+    HealthResponse,
+    NeighbourhoodResponse,
+    QueriesResponse,
+    QueryResult,
+    QualityReport,
+    SearchResponse,
+)
 from validation import validate_graph
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
-STORE_ERRORS = (StoreUnreachable, StoreTimeout, StoreHTTPError)
+STORE_ERRORS = (StoreUnreachable, StoreTimeout, StoreHTTPError, StoreResponseError)
 
 
 def create_app(client: StoreClient | None = None, static_dir: Path | None = None) -> FastAPI:
@@ -53,8 +62,8 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
     def _bad_response(request: Request, exc: StoreResponseError) -> JSONResponse:
         return JSONResponse(status_code=502, content={"detail": str(exc)})
 
-    @app.get("/api/health")
-    def health() -> dict:
+    @app.get("/api/health", response_model=HealthResponse)
+    def health() -> HealthResponse:
         """Report whether the API is up and whether the store answers."""
         try:
             store.select("ASK { ?s ?p ?o }")
@@ -62,13 +71,13 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
             return {"status": "ok", "store": "unreachable"}
         return {"status": "ok", "store": "ok"}
 
-    @app.get("/api/search")
-    def api_search(q: str = "", limit: int = entity.DEFAULT_LIMIT) -> dict:
+    @app.get("/api/search", response_model=SearchResponse)
+    def api_search(q: str = "", limit: int = entity.DEFAULT_LIMIT) -> SearchResponse:
         """Find entities by label."""
         return entity.search(store, q, limit)
 
-    @app.get("/api/entity")
-    def api_entity(iri: str) -> dict:
+    @app.get("/api/entity", response_model=EntityResponse)
+    def api_entity(iri: str) -> EntityResponse:
         """Everything the entity page shows for one node."""
         try:
             return entity.entity_detail(store, iri)
@@ -77,8 +86,8 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
         except entity.EntityNotFound as exc:
             raise HTTPException(status_code=404, detail=f"unknown entity: {exc}") from exc
 
-    @app.get("/api/neighbourhood")
-    def api_neighbourhood(iri: str) -> dict:
+    @app.get("/api/neighbourhood", response_model=NeighbourhoodResponse)
+    def api_neighbourhood(iri: str) -> NeighbourhoodResponse:
         """Depth-1 nodes and edges around one entity."""
         try:
             return entity.neighbourhood(store, iri)
@@ -87,21 +96,21 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
         except entity.EntityNotFound as exc:
             raise HTTPException(status_code=404, detail=f"unknown entity: {exc}") from exc
 
-    @app.get("/api/queries")
-    def api_queries() -> dict:
+    @app.get("/api/queries", response_model=QueriesResponse)
+    def api_queries() -> QueriesResponse:
         """The saved queries and their parameter metadata."""
         return catalogue.describe()
 
-    @app.get("/api/cq/{name}")
-    def api_cq(name: str, request: Request) -> dict:
+    @app.get("/api/cq/{name}", response_model=QueryResult)
+    def api_cq(name: str, request: Request) -> QueryResult:
         """Bind and run one saved query."""
         try:
             return catalogue.run(store, name, dict(request.query_params))
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    @app.post("/api/query")
-    def api_query(payload: dict = Body(...)) -> dict:
+    @app.post("/api/query", response_model=QueryResult)
+    def api_query(payload: dict = Body(...)) -> QueryResult:
         """Run a read-only ad-hoc query and classify the store's answer."""
         query = payload.get("query")
         if not isinstance(query, str) or not query.strip():
@@ -113,8 +122,8 @@ def create_app(client: StoreClient | None = None, static_dir: Path | None = None
             )
         return catalogue.execute(store, query)
 
-    @app.get("/api/quality")
-    def api_quality(demo: bool = False) -> dict:
+    @app.get("/api/quality", response_model=QualityReport)
+    def api_quality(demo: bool = False) -> QualityReport:
         """The SHACL report for the store's default graph.
 
         The graph is re-fetched and re-validated on every request; caching is a known
