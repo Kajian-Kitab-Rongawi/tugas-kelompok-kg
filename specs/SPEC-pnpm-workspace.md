@@ -1,6 +1,6 @@
 # Spec Delta: pnpm Workspace & Full-Stack Dev Orchestration
 
-Status: **Implemented — 2026-12-10; CI frontend gate implemented 2026-12-15.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists.
+Status: **Implemented — 2026-12-10; CI frontend gate implemented 2026-12-15.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists. **Delta 2026-12-19 (load the enriched graph): draft — pending team review;** see [the delta](#delta-2026-12-19-load-the-enriched-graph).
 
 Base specs & docs: [web-app spec](SPEC-web-app.md) · [web-app guide](../docs/web-app.md) · [packaging guide](../docs/packaging.md) · [project guide](../README.md)
 
@@ -31,7 +31,7 @@ package.json            → Private root workspace manifest, concurrently devDep
 pnpm-workspace.yaml     → Declares `frontend` as the workspace package
 pnpm-lock.yaml          → Replaces frontend/package-lock.json (committed)
 frontend/package.json   → Keeps existing React/Vite/TypeScript dependencies unchanged
-webapp/dev_store.py     → Waits briefly for Oxigraph readiness; auto-loads data/generated/hr.ttl if empty
+webapp/dev_store.py     → Waits briefly for Oxigraph readiness; auto-loads the HR graph if empty (enriched graph preferred, see delta 2026-12-19)
 tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 .gitignore              → Ignores `node_modules/` (root and workspace) instead of only /frontend/node_modules/
 ```
@@ -48,7 +48,7 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 | `pnpm dev:frontend` | `pnpm --filter hr-web-app dev` | Spin up only the Vite dev server |
 | `pnpm store:up` | `docker compose up -d` | Start Oxigraph only |
 | `pnpm store:down` | `docker compose down` | Stop Oxigraph |
-| `pnpm store:load` | `uv run python -m pipeline.load_graph --input data/generated/hr.ttl` | Load/replace default graph in local Oxigraph |
+| `pnpm store:load` | `uv run python -m webapp.dev_store --replace` | Load/replace default graph in local Oxigraph, preferring the enriched graph (delta 2026-12-19) |
 | `pnpm build` | `pnpm --filter hr-web-app build` | Type-check and build frontend into `webapp/static/` |
 | `pnpm typecheck` | `pnpm --filter hr-web-app typecheck` | Run `tsc --noEmit` in `frontend/` |
 
@@ -118,10 +118,37 @@ Inherits all boundaries from [SPEC-web-app.md](SPEC-web-app.md#boundaries), with
 
 - **CI frontend gate:** approved; the previous deferred trigger was met. The workflow adds a Node 24 `frontend` job with a frozen pnpm install, typecheck, and build.
 
+## Delta 2026-12-19: load the enriched graph
+
+Status: **Draft — pending team review.** Required by the [web-app skill-badge delta](SPEC-web-app.md#delta-2026-12-19-skill-wikidata-badge) (backlog item T3).
+
+**Why:** `python -m enrichment.enrich` writes `data/generated/hr-enriched.ttl` and never touches `hr.ttl`, but both `pnpm store:load` and the `pnpm dev` auto-load loaded only `hr.ttl`. The skill → Wikidata links therefore never reached the store.
+
+**Graph selection** (in `webapp/dev_store.py`, used by both commands when `--input` is not given):
+
+| Files present | Loaded | Message |
+|---|---|---|
+| `hr-enriched.ttl` at least as new as `hr.ttl` (or `hr.ttl` absent) | `hr-enriched.ttl` | — |
+| `hr-enriched.ttl` older than `hr.ttl` | `hr.ttl` | Warning: the enriched graph is stale; re-run `python -m enrichment.enrich` |
+| Only `hr.ttl` | `hr.ttl` | — |
+| Neither | nothing | The existing build reminder, now also naming the enrich step |
+
+An explicit `--input` always wins and skips the selection. The stale check compares file modification times, so a rebuilt `hr.ttl` is never shadowed by an older enriched copy.
+
+**Commands:**
+
+- `pnpm dev` is unchanged: `uv run python -m webapp.dev_store` loads the selected graph only when the store is empty.
+- `pnpm store:load` becomes `uv run python -m webapp.dev_store --replace`: wait for Oxigraph, then replace the default graph with the selected graph even when the store has data. `python -m pipeline.load_graph --input …` keeps working unchanged for loading a specific file.
+- `webapp/dev_store.py` imports nothing from `enrichment`; it only knows the output path. `pipeline/load_graph.py` is unchanged, because the pipeline must not depend on the enrichment module.
+
+**Tests (offline, in `tests/webapp/test_dev_store.py`):** each row of the selection table, including the stale case and its warning; `--input` overriding the selection; `--replace` loading into a populated store; and without `--replace`, a populated store still skipping the load.
+
+**Docs:** README quick start, `docs/web-app.md`, and `docs/enrichment.md` say that `pnpm store:load` and `pnpm dev` pick up the enriched graph.
+
 ## Open Questions
 
 None. Both open questions (`concurrently` and auto-loading an empty Oxigraph store) were resolved on 2026-12-10.
 
 ## AI Usage
 
-Generative AI assisted in drafting this delta specification from the existing `SPEC-web-app.md` and `docs/packaging.md`. The team reviewed and approved the workspace layout, `concurrently` dependency, and auto-load behavior before planning and implementation.
+Generative AI assisted in drafting this delta specification from the existing `SPEC-web-app.md` and `docs/packaging.md`. The team reviewed and approved the workspace layout, `concurrently` dependency, and auto-load behavior before planning and implementation. Generative AI (Claude) drafted the 2026-12-19 enriched-graph delta, which awaits team review.

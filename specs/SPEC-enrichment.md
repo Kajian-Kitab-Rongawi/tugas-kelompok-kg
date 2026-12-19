@@ -195,7 +195,7 @@ Tests use `pytest` and `rdflib` against a hand-authored fictional cache and the 
 
 - **ESCO.** Its licence, its format, and its identifier scheme need a separate review. The capability map calls it optional.
 - **Companies and people.** They are already real Wikidata entities from the snapshot; a second lookup adds nothing.
-- **The web-app badge for skills.** `webapp/entity.py` derives `wikidataId` from an IRI pattern, so a skill shows no badge yet. Reading `owl:sameAs` there is a web-app delta spec, not this module.
+- **The web-app badge for skills.** Not this module: specified by the [web-app delta 2026-12-19](SPEC-web-app.md#delta-2026-12-19-skill-wikidata-badge) (draft), which reads `owl:sameAs` in `webapp/entity.py` and loads `hr-enriched.ttl` into the store. This module's code and output do not change.
 - **Automatic disambiguation.** Curated Q-IDs only.
 - **Periodic refresh.** The command is manual and explicit.
 - **Linking skills to each other across sources**, for example a Wikidata-to-ESCO mapping.
@@ -206,7 +206,7 @@ Tests use `pytest` and `rdflib` against a hand-authored fictional cache and the 
 2. **Q-IDs confirmed:** `Data Analysis` → `Q1988917`, `Project Management` → `Q179012`, `Python` → `Q28865`.
 3. **Python meaning:** the general-purpose programming language (`Q28865`), not the snake.
 4. **Provenance:** record the endpoint, licence, and retrieval date once in tracked documentation; keep the cache columns as specified and add no per-row endpoint or query columns.
-5. **Web-app skill badge:** deferred to a later web-app delta; enrichment V1 makes no web-app changes.
+5. **Web-app skill badge:** deferred to a later web-app delta; enrichment V1 makes no web-app changes. That delta was drafted on 2026-12-19 (see above).
 
 ## AI usage
 

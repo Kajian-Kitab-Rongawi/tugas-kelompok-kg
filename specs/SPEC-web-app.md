@@ -1,6 +1,6 @@
 # Spec: web-app — V1
 
-Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement.
+Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge).
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
@@ -23,7 +23,7 @@ It covers the four Stream 1 requirements assigned to this module by the [capabil
 | Routing | `window.location.hash` | Avoids the server-side history fallback a `BrowserRouter` needs from FastAPI. Four routes do not justify a router dependency. |
 | SPARQL console | `<textarea>` + results table | YASGUI is loaded from a CDN, which breaks the offline test rule and adds a dependency for a text box. Prefixes are prefilled instead. |
 | Neighbourhood graph | Deterministic SVG, one radial ring | Cytoscape.js adds a dependency and a non-deterministic force layout for a graph whose neighbourhoods are small (12 `hr:reportsTo` triples in the 2,000-row snapshot). A radial layout is reviewable and testable. |
-| Wikidata badge | Derived from the IRI | Employee and Company local names already end in the Wikidata QID (`hr:employee-Q100395042`). The `enrichment` module is not a dependency. |
+| Wikidata badge | Derived from the IRI for Employee and Company; from `owl:sameAs` for Skill ([delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge)) | Employee and Company local names already end in the Wikidata QID (`hr:employee-Q100395042`). Skill IRIs carry no QID; the `enrichment` module links each matched skill to its Wikidata item with `owl:sameAs`, and the backend reads that triple from the store. No code import from `enrichment`. |
 | Console scope | Read-only | The backend forwards only to Oxigraph's `/query` endpoint; `/update` is never called. A console that can wipe the graph is a foot-gun, not a feature. |
 
 ## Tech Stack
@@ -172,7 +172,8 @@ Rules that the contract depends on:
 - An unreachable store is `503` with `{"detail": "Oxigraph is not reachable at <url>: <reason>. Start it with 'docker compose up -d'."}`.
 - A non-2xx store answer is `502` with `{"detail": "<store body>", "storeStatus": <status>}`; a malformed or unusable store body is `502` with `{"detail": "<reason>"}`.
 - `employments` is ordered by `startDate` descending, ongoing first. `reportingChain` is ordered nearest manager first and excludes the employee. Missing relations are `null` or `[]`, never omitted.
-- `wikidataId` is the trailing `Q<digits>` of the local name, for Employee and Company only; otherwise `null`.
+- `wikidataId` is, for Employee and Company, the trailing `Q<digits>` of the local name. For Skill, it is the QID of an `owl:sameAs` object matching `^http://www\.wikidata\.org/entity/(Q[1-9][0-9]*)$`; other `owl:sameAs` objects are ignored, and if several match, the lowest QID by number wins so the answer is deterministic. Otherwise `null`.
+- `/api/neighbourhood` returns only nodes in the HR namespace. External IRIs, such as a skill's `owl:sameAs` Wikidata item, are omitted with their edges, because the entity page cannot open them; the link is shown as `wikidataId` instead.
 - `/api/query` inspects the store's response `Content-Type` rather than sniffing the query text. The frontend displays at most 500 bindings rows and states how many were withheld.
 - Every store request uses a 30 s socket timeout and fails as `503` (unreachable) or `504` (timeout). There is no server-side row cap: Oxigraph has already computed and serialised the full result before the backend reads it, so truncating in the backend would pay the cost and then withhold the answer. The timeout is the guard that matters — it stops a query that never finishes from holding the single worker.
 - `/api/quality` fetches the default graph via the Graph Store Protocol, parses it with rdflib, and calls `validation.validate_graph` on a cache miss. The app keeps a process-local 60 s TTL cache of successful reports keyed by `demo`; cache hits return the same report without fetching or validating, and errors are never cached. The report format is exactly as documented in [the validation guide](../docs/validation.md#report-format); the web-app never reshapes it.
@@ -214,13 +215,13 @@ export function Timeline({ employments }: { employments: Employment[] }) {
 
 `pytest` and `httpx2`'s `TestClient`, entirely offline. `tests/webapp/conftest.py` defines a `FakeStore` that answers the backend's SPARQL with rdflib over `tests/webapp/fixtures/graph.ttl`, and the app's client dependency is overridden to return it. No Docker, no Oxigraph, no network.
 
-The fixture is fictional and uses only ontology terms: one employee with two employments at different companies (one ongoing), a skill, a project they lead, a manager two levels up, and a second employee with no manager, skills, or projects. Employee and company IRIs are QID-shaped so the Wikidata badge is exercised; one node without a QID proves the `null` case.
+The fixture is fictional and uses only ontology terms: one employee with two employments at different companies (one ongoing), a skill, a project they lead, a manager two levels up, and a second employee with no manager, skills, or projects. Employee and company IRIs are QID-shaped so the Wikidata badge is exercised; one node without a QID proves the `null` case. One skill carries an `owl:sameAs` to a Wikidata item and another carries none, so the skill badge and its `null` case are exercised.
 
 Coverage required:
 
 - **Search:** substring match anywhere in the label, case-insensitive, grouped by type, `limit` respected, empty `q` returns an empty list, no match returns an empty list. A prefix match ranks above a containing match: for `q=li`, "Liam" precedes "Aaliyah", and equal ranks fall back to alphabetical label.
-- **Entity:** the full response shape for the unknown-IRI 404 and the bad-IRI 400; a node with no manager and no skills yields `null` / `[]`; `wikidataId` present for Employee and Company, absent otherwise; employments ordered newest first; `isLead` true for the led project.
-- **Neighbourhood:** one-hop nodes and edges in both directions (incoming `reportsTo` appears as an edge to the manager), `truncated` flag when the node cap is exceeded.
+- **Entity:** the full response shape for the unknown-IRI 404 and the bad-IRI 400; a node with no manager and no skills yields `null` / `[]`; `wikidataId` present for Employee and Company, present for a Skill with a Wikidata `owl:sameAs`, `null` for a Skill without one or with only a non-Wikidata `owl:sameAs`, and the lowest QID when a Skill has two; employments ordered newest first; `isLead` true for the led project.
+- **Neighbourhood:** one-hop nodes and edges in both directions (incoming `reportsTo` appears as an edge to the manager), `truncated` flag when the node cap is exceeded; a skill's Wikidata `owl:sameAs` target is not a node and has no edge.
 - **Console:** `/api/queries` lists exactly the six `.rq` files and no others; `test_catalogue.py` asserts the catalogue and `queries/*.rq` agree on names and parameter names, so the two cannot drift; a bound CQ with an IRI parameter reaches the client as a `URIRef`; unknown query or parameter is 400; the query proxy returns bindings, boolean, and graph responses; the client's request URL always ends in `/query`, never `/update`.
 - **Quality:** the report passes through unchanged; `demo=true` adds the demo results; an unreachable store is 503 with the documented message; a second request within the 60 s TTL is served from cache per `demo` key without another fetch, a request after expiry re-fetches, and errors are not cached.
 - **Live (optional):** with `HR_OXIGRAPH_ENDPOINT` set, the same endpoints answer against the real store; skipped otherwise, exactly like `tests/queries/test_oxigraph_smoke.py`.
@@ -263,7 +264,7 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 | Item | Why deferred |
 |---|---|
 | Authentication and authorisation | The store holds public Wikidata data and synthetic enrichment; there is nothing to protect yet. Trigger: real HR data, per the capability map. |
-| The `enrichment` module and a skills badge | The capability map assigns enrichment to its own module. The Wikidata badge needs only the QID already in the IRI. |
+| Running enrichment from the web app | The web app only reads what is loaded in the store; `python -m enrichment.enrich` stays a separate offline step. |
 | Neighbourhood depth > 1 | One hop is what the entity page asks for; deeper traversal needs layout and performance work. Trigger: a user asks for a path between two people. |
 | Cytoscape.js force layout | Deterministic SVG covers the small neighbourhoods the current data produces. Trigger: neighbourhoods regularly exceed ~50 nodes. |
 | YASGUI | A CDN dependency for a textarea. Trigger: users need syntax highlighting and autocomplete, and the app may load from a CDN. |
@@ -272,10 +273,26 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 | Mobile-native layout and i18n | Responsive down to 320 px only. |
 | Deployment (reverse proxy, TLS, container) | A local course demo. Trigger: the app must be reachable by the team. |
 
+## Delta 2026-12-19: skill Wikidata badge
+
+Status: **Draft — pending team review.** Backlog item T3 in [`docs/backlog.md`](../docs/backlog.md).
+
+**Why:** the enrichment module links skills to Wikidata, but the entity page showed a Wikidata link only for employees and companies, because `wikidataId` was derived from the IRI and skill IRIs carry no QID.
+
+**What changes:**
+
+1. `webapp/entity.py` reads `owl:sameAs` for Skill nodes and returns its Wikidata QID as `wikidataId` (rule in the [API contract](#api-contract)). The response shape does not change, so the frontend needs no change: `Entity.tsx` already shows the link whenever `wikidataId` is set.
+2. `/api/neighbourhood` drops non-HR IRIs. Without this, loading the enriched graph would draw the Wikidata item as an unlabelled node whose link the backend rejects with `400`.
+3. The store loads the enriched graph when it is available. This is specified in the [pnpm workspace spec](SPEC-pnpm-workspace.md#delta-2026-12-19-load-the-enriched-graph); without it, `owl:sameAs` never reaches the store and the badge never appears.
+
+**Unchanged:** the ontology (no new `hr:` term), the enrichment module, the queries, the SHACL shapes, and the frontend.
+
+**Verification:** the new entity and neighbourhood tests listed in the [testing strategy](#testing-strategy); `pnpm typecheck` and `pnpm build` stay clean; manually, with the enriched graph loaded, the entity page for `Python` shows `Wikidata Q28865`.
+
 ## Open Questions
 
 None. The last one — search ordering — was decided on 2026-12-09: prefix matches rank first, then alphabetical label (Option B).
 
 ## AI Usage
 
-Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. The team approves the scope, the dependency pins, and the API contract.
+Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta. The team approves the scope, the dependency pins, and the API contract.
