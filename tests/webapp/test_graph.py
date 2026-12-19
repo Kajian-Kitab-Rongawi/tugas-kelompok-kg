@@ -168,8 +168,10 @@ def test_an_unreachable_store_raises_store_unreachable():
     endpoint = f"http://127.0.0.1:{probe.server_address[1]}/query"
     probe.server_close()
 
+    # Windows retries a refused localhost connection for about 2 s before failing,
+    # so the timeout must exceed that or the refusal is reported as a timeout.
     with pytest.raises(StoreUnreachable):
-        StoreClient(endpoint, timeout=1).select("SELECT * WHERE { ?s ?p ?o }")
+        StoreClient(endpoint, timeout=5).select("SELECT * WHERE { ?s ?p ?o }")
 
 
 def test_a_slow_store_raises_store_timeout(stub):

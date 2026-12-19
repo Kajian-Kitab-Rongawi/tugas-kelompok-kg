@@ -45,7 +45,7 @@ def patch_urlopen(monkeypatch, result):
 
 def write_turtle(tmp_path):
     path = tmp_path / "hr.ttl"
-    path.write_text(TURTLE, encoding="utf-8")
+    path.write_text(TURTLE, encoding="utf-8", newline="\n")
     return path
 
 
@@ -77,7 +77,7 @@ def test_sends_the_turtle_bytes_verbatim(monkeypatch, tmp_path):
     calls = patch_urlopen(monkeypatch, FakeResponse())
     path = tmp_path / "hr.ttl"
     payload = 'hr:x a hr:Employee ;\n    rdfs:label "Zoë" .\n'
-    path.write_text(payload, encoding="utf-8")
+    path.write_text(payload, encoding="utf-8", newline="\n")
 
     replace_graph(path)
 
