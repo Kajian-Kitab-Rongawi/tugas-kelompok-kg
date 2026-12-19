@@ -51,6 +51,22 @@ classDiagram
 
 `hr:OrgUnit` and `hr:belongsTo` are retained without a CQ under approved decision 3 in the spec. The fixture uses both so no schema term is orphaned.
 
+## Alignment to public vocabularies
+
+Seven terms are linked to [FOAF](http://xmlns.com/foaf/spec/) and the [W3C Organization Ontology](https://www.w3.org/TR/vocab-org/) (ORG), so the schema visibly reuses standard vocabularies instead of inventing everything ([Decision 7](../specs/SPEC-ontology.md#alignment-to-public-vocabularies-decision-7-2026-12-19)).
+
+| `hr:` term | Aligned with |
+|---|---|
+| `hr:Employee` | `rdfs:subClassOf foaf:Person` |
+| `hr:Company` | `rdfs:subClassOf org:Organization` |
+| `hr:OrgUnit` | `rdfs:subClassOf org:OrganizationalUnit` |
+| `hr:Position` | `rdfs:subClassOf org:Post` |
+| `hr:Project` | `rdfs:subClassOf foaf:Project` |
+| `hr:reportsTo` | `rdfs:subPropertyOf org:reportsTo` |
+| `hr:belongsTo` | `rdfs:subPropertyOf org:memberOf` |
+
+These are subclass and subproperty links only: the `hr:` terms are narrower than the standard ones, not equivalent. FOAF and ORG are referenced by IRI, not imported, and no reasoner runs, so queries, shapes, and the pipeline still use only `hr:` terms and the CQ coverage above is unchanged. `hr:Employment` is not aligned with `org:Membership` because their structure differs, and `hr:Skill` has no FOAF or ORG counterpart. [`tests/ontology/test_alignment.py`](../tests/ontology/test_alignment.py) pins exactly these seven links.
+
 ## Modelling conventions
 
 1. **Reified work history:** `hr:hasEmployment` links an Employee to an Employment period, and `hr:atCompany` links that period to a Company. No direct `WORKED_AT` edge is stored.
@@ -59,6 +75,6 @@ classDiagram
 4. **Reporting hierarchy:** `hr:reportsTo` records only the direct manager (at most one). Indirect reporting uses `hr:reportsTo+`; no inverse is materialised.
 5. **Current position:** an Employment at the organisation's own Company with no `hr:endDate` carries `hr:hasPosition`.
 6. **Project lead invariant:** a Project's `hr:hasLead` Employee must also have `hr:collaboratedOn` for that Project.
-7. **No reasoner:** `rdfs:domain` and `rdfs:range` document constraints and are checked directly by tests; they are not used for inference.
+7. **No reasoner:** `rdfs:domain`, `rdfs:range`, and the FOAF/ORG alignments document the schema and are checked directly by tests; they are not used for inference.
 
-Generative AI assisted in drafting this document and the ontology artifacts from the approved spec and plan.
+Generative AI assisted in drafting this document and the ontology artifacts from the approved spec and plan, and drafted the 2026-12-19 alignment section.
