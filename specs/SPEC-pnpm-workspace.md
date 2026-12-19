@@ -138,10 +138,10 @@ An explicit `--input` always wins and skips the selection. The stale check compa
 **Commands:**
 
 - `pnpm dev` is unchanged: `uv run python -m webapp.dev_store` loads the selected graph only when the store is empty.
-- `pnpm store:load` becomes `uv run python -m webapp.dev_store --replace`: wait for Oxigraph, then replace the default graph with the selected graph even when the store has data. `python -m pipeline.load_graph --input …` keeps working unchanged for loading a specific file.
+- `pnpm store:load` becomes `uv run python -m webapp.dev_store --replace`: wait for Oxigraph, then replace the default graph with the selected graph even when the store has data. If neither graph file exists, it prints the build reminder as an error and exits `1`; unlike `pnpm dev`, a load command must not succeed without loading. `python -m pipeline.load_graph --input …` keeps working unchanged for loading a specific file.
 - `webapp/dev_store.py` imports nothing from `enrichment`; it only knows the output path. `pipeline/load_graph.py` is unchanged, because the pipeline must not depend on the enrichment module.
 
-**Tests (offline, in `tests/webapp/test_dev_store.py`):** each row of the selection table, including the stale case and its warning; `--input` overriding the selection; `--replace` loading into a populated store; and without `--replace`, a populated store still skipping the load.
+**Tests (offline, in `tests/webapp/test_dev_store.py`):** each row of the selection table, including the stale case and its warning; `--input` overriding the selection; `--replace` loading into a populated store and exiting `1` when no graph file exists; without `--replace`, a populated store still skipping the load; and `package.json`'s `store:load` script matching the command above.
 
 **Docs:** README quick start, `docs/web-app.md`, and `docs/enrichment.md` say that `pnpm store:load` and `pnpm dev` pick up the enriched graph.
 
