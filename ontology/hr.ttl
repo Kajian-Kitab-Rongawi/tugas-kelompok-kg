@@ -1,19 +1,27 @@
+# Alignment to FOAF and W3C ORG (SPEC-ontology.md, Decision 7): rdfs:subClassOf and
+# rdfs:subPropertyOf only, referenced by IRI. No import, no equivalence, no reasoner.
+
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix hr:   <https://example.org/hr#> .
+@prefix org:  <http://www.w3.org/ns/org#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
 hr:Employee a owl:Class ;
     rdfs:label "Employee" ;
-    rdfs:comment "An employee (brief: Employee)." .
+    rdfs:comment "An employee (brief: Employee)." ;
+    rdfs:subClassOf foaf:Person .
 
 hr:OrgUnit a owl:Class ;
     rdfs:label "Organisational unit" ;
-    rdfs:comment "A department or organisational unit (brief: BELONGS_TO)." .
+    rdfs:comment "A department or organisational unit (brief: BELONGS_TO)." ;
+    rdfs:subClassOf org:OrganizationalUnit .
 
 hr:Company a owl:Class ;
     rdfs:label "Company" ;
-    rdfs:comment "A company where an employee has worked (brief: WORKED_AT)." .
+    rdfs:comment "A company where an employee has worked (brief: WORKED_AT)." ;
+    rdfs:subClassOf org:Organization .
 
 hr:Employment a owl:Class ;
     rdfs:label "Employment" ;
@@ -21,11 +29,13 @@ hr:Employment a owl:Class ;
 
 hr:Position a owl:Class ;
     rdfs:label "Position" ;
-    rdfs:comment "A position that can be marked as key and can require skills." .
+    rdfs:comment "A position that can be marked as key and can require skills." ;
+    rdfs:subClassOf org:Post .
 
 hr:Project a owl:Class ;
     rdfs:label "Project" ;
-    rdfs:comment "A project on which employees collaborate (brief: COLLABORATED_ON)." .
+    rdfs:comment "A project on which employees collaborate (brief: COLLABORATED_ON)." ;
+    rdfs:subClassOf foaf:Project .
 
 hr:Skill a owl:Class ;
     rdfs:label "Skill" ;
@@ -34,12 +44,14 @@ hr:Skill a owl:Class ;
 hr:reportsTo a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "reports to" ;
     rdfs:comment "The direct manager of an Employee; indirect reporting uses hr:reportsTo+. (Brief: REPORTS_TO)" ;
+    rdfs:subPropertyOf org:reportsTo ;
     rdfs:domain hr:Employee ;
     rdfs:range hr:Employee .
 
 hr:belongsTo a owl:ObjectProperty ;
     rdfs:label "belongs to" ;
     rdfs:comment "The organisational unit to which an Employee belongs. (Brief: BELONGS_TO)" ;
+    rdfs:subPropertyOf org:memberOf ;
     rdfs:domain hr:Employee ;
     rdfs:range hr:OrgUnit .
 
