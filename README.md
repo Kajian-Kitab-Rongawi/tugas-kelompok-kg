@@ -103,6 +103,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Web-app guide](docs/web-app.md) | Prerequisites, dev and build commands, endpoint table, and the 503/504 behaviour |
 | [Packaging guide](docs/packaging.md) | uv environment, why the source stays at the root, and the cost of a future `src/` move |
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
+| [Task backlog](docs/backlog.md) | Open decisions, deferred tasks, and their triggers |
 | [Spec decisions intent](docs/intent/spec-decisions.md) | Confirmed 2026-12-15 decisions for specs and deferred improvements |
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived ontology implementation notes |
 | [Completed data-pipeline plan](docs/archive/tasks/plan-data-pipeline.md) | Archived data-pipeline implementation notes |
