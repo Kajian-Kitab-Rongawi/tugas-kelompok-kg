@@ -58,7 +58,7 @@ SHACL is selected over OWL reasoning because it works alongside Oxigraph unchang
 
 1. ~~The definitions of "key position" and "managerial experience" for CQ5 are not final.~~ **Resolved 2026-12-15:** the definitions in the [queries spec](SPEC-queries.md#query-semantics) are approved as implemented.
 2. ~~The frontend stack needs team approval before the `web-app` spec is written.~~ **Resolved 2026-12-09:** React 19 + Vite, reading the live Oxigraph store. The [web-app spec](SPEC-web-app.md) declines Cytoscape.js and YASGUI for V1 (deterministic SVG and a plain console), so neither is approved. Approved on 2026-12-07: `pyshacl` (shacl-validation) and FastAPI (web-app backend).
-3. Whether the ontology adds alignment links to public vocabularies (for example `rdfs:subClassOf foaf:Person`, W3C ORG) to support the design-justification requirement. This would change the approved ontology spec.
+3. ~~Whether the ontology adds alignment links to public vocabularies (for example `rdfs:subClassOf foaf:Person`, W3C ORG) to support the design-justification requirement.~~ **Resolved 2026-12-19:** yes. Seven terms are aligned to FOAF and W3C ORG with `rdfs:subClassOf` / `rdfs:subPropertyOf` only, with no import and no reasoner; see [ontology Decision 7](SPEC-ontology.md#alignment-to-public-vocabularies-decision-7-2026-12-19).
 
 ## AI Usage
 
