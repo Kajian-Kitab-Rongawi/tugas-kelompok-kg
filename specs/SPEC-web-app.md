@@ -289,7 +289,7 @@ Status: **Draft — pending team review.** Backlog item T3 in [`docs/backlog.md`
 
 **Verification:** the new entity and neighbourhood tests listed in the [testing strategy](#testing-strategy); `pnpm typecheck` and `pnpm build` stay clean; manually, with the enriched graph loaded, the entity page for `Python` shows `Wikidata Q28865`.
 
-**Evidence (2026-12-19, Windows 11, Python 3.14):** `pytest tests/webapp -q` → 159 passed, 8 skipped; full suite → 431 passed, 20 skipped; `pnpm typecheck` and `pnpm build` clean with no frontend change. The manual check against a live Oxigraph is still to do.
+**Evidence (2026-12-19, Windows 11, Python 3.14):** `pytest tests/webapp -q` → 159 passed, 8 skipped; full suite → 431 passed, 20 skipped; `pnpm typecheck` and `pnpm build` clean with no frontend change. Live check against Oxigraph 0.5.13, with the graph built from the committed fictional fixture and enriched: `python -m webapp.dev_store --replace` (the command behind `pnpm store:load`) loaded `hr-enriched.ttl`; `/api/entity` returned `wikidataId` `Q28865` for `Python`, `Q1988917` for `Data Analysis`, and `Q179012` for `Project Management`, and `null` for projects; `/api/neighbourhood` for `Python` returned only HR nodes. After touching `hr.ttl`, the same command warned and loaded `hr.ttl` (`wikidataId` `null`); re-enriching and reloading restored `Q28865`. Without `--replace`, a populated store skipped the load.
 
 ## Open Questions
 
