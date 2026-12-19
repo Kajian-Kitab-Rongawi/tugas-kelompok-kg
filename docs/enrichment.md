@@ -71,7 +71,7 @@ python -m pytest tests/enrichment -v
 - A matched skill gets one `owl:sameAs` to `http://www.wikidata.org/entity/<qid>` and one `rdfs:comment` when the cached description is non-empty.
 - Unmatched skills are printed in the report and gain no triple; the command still exits 0.
 - Other triples and the input graph are unchanged. The command refuses to write over its input path.
-- Output is sorted and deterministic: identical input and cache produce byte-identical Turtle.
+- Output is sorted and deterministic, with LF line endings on every operating system: identical input and cache produce byte-identical Turtle on Windows, macOS, and Linux.
 - The enriched graph is checked by the same offline pySHACL gate as the pipeline output.
 
 Generative AI (Command Code) drafted this guide from the approved enrichment spec and the implementation.

@@ -639,6 +639,17 @@ def test_cli_writes_turtle_and_creates_directories(tmp_path):
     )
 
 
+def test_cli_writes_lf_line_endings_on_every_platform(tmp_path):
+    # write_text without newline= would turn "\n" into "\r\n" on Windows.
+    output = tmp_path / "hr.ttl"
+
+    assert main(["--input", str(FIXTURE), "--output", str(output)]) == 0
+
+    data = output.read_bytes()
+    assert b"\r" not in data
+    assert data.endswith(b"\n")
+
+
 def test_cli_writes_nothing_on_failure(tmp_path):
     invalid = write_csv(tmp_path, [one_row(person="not-a-uri")])
     output = tmp_path / "hr.ttl"

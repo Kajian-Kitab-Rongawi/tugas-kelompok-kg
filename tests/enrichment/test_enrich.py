@@ -217,6 +217,17 @@ def test_cli_writes_nothing_when_the_cache_is_invalid(tmp_path, capsys):
     assert "qid" in capsys.readouterr().err
 
 
+def test_cli_writes_lf_line_endings_on_every_platform(tmp_path):
+    # write_text without newline= would turn "\n" into "\r\n" on Windows.
+    output = tmp_path / "enriched.ttl"
+
+    assert main(["--input", str(SAMPLE), "--cache", str(FIXTURE), "--output", str(output)]) == 0
+
+    data = output.read_bytes()
+    assert b"\r" not in data
+    assert data.endswith(b"\n")
+
+
 def test_cli_output_is_byte_identical(tmp_path):
     first = tmp_path / "one.ttl"
     second = tmp_path / "two.ttl"

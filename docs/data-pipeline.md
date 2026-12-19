@@ -126,7 +126,7 @@ Fixture snapshot, local Oxigraph (`oxigraph:0.5.13`):
 
 | Check | Result |
 |---|---|
-| `pytest tests/pipeline` | 100 passed on 2026-12-08; 106 passed on 2026-12-19, offline |
+| `pytest tests/pipeline` | 100 passed on 2026-12-08; 107 passed on 2026-12-19 (after the LF line-ending fix), offline |
 | pySHACL conformance | 0 violations, 0 warnings |
 | Byte stability | identical Turtle across `PYTHONHASHSEED=1/2/3` |
 | Load twice | 92 triples after each load — replaced, not appended |
@@ -150,18 +150,18 @@ The live-snapshot row above predates fingerprints, so its snapshot cannot be ide
 
 The snapshot is never committed: it describes real people. Because the fetch query has a `LIMIT` and no `ORDER BY`, and Wikidata keeps changing, two fetches can return different rows, so each reference snapshot is identified here instead ([spec](../specs/SPEC-data-pipeline.md#selected-source-and-licence)). The fingerprint holds no personal data.
 
-| Retrieved (UTC) | `--limit` | Data rows | People / companies | CSV SHA-256 | Graph built with `--seed 42` | SHACL | CQ5 candidates (key Position, `asOf` 2026-12-19) |
-|---|---|---|---|---|---|---|---|
-| 2026-12-19 07:18 | 2000 | 2,000 | 1,766 / 184 | `4c34b36736befb4c4aee0f97cd19f1227ebbdb7c59c31975b26c908d644caa6b` | 19,183 triples: 1,766 Employees, 184 Companies, 1,989 Employments, 4 Positions, 2 Projects, 3 Skills, 3 OrgUnits; byte-identical on rebuild | 0 violations, 0 warnings | 368 (`Analyst`) |
+| Retrieved (UTC) | `--limit` | Data rows | People / companies | CSV SHA-256 | Graph SHA-256 (`--seed 42`) | Graph built with `--seed 42` | SHACL | CQ5 candidates (key Position, `asOf` 2026-12-19) |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-19 07:18 | 2000 | 2,000 | 1,766 / 184 | `4c34b36736befb4c4aee0f97cd19f1227ebbdb7c59c31975b26c908d644caa6b` | `2e088c04ec7cadf41c49e5883aeac07aa5e25a11c81dd9d1e9174213bc022977` | 19,183 triples: 1,766 Employees, 184 Companies, 1,989 Employments, 4 Positions, 2 Projects, 3 Skills, 3 OrgUnits; byte-identical on rebuild | 0 violations, 0 warnings | 368 (`Analyst`) |
 
 To check your snapshot, hash it and compare with the table:
 
 ```sh
-sha256sum data/raw/wikidata_linkedin.csv                                   # Linux, macOS, Git Bash
-(Get-FileHash data/raw/wikidata_linkedin.csv -Algorithm SHA256).Hash        # PowerShell (prints upper case)
+sha256sum data/raw/wikidata_linkedin.csv data/generated/hr.ttl                    # Linux, macOS, Git Bash
+Get-FileHash data/raw/wikidata_linkedin.csv, data/generated/hr.ttl -Algorithm SHA256   # PowerShell (prints upper case)
 ```
 
-The same hash means the same snapshot, so the same build must give the same counts. A different hash explains different numbers. The CSV hash is the same on every operating system, because the fetcher writes `\r\n` line endings itself. The graph file is identified by its counts, not a hash, because `build_graph` writes platform line endings.
+The same hash means the same snapshot, so the same build must give the same counts. A different hash explains different numbers. Both hashes are the same on every operating system: the fetcher writes `\r\n` line endings itself, and `build_graph` writes LF everywhere. (Before 2026-12-19, `build_graph` wrote platform line endings, so a graph built on Windows had different bytes; rebuild before comparing an older file.)
 
 When you cite numbers from a new fetch, add a row here first.
 
