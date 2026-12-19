@@ -17,6 +17,7 @@ The pipeline serves developers of the `queries` module. It must provide the data
 - Source: **Wikidata**, licensed **CC0 1.0** (public-domain dedication), queried through the Wikidata Query Service (WDQS) SPARQL endpoint `https://query.wikidata.org/sparql`.
 - CC0 imposes no attribution requirement, but the pipeline still records the source, retrieval date, query, and endpoint in tracked documentation for provenance. No share-alike obligation applies to adapted output.
 - The source data is public and about real people and real organisations. The fetched snapshot and the generated graph stay local and git-ignored; the repository never stores them.
+- **Snapshot fingerprint (resolved 2026-12-19).** Because the fetch query has a `LIMIT` and no `ORDER BY`, and Wikidata changes over time, a later fetch can return different rows. Instead of committing the snapshot, each reference snapshot is identified in [`docs/data-pipeline.md`](../docs/data-pipeline.md) by its retrieval date, `--limit`, data-row count, the SHA-256 of the CSV file, and the triple and entity counts of the graph built from it with `--seed 42`. The graph file itself is not hashed, because `build_graph` writes platform line endings, so its bytes differ between Windows and Linux. The fingerprint holds no personal data. A teammate who computes the same CSV hash has the same snapshot and must get the same graph; a different hash explains different numbers. The fetcher writes `\r\n` line endings with `newline=""`, so the hash does not depend on the operating system.
 - Core Wikidata properties:
 
 | Property | Meaning | Role in this pipeline |
@@ -236,6 +237,7 @@ No reasoner or network access is used by the automated tests; pySHACL runs offli
   - Validate and normalize identifiers, dates, and ranges before emitting a graph.
   - Keep generation deterministic, sort serialized triples, and include source provenance and the CC0 licence in tracked documentation.
   - Send the descriptive `User-Agent` and respect WDQS rate limits on the on-demand fetch.
+  - Record the fingerprint of every snapshot whose numbers are cited in the docs, as described under [Selected source and licence](#selected-source-and-licence).
 - **Ask first:**
   - Adding dependencies, changing the Wikidata properties, query scope, or licence, or adding another source.
   - Changing the synthetic split between source-backed employment and generated reporting/project/skill data.
@@ -272,8 +274,8 @@ No reasoner or network access is used by the automated tests; pySHACL runs offli
 
 ## Open Questions
 
-- Whether the course submission should commit a small frozen snapshot for reproducibility. Currently no: the snapshot describes real people and stays local. Revisit only if the team decides the privacy trade-off is acceptable.
+None. ~~Whether the course submission should commit a small frozen snapshot for reproducibility.~~ **Resolved 2026-12-19 (backlog T2):** no. The snapshot describes real people, and committing it would break the boundary above. Reproducibility comes from the recorded snapshot fingerprint instead, plus the deterministic build and the fictional fixtures that tests and CI use.
 
 ## AI Usage
 
-Generative AI assisted with the Wikidata source research, property mapping, this revision of the specification, and the 2026-12-15 loader endpoint amendment. The project team approves the source contract and the synthetic/real data split before implementation.
+Generative AI assisted with the Wikidata source research, property mapping, this revision of the specification, the 2026-12-15 loader endpoint amendment, and the 2026-12-19 snapshot-fingerprint resolution. The project team approves the source contract and the synthetic/real data split before implementation.
