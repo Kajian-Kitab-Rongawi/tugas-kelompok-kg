@@ -29,6 +29,9 @@ jobs:
       - name: Test data pipeline
         run: uv run --frozen pytest tests/pipeline -v
 
+      - name: Test enrichment
+        run: uv run --frozen pytest tests/enrichment -v
+
       - name: Test queries
         run: uv run --frozen pytest tests/queries -v
 

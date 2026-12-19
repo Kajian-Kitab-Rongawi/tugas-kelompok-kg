@@ -28,7 +28,7 @@ The split copies the approved data-pipeline pattern: the network is used by one 
 ### Step 1 — On-demand refresh (`enrichment/refresh.py`)
 
 - Reads the committed cache CSV and, for every row, fetches the current label and description of the given Wikidata item.
-- Rewrites the cache with the current values, a `retrieved` date, and the Wikidata `revision` timestamp of each item.
+- Rewrites the cache with the current values, a `retrieved` date, and the Wikidata revision ID (`lastrevid`) of each item.
 - Python standard library only (`urllib.request`); no HTTP client dependency.
 - Sends a descriptive `User-Agent`, per the WDQS user-agent policy.
 - **Never chooses a Q-ID.** A row with no `qid` is an error, not a search. Choosing the item is a human decision recorded in the cache.

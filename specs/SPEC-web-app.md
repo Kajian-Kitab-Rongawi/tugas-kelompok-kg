@@ -30,6 +30,7 @@ It covers the four Stream 1 requirements assigned to this module by the [capabil
 
 - Python 3.11+.
 - Backend: `fastapi==0.166.0`, `uvicorn==0.56.0`. `fastapi` and the `web-app` backend were approved in the capability map; `uvicorn` is that backend's ASGI server. **These three pins were approved by the team on 2026-12-09.**
+- Direct dependency: `typing-extensions==4.16.0`, imported by `webapp/models.py` for `TypedDict` on Python 3.11; declared directly in `pyproject.toml` on 2026-12-15.
 - Test-only: `httpx2==2.18.1`, required by `fastapi.testclient`. Starlette 1.10 deprecated the plain `httpx` client, so this is the supported package. No other test dependency.
 - Reused as-is: `rdflib==7.6.0`, `pyshacl==0.40.2`, `queries.bind_query`, `validation.validate_graph`. Standard library for HTTP to Oxigraph (`urllib.request`).
 - Frontend: `react@19.3.1`, `react-dom@19.3.1`, `vite@8.4.2`, `@vitejs/plugin-react@6.3.1`, `typescript@7.0.2`, `@types/react@19.3.3`, `@types/react-dom@19.3.0`. No runtime dependency beyond React.
@@ -107,6 +108,9 @@ tests/
     test_console.py
     test_quality.py
     test_catalogue.py
+    test_graph.py                  → StoreClient response parsing and error mapping
+    test_health.py                 → /api/health reports store reachability
+    test_dev_store.py              → Offline tests for webapp.dev_store
     test_openapi.py                → Concrete response schemas in /api/openapi.json
     test_live.py                   → Optional, skipped without HR_OXIGRAPH_ENDPOINT
 ```
@@ -165,7 +169,8 @@ Rules that the contract depends on:
 - `iri` inputs must match `^https://example\.org/hr#[A-Za-z0-9_.-]+$`. Anything else is `400`. The IRI is serialised with `URIRef(...)` in the query, never interpolated raw, so a crafted value cannot inject SPARQL.
 - `/api/search` ranks matches that start with `q` before matches that only contain it, then falls back to alphabetical label and IRI for determinism. It searches only the six labelled node types (`Employee`, `Company`, `Project`, `Skill`, `Position`, `OrgUnit`) and caps the response at `limit` (default 20, maximum 100).
 - An unknown but well-formed IRI is `404` for `/api/entity` and `/api/neighbourhood`.
-- An unreachable store is `503` with `{"detail": "Oxigraph is not reachable at <url>. Start it with 'docker compose up -d'."}`.
+- An unreachable store is `503` with `{"detail": "Oxigraph is not reachable at <url>: <reason>. Start it with 'docker compose up -d'."}`.
+- A non-2xx store answer is `502` with `{"detail": "<store body>", "storeStatus": <status>}`; a malformed or unusable store body is `502` with `{"detail": "<reason>"}`.
 - `employments` is ordered by `startDate` descending, ongoing first. `reportingChain` is ordered nearest manager first and excludes the employee. Missing relations are `null` or `[]`, never omitted.
 - `wikidataId` is the trailing `Q<digits>` of the local name, for Employee and Company only; otherwise `null`.
 - `/api/query` inspects the store's response `Content-Type` rather than sniffing the query text. The frontend displays at most 500 bindings rows and states how many were withheld.

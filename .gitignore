@@ -3,7 +3,7 @@
 # For a skill authored for this repo, track it explicitly with `git add -f`.
 .agents/skills/
 
-# Manually downloaded Kaggle dataset; never include it in version control.
+# Legacy local dataset remnants; never include them in version control.
 /Egypt/
 /Egypt.zip
 

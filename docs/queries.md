@@ -2,7 +2,7 @@
 
 Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [Queries spec](../specs/SPEC-queries.md) · [Ontology guide](ontology.md)
 
-The [`queries/`](../queries/) folder holds one SPARQL 1.1 file per competency question (CQ). The [queries spec](../specs/SPEC-queries.md) is authoritative; this page is the reference for running the queries and reading their results.
+The [`queries/`](../queries/) folder holds the SPARQL 1.1 files for the competency questions (CQs): six named queries covering CQ1-CQ5, with CQ3 split across two files. The [queries spec](../specs/SPEC-queries.md) is authoritative; this page is the reference for running the queries and reading their results.
 
 ## Catalogue
 

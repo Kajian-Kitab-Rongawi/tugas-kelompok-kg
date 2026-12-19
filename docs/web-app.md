@@ -80,7 +80,7 @@ Every route that needs the store returns a documented status instead of a stack 
 |---|---|---|
 | `503` | Oxigraph refuses the connection | `{"detail": "Oxigraph is not reachable at <url>: … Start it with 'docker compose up -d'."}` |
 | `504` | Oxigraph does not answer within 30 s | `{"detail": "Oxigraph at <url> timed out after 30.0s"}` |
-| `502` | Oxigraph answers non-2xx, or with a malformed/unusable body (invalid SPARQL JSON or non-Turtle) | the store's status and message, verbatim |
+| `502` | Oxigraph answers non-2xx, or with a malformed/unusable body (invalid SPARQL JSON or non-Turtle) | For a non-2xx answer, `{"detail": "<store body>", "storeStatus": <status>}`; for an unusable body, `{"detail": "<reason>"}` |
 
 The pages show what the API returns: the message, with its HTTP status, in place of the result.
 

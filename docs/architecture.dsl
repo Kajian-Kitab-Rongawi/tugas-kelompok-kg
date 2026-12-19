@@ -39,7 +39,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
             }
 
             queries = container "SPARQL Query Library" "Six named SPARQL 1.1 queries answering CQ1-CQ5, plus a binder that rewrites their parameter block for the API." "SPARQL 1.1, Python" {
-                catalogue = component "Query Catalogue" "One .rq file per competency question, each with documented parameters, stable result columns, and example values that run in a console." "SPARQL 1.1"
+                catalogue = component "Query Catalogue" "Six named .rq files for CQ1-CQ5 (CQ3 is split across two), each with documented parameters, stable result columns, and example values that run in a console." "SPARQL 1.1"
                 binder = component "Parameter Binder" "load_query and bind_query rewrite the single VALUES block with typed parameters and reject unknown or missing required names." "Python, rdflib"
 
                 binder -> catalogue "Binds parameters into the saved queries in"

@@ -1,5 +1,7 @@
 # Spec: ontology
 
+Status: **Approved — decisions recorded 2026-11-18.**
+
 Module id: `ontology` (see the [capability map](CAPABILITY-MAP.md)). Depends on no other module.
 
 Related: [project guide](../README.md) · [approved data-pipeline spec](SPEC-data-pipeline.md) · [ontology guide](../docs/ontology.md) · [archived implementation plan](../docs/archive/tasks/plan-ontology.md).

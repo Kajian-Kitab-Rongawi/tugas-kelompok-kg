@@ -32,23 +32,25 @@ The JavaScript workspace uses [pnpm](https://pnpm.io/) (`pnpm-workspace.yaml` in
 
 ## Decision: the source stays at the repository root
 
-The project is a **virtual project**. `pyproject.toml` declares no build system, and `tool.uv.package = false` keeps that explicit. uv installs the dependencies but not the project itself. As a result, `pipeline`, `queries`, `webapp`, and `validation` stay at the repository root and keep their import names.
+The project is a **virtual project**. `pyproject.toml` declares no build system, and `tool.uv.package = false` keeps that explicit. uv installs the dependencies but not the project itself. As a result, `pipeline`, `queries`, `webapp`, `validation`, and `enrichment` stay at the repository root and keep their import names.
 
-`[tool.pytest.ini_options] pythonpath = ["."]` is load-bearing. The four modules are importable only from the repository root. Before this setting, `python -m pytest` passed and bare `pytest` failed with `ModuleNotFoundError: No module named 'pipeline'` (and the same error for `queries`, `webapp`, and `validation`). `uv run pytest` runs the console script, so it failed the same way. Five documented commands use bare `pytest` and were already broken:
+`[tool.pytest.ini_options] pythonpath = ["."]` is load-bearing. The five modules are importable only from the repository root. Before this setting, `python -m pytest` passed and bare `pytest` failed with `ModuleNotFoundError: No module named 'pipeline'` (and the same error for `queries`, `validation`, `webapp`, and `enrichment`). `uv run pytest` runs the console script, so it failed the same way. Seven documented commands use bare `pytest` and were already broken:
 
 - `docs/data-pipeline.md` — `pytest tests/pipeline -v`
+- `specs/SPEC-ontology.md` — `pytest tests/ontology -v`
 - `specs/SPEC-data-pipeline.md` — `pytest tests/pipeline -v`
 - `specs/SPEC-queries.md` — `pytest tests/queries -v`
 - `specs/SPEC-shacl-validation.md` — `pytest tests/validation -v`
 - `specs/SPEC-web-app.md` — `pytest tests/webapp -v`
+- `specs/SPEC-enrichment.md` — `pytest tests/enrichment -v`
 
-All five pass now, with no edit to the commands and no file moved.
+All seven pass now, with no edit to the commands and no file moved.
 
 A `src/` layout was rejected for this change because it repairs nothing that the `pythonpath` setting does not repair, and it costs a migration (below). Reconsider it when a program outside this repository must import the code.
 
 ## Path B: a future move to `src/tk_kg/`
 
-The alternative is a real package: add a `[build-system]` using `uv_build`, move the four modules under `src/tk_kg/`, and let uv install the project into the environment. Imports then work from any directory, with no `pythonpath` setting. `uv init --lib` produces this layout.
+The alternative is a real package: add a `[build-system]` using `uv_build`, move the five modules under `src/tk_kg/`, and let uv install the project into the environment. Imports then work from any directory, with no `pythonpath` setting. `uv init --lib` produces this layout.
 
 Do not start this move without a spec revision first; [AGENTS.md](../AGENTS.md) requires the spec to change before the code.
 
@@ -59,11 +61,11 @@ Do not start this move without a spec revision first; [AGENTS.md](../AGENTS.md) 
 
 ### What it costs
 
-The counts below were taken on 2026-12-10 and drift as the code changes.
+The counts below were refreshed on 2026-12-19 and drift as the code changes.
 
-1. **31 import lines in `tests/`** become `from tk_kg.pipeline import …` and similar.
-2. **28 `python -m` commands** (5 in the README, the rest in the guides and specs) change their module path. The command name follows the directory path.
-3. **85 path references** across the five module specs and seven guides change.
+1. **38 import lines in `tests/`** become `from tk_kg.pipeline import …` and similar.
+2. **58 `python -m` commands** (8 in the README, the rest in the guides and specs) change their module path. The command name follows the directory path.
+3. **87 module-path references** across the six module specs and eight guides change.
 4. **A spec revision**, because each spec names the module paths in its project-structure section.
 5. **`validation/__init__.py` line 10** uses `parents[1]` to find `shapes/`. Under `src/tk_kg/validation/`, `parents[1]` is `src/`, so the path is wrong. Use `parents[2]`, or better `importlib.resources`. This one fails only at validation time, not at import.
 6. **`.gitignore` rule `/webapp/static/` stops matching.** After the move the build output is under `src/tk_kg/webapp/static/` and becomes committable. Update the rule.

@@ -215,7 +215,7 @@ graph LR
       subgraph 23 ["SPARQL Query Library"]
         style 23 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-        24["<div style='font-weight: bold'>Query Catalogue</div><div style='font-size: 70%; margin-top: 0px'>[Component: SPARQL 1.1]</div><div style='font-size: 80%; margin-top:10px'>One .rq file per competency<br />question, each with<br />documented parameters, stable<br />result columns, and example<br />values that run in a console.</div>"]
+        24["<div style='font-weight: bold'>Query Catalogue</div><div style='font-size: 70%; margin-top: 0px'>[Component: SPARQL 1.1]</div><div style='font-size: 80%; margin-top:10px'>Six named .rq files for<br />CQ1-CQ5 (CQ3 is split across<br />two), each with documented<br />parameters, stable result<br />columns, and example values<br />that run in a console.</div>"]
         style 24 fill:#85bbf0,stroke:#5d82a8,color:#000000
         25["<div style='font-weight: bold'>Parameter Binder</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, rdflib]</div><div style='font-size: 80%; margin-top:10px'>load_query and bind_query<br />rewrite the single VALUES<br />block with typed parameters<br />and reject unknown or missing<br />required names.</div>"]
         style 25 fill:#85bbf0,stroke:#5d82a8,color:#000000

@@ -126,7 +126,7 @@ Fixture snapshot, local Oxigraph (`oxigraph:0.5.13`):
 
 | Check | Result |
 |---|---|
-| `pytest tests/pipeline` | 100 passed, offline |
+| `pytest tests/pipeline` | 100 passed on 2026-12-08; 106 passed on 2026-12-19, offline |
 | pySHACL conformance | 0 violations, 0 warnings |
 | Byte stability | identical Turtle across `PYTHONHASHSEED=1/2/3` |
 | Load twice | 92 triples after each load — replaced, not appended |

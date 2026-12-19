@@ -190,13 +190,15 @@ data/                          → Local generated output; ignored by git
 docker-compose.yml             → Local Oxigraph service and persistent store
 
 docs/
-  data-pipeline.md             → To be created during implementation: provenance, input preparation, and local run instructions
+  data-pipeline.md             → Provenance, input preparation, local run instructions, and verification record
 
 tests/
   pipeline/
     fixtures/wikidata_employment.csv → Small hand-authored fictional snapshot, never fetched from Wikidata
+    test_fetch_wikidata.py           → Fetcher request construction and response handling, offline
     test_build_graph.py              → Validation, normalization, mapping, determinism, and CQ patterns
     test_load_graph.py               → Loader request construction, tested without a live endpoint
+    test_shacl_conformance.py        → Offline pySHACL gate on the fixture-built graph
 ```
 
 ## Code Style
