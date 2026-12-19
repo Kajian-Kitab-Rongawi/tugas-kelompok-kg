@@ -17,7 +17,7 @@ The pipeline serves developers of the `queries` module. It must provide the data
 - Source: **Wikidata**, licensed **CC0 1.0** (public-domain dedication), queried through the Wikidata Query Service (WDQS) SPARQL endpoint `https://query.wikidata.org/sparql`.
 - CC0 imposes no attribution requirement, but the pipeline still records the source, retrieval date, query, and endpoint in tracked documentation for provenance. No share-alike obligation applies to adapted output.
 - The source data is public and about real people and real organisations. The fetched snapshot and the generated graph stay local and git-ignored; the repository never stores them.
-- **Snapshot fingerprint (resolved 2026-12-19).** Because the fetch query has a `LIMIT` and no `ORDER BY`, and Wikidata changes over time, a later fetch can return different rows. Instead of committing the snapshot, each reference snapshot is identified in [`docs/data-pipeline.md`](../docs/data-pipeline.md) by its retrieval date, `--limit`, data-row count, the SHA-256 of the CSV file, and the triple and entity counts of the graph built from it with `--seed 42`. The graph file itself is not hashed, because `build_graph` writes platform line endings, so its bytes differ between Windows and Linux. The fingerprint holds no personal data. A teammate who computes the same CSV hash has the same snapshot and must get the same graph; a different hash explains different numbers. The fetcher writes `\r\n` line endings with `newline=""`, so the hash does not depend on the operating system.
+- **Snapshot fingerprint (resolved 2026-12-19).** Because the fetch query has a `LIMIT` and no `ORDER BY`, and Wikidata changes over time, a later fetch can return different rows. Instead of committing the snapshot, each reference snapshot is identified in [`docs/data-pipeline.md`](../docs/data-pipeline.md) by its retrieval date, `--limit`, data-row count, the SHA-256 of the CSV file, and the SHA-256, triple count, and entity counts of the graph built from it with `--seed 42`. Both files have the same bytes on every operating system: the fetcher writes `\r\n` itself, and `build_graph` writes LF (amended 2026-12-19; before that it wrote platform line endings, so graph hashes taken on Windows and Linux differed). The fingerprint holds no personal data. A teammate who computes the same CSV hash has the same snapshot and must get the same graph; a different hash explains different numbers. The fetcher writes `\r\n` line endings with `newline=""`, so the hash does not depend on the operating system.
 - Core Wikidata properties:
 
 | Property | Meaning | Role in this pipeline |
@@ -142,7 +142,7 @@ The generated records are demonstrative, not claims about the real people in the
 - Python 3.11+.
 - Existing dependencies only: `rdflib==7.6.0` for RDF and `pytest==9.2.0` for tests. Use the Python standard library for CSV, dates, hashing, random, and HTTP; do not add a dependency without approval.
 - Oxigraph 0.5.13 in Docker Compose using `ghcr.io/oxigraph/oxigraph:0.5.13` ([upstream release](https://github.com/oxigraph/oxigraph/releases/tag/v0.5.13)); do not use `latest`. Persist its store in a local Docker volume mounted at `/data`. The server listens on `0.0.0.0:7878` inside the container, while Compose publishes it only on the host at `127.0.0.1:7878` (`127.0.0.1:7878:7878`).
-- RDF output: Turtle, using the namespace and schema in `ontology/hr.ttl`. The writer must sort triples (or otherwise guarantee stable order) so the same input and seed yield byte-identical files.
+- RDF output: Turtle, using the namespace and schema in `ontology/hr.ttl`. The writer must sort triples (or otherwise guarantee stable order) and write LF (`\n`) line endings on every operating system, so the same input and seed yield byte-identical files on Windows, macOS, and Linux.
 
 ## Commands
 
@@ -256,7 +256,7 @@ No reasoner or network access is used by the automated tests; pySHACL runs offli
 3. Q-ID IRIs are stable and collision-safe; ISO date-times normalize to `xsd:date`; duplicate `P108`/`P39` rows collapse deterministically; at most one ongoing Employment per Employee carries `hr:hasPosition`.
 4. The real layer maps Employees, multiple Companies, and Employments as specified, emits no undeclared LinkedIn literals, and never invents an `endDate`.
 5. The synthetic layer is deterministic, acyclic, contains a three-level reporting chain and the required project, skill, and flag patterns, and stores no duration or transitive reporting edge.
-6. Identical snapshot bytes and seed produce byte-identical Turtle.
+6. Identical snapshot bytes and seed produce byte-identical Turtle, with LF line endings on every operating system.
 7. The generated Turtle parses with `rdflib`, uses no undeclared ontology terms, and conforms to every shape in `shapes/hr-shapes.ttl` with zero violations and zero warnings in the pipeline's offline pySHACL conformance test.
 8. Loading replaces, rather than appends to, the local Oxigraph default graph using HTTP `PUT` to `/store?default`; Compose publishes only `127.0.0.1:7878` and persists the store in a local volume.
 9. `pytest tests/pipeline -v` passes without Oxigraph, Docker, Wikidata, or network access.

@@ -43,7 +43,7 @@ The split copies the approved data-pipeline pattern: the network is used by one 
   - `rdfs:comment` → the cached description, when the description is non-empty.
 - Leaves every other triple, and every unmatched `hr:Skill`, unchanged.
 - Prints a report of matched and unmatched skills. Unmatched labels are never invented or guessed.
-- Sorts the output so that the same input and cache produce byte-identical Turtle.
+- Sorts the output and writes LF (`\n`) line endings on every operating system, so that the same input and cache produce byte-identical Turtle on Windows, macOS, and Linux (line endings amended 2026-12-19).
 - Performs no network access and starts no Docker.
 
 ## Data contract: the cache file
@@ -178,7 +178,7 @@ Tests use `pytest` and `rdflib` against a hand-authored fictional cache and the 
 1. `python -m enrichment.enrich` writes a graph in which every cached skill carries exactly one `owl:sameAs` to the item named in the cache.
 2. Unmatched skills are reported on exit and gain no triple; the command does not fail for that reason.
 3. A duplicate, empty, or malformed cache row fails with the row number and the column name, and writes no output.
-4. Identical input and cache bytes produce byte-identical Turtle.
+4. Identical input and cache bytes produce byte-identical Turtle, with LF line endings on every operating system.
 5. The enriched graph parses with `rdflib`, uses no undeclared `hr:` term, and conforms to every shape in `shapes/hr-shapes.ttl` with zero violations and zero warnings.
 6. `pytest tests/enrichment -v` passes without network access, Docker, or Oxigraph.
 7. No dependency is added, and `pipeline/build_graph.py` is unchanged.
@@ -188,6 +188,7 @@ Tests use `pytest` and `rdflib` against a hand-authored fictional cache and the 
 
 - `uv run --frozen pytest tests/enrichment -q` → **28 passed** offline; full suite **410 passed, 20 skipped**.
 - Manual CLI on `ontology/examples/sample.ttl` with the fictional fixture matched `Data Engineering`, was byte-identical across runs, and validated with **0 violations, 0 warnings**.
+- 2026-12-19 line-ending amendment: `pytest tests/enrichment -q` → **29 passed** on Windows, including the new LF test, which failed before the fix; full suite **438 passed, 20 skipped**.
 - `python -m enrichment.refresh` refreshed the three tracked rows from Wikidata on 2026-12-15; [`docs/enrichment.md`](../docs/enrichment.md) records the source, endpoint, retrieval date, and CC0 1.0 licence.
 - Success criteria 1–8 are met by `enrichment/` and `tests/enrichment/`.
 
