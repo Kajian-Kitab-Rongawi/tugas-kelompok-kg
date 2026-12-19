@@ -144,4 +144,25 @@ Live snapshot, built and validated in memory:
 | pySHACL conformance | 0 violations, 0 warnings |
 | CQ1 / CQ2 / CQ3 / CQ4 / CQ5 | all return rows (CQ5: 383 candidates for the key Position) |
 
+The live-snapshot row above predates fingerprints, so its snapshot cannot be identified; see the next section.
+
+## Snapshot fingerprints
+
+The snapshot is never committed: it describes real people. Because the fetch query has a `LIMIT` and no `ORDER BY`, and Wikidata keeps changing, two fetches can return different rows, so each reference snapshot is identified here instead ([spec](../specs/SPEC-data-pipeline.md#selected-source-and-licence)). The fingerprint holds no personal data.
+
+| Retrieved (UTC) | `--limit` | Data rows | People / companies | CSV SHA-256 | Graph built with `--seed 42` | SHACL | CQ5 candidates (key Position, `asOf` 2026-12-19) |
+|---|---|---|---|---|---|---|---|
+| 2026-12-19 07:18 | 2000 | 2,000 | 1,766 / 184 | `4c34b36736befb4c4aee0f97cd19f1227ebbdb7c59c31975b26c908d644caa6b` | 19,183 triples: 1,766 Employees, 184 Companies, 1,989 Employments, 4 Positions, 2 Projects, 3 Skills, 3 OrgUnits; byte-identical on rebuild | 0 violations, 0 warnings | 368 (`Analyst`) |
+
+To check your snapshot, hash it and compare with the table:
+
+```sh
+sha256sum data/raw/wikidata_linkedin.csv                                   # Linux, macOS, Git Bash
+(Get-FileHash data/raw/wikidata_linkedin.csv -Algorithm SHA256).Hash        # PowerShell (prints upper case)
+```
+
+The same hash means the same snapshot, so the same build must give the same counts. A different hash explains different numbers. The CSV hash is the same on every operating system, because the fetcher writes `\r\n` line endings itself. The graph file is identified by its counts, not a hash, because `build_graph` writes platform line endings.
+
+When you cite numbers from a new fetch, add a row here first.
+
 `data/raw/` and `data/generated/` are inside the git-ignored `data/` tree; neither the snapshot nor the graph enters version control.

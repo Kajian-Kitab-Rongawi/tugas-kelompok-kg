@@ -14,7 +14,7 @@ Sources: open questions and deferred lists in [`specs/CAPABILITY-MAP.md`](../spe
 - **Done when:** a written decision exists and any affected spec, ontology, tests, and docs match it.
 
 ### T2 — Close the frozen-snapshot open question
-- **Status:** Decision (open question in `specs/SPEC-data-pipeline.md`).
+- **Status:** Implemented 2026-12-19 on `docs/snapshot-fingerprint`. The team decided not to commit the snapshot; reproducibility comes from a recorded snapshot fingerprint (CSV SHA-256 plus graph counts) in `docs/data-pipeline.md`, and the spec's open question is closed.
 - **Question:** whether the course submission commits a small frozen Wikidata snapshot for reproducibility. Current stance: no, because the snapshot describes real people.
 - **If no:** replace the bullet with a dated resolution and the privacy reason.
 - **If yes:** amend the spec with the privacy trade-off and keep tests/CI on fictional fixtures only.
