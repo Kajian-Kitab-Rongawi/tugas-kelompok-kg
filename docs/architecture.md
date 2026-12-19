@@ -18,6 +18,7 @@ flowchart LR
   TTL -->|"offline enrich"| ENR["data/generated/hr-enriched.ttl<br/>sorted Turtle, ignored"]
   CACHE --> ENR
   TTL -->|"replace default graph<br/>PUT /store?default"| OX[("Oxigraph<br/>127.0.0.1:7878")]
+  ENR -->|"preferred when current<br/>PUT /store?default"| OX
   OX -->|"SPARQL POST /query<br/>GET /store?default"| API["FastAPI<br/>127.0.0.1:8000"]
   API --> UI[React application]
   API --> SH[SHACL validation]
@@ -62,8 +63,8 @@ flowchart TD
   B --> C["python -m webapp.dev_store<br/>waits up to 15 s for Oxigraph"]
   C -->|no answer| X["exits with an error<br/>nothing else starts"]
   C -->|store already has triples| E
-  C -->|"store empty, hr.ttl exists"| D["replace_graph<br/>PUT /store?default"] --> E
-  C -->|"store empty, no hr.ttl"| M["prints the build commands"] --> E
+  C -->|"store empty, a graph exists<br/>(hr-enriched.ttl when current, else hr.ttl)"| D["replace_graph<br/>PUT /store?default"] --> E
+  C -->|"store empty, no graph file"| M["prints the build commands"] --> E
   E["pnpm dev:services<br/>concurrently --kill-others"] --> F["uvicorn --reload<br/>:8000"]
   E --> G["Vite<br/>:5173, proxies /api to :8000"]
 ```
@@ -72,7 +73,7 @@ The single-origin build drops Vite. `pnpm build` writes the bundle into `webapp/
 
 ## How a request travels
 
-The entity page sends two requests. The page itself calls `/api/entity`, and the neighbourhood graph component calls `/api/neighbourhood` on its own. Each route validates the IRI against the HR namespace, builds a query from a template, and sends it through the store client. The entity route runs six SELECT queries and the neighbourhood route runs two. The [request-flow diagram](c4/README.md#request-flow-entity-page) shows the steps.
+The entity page sends two requests. The page itself calls `/api/entity`, and the neighbourhood graph component calls `/api/neighbourhood` on its own. Each route validates the IRI against the HR namespace, builds a query from a template, and sends it through the store client. The entity route runs six SELECT queries (seven for a skill, which also reads its `owl:sameAs` Wikidata link) and the neighbourhood route runs two; the neighbourhood keeps only HR-namespace nodes. The [request-flow diagram](c4/README.md#request-flow-entity-page) shows the steps.
 
 The data-quality page is the expensive one. `/api/quality` fetches the whole default graph through the Graph Store Protocol and runs pySHACL over it on a cache miss, which takes about 12 seconds on the current 19,000-triple graph. Successful reports are cached in-process for 60 seconds per `demo` flag; errors are not cached.
 

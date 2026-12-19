@@ -2,12 +2,15 @@
 
 from pathlib import Path
 
-from rdflib import Graph, Namespace
+from rdflib import Graph, Namespace, URIRef
+from rdflib.namespace import OWL
 
 from webapp.entity import neighbourhood
 
 EMPLOYEE = "https://example.org/hr#employee-Q900000001"
-HR = Namespace("https://example.org/hr#")
+SKILL = "https://example.org/hr#skill-sparql"
+HR_NS = "https://example.org/hr#"
+HR = Namespace(HR_NS)
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "graph.ttl"
 
 
@@ -79,6 +82,34 @@ def test_truncation_drops_nodes_and_their_dangling_edges(store):
     kept = {node["id"] for node in body["nodes"]}
     assert body["edges"]
     assert all(edge["source"] in kept and edge["target"] in kept for edge in body["edges"])
+
+
+def test_a_wikidata_same_as_is_not_a_node_or_an_edge(client):
+    body = get(client, SKILL).json()
+
+    assert {node["id"] for node in body["nodes"]} == {
+        SKILL,
+        EMPLOYEE,
+        "https://example.org/hr#position-head-of-data",
+    }
+    assert all(
+        edge["source"].startswith(HR_NS) and edge["target"].startswith(HR_NS)
+        for edge in body["edges"]
+    )
+    assert body["truncated"] is False
+
+
+def test_an_incoming_external_iri_is_not_a_node(client_for):
+    graph = Graph().parse(FIXTURE, format="turtle")
+    graph.add((URIRef("http://example.com/other"), OWL.sameAs, URIRef(SKILL)))
+
+    body = client_for(graph).get("/api/neighbourhood", params={"iri": SKILL}).json()
+
+    assert "http://example.com/other" not in {node["id"] for node in body["nodes"]}
+    assert all(
+        edge["source"].startswith(HR_NS) and edge["target"].startswith(HR_NS)
+        for edge in body["edges"]
+    )
 
 
 def test_an_unknown_entity_is_404(client):

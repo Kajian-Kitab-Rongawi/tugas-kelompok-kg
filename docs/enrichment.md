@@ -45,6 +45,20 @@ Optional network refresh of labels, descriptions, revisions, and retrieval dates
 python -m enrichment.refresh --cache enrichment/cache/wikidata_skills.csv
 ```
 
+## Loading into the store
+
+The store does not read `hr-enriched.ttl` on its own. `pnpm store:load` and the `pnpm dev` auto-load (both `python -m webapp.dev_store`) choose the file to load:
+
+| Files in `data/generated/` | Loaded |
+|---|---|
+| `hr-enriched.ttl` at least as new as `hr.ttl`, or only `hr-enriched.ttl` | `hr-enriched.ttl` |
+| `hr-enriched.ttl` older than `hr.ttl` | `hr.ttl`, with a warning to re-run `python -m enrichment.enrich` |
+| Only `hr.ttl` | `hr.ttl` |
+
+So after rebuilding the graph, re-run the enrich step before `pnpm store:load`, or the skills lose their links. With the enriched graph loaded, a skill's entity page shows its Wikidata badge (for example `Python` → `Q28865`); the web app reads `owl:sameAs` and never imports this module. `--input <file>` overrides the choice.
+
+## Tests
+
 Tests run offline with `urllib.request.urlopen` patched; refresh never runs in `pytest` or CI:
 
 ```sh

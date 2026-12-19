@@ -66,7 +66,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
                 entityReads = component "Entity Reads" "Label search, entity detail, and the depth-1 neighbourhood. Every IRI is checked against the HR namespace before it reaches a query." "Python, SPARQL"
                 console = component "Query Console Service" "Typed parameter metadata for the six saved queries, the update-keyword guard, and classification of the store's answer by Content-Type." "Python"
                 storeClient = component "Store Client" "The only code that opens a connection to Oxigraph: SPARQL over POST /query and a Graph Store GET. It never calls /update." "Python, urllib"
-                devStore = component "Dev Store Helper" "Waits for Oxigraph and loads data/generated/hr.ttl when the default graph is empty. Used only by pnpm dev." "Python"
+                devStore = component "Dev Store Helper" "Waits for Oxigraph and loads the HR graph, preferring hr-enriched.ttl when current, when the default graph is empty or with --replace. Used by pnpm dev and pnpm store:load." "Python"
                 frontend = component "React Application" "Hash-routed single page with four pages and a deterministic SVG neighbourhood graph; no router, no force layout, no CDN." "React 19, TypeScript, Vite"
 
                 frontend -> api "Calls /api through" "JSON over HTTP"

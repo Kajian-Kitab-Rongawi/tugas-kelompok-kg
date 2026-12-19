@@ -12,7 +12,7 @@
     "dev:frontend": "pnpm --filter hr-web-app dev",
     "store:up": "docker compose up -d",
     "store:down": "docker compose down",
-    "store:load": "uv run python -m pipeline.load_graph --input data/generated/hr.ttl",
+    "store:load": "uv run python -m webapp.dev_store --replace",
     "build": "pnpm --filter hr-web-app build",
     "typecheck": "pnpm --filter hr-web-app typecheck"
   },

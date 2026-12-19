@@ -1,10 +1,14 @@
 @prefix hr:   <https://example.org/hr#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
-# Fictional graph for the web-app tests. Uses only ontology terms.
+# Fictional graph for the web-app tests. Uses only ontology terms, plus the
+# owl:sameAs link that the enrichment module adds to skills.
 # Employee and Company IRIs carry a QID so the Wikidata badge can be exercised;
-# hr:company-internal has none and must report a null id.
+# hr:company-internal has none and must report a null id. Skill IRIs carry no QID:
+# hr:skill-sparql is linked with owl:sameAs, as the enrichment module does, and
+# hr:skill-data-modelling is not, so the skill badge and its null case are exercised.
 
 hr:employee-Q900000001
     a hr:Employee ;
@@ -73,7 +77,8 @@ hr:company-internal
 
 hr:skill-sparql
     a hr:Skill ;
-    rdfs:label "SPARQL" .
+    rdfs:label "SPARQL" ;
+    owl:sameAs <http://www.wikidata.org/entity/Q900000020> .
 
 hr:skill-data-modelling
     a hr:Skill ;

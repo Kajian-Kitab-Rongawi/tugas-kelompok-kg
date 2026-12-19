@@ -12,12 +12,15 @@ from rdflib import Literal, URIRef
 IRI_PATTERN = re.compile(r"^https://example\.org/hr#[A-Za-z0-9_.-]+$")
 WIKIDATA_ID = re.compile(r"-(Q\d+)$")
 WIKIDATA_TYPES = {"Employee", "Company"}
+WIKIDATA_ITEM = re.compile(r"^http://www\.wikidata\.org/entity/(Q[1-9][0-9]*)$")
+HR_NAMESPACE = "https://example.org/hr#"
 DEFAULT_LIMIT = 20
 MAX_LIMIT = 100
 MAX_NEIGHBOURS = 100
 LABELLED_TYPES = ("Employee", "Company", "Project", "Skill", "Position", "OrgUnit")
 
 _PREFIXES = """PREFIX hr:   <https://example.org/hr#>
+PREFIX owl:  <http://www.w3.org/2002/07/owl#>
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 """
@@ -117,6 +120,18 @@ ORDER BY LCASE(?label) ?project
 """
 )
 
+_SAME_AS = Template(
+    _PREFIXES
+    + """
+SELECT ?item
+WHERE {
+  VALUES ?entity { $iri }
+  ?entity owl:sameAs ?item .
+  FILTER (isIRI(?item))
+}
+"""
+)
+
 _REPORTING = Template(
     _PREFIXES
     + """
@@ -138,7 +153,7 @@ WHERE {
   { ?entity ?predicate ?other . BIND("out" AS ?direction) }
   UNION
   { ?other ?predicate ?entity . BIND("in" AS ?direction) }
-  FILTER (isIRI(?other))
+  FILTER (isIRI(?other) && STRSTARTS(STR(?other), "$namespace"))
   FILTER (?predicate != rdf:type)
   OPTIONAL { ?other rdfs:label ?otherLabel }
   OPTIONAL { ?other a ?otherType }
@@ -180,11 +195,20 @@ def _ref(iri: str | None, label: str | None) -> dict | None:
     return {"iri": iri, "label": label} if iri else None
 
 
-def _wikidata_id(iri: str, types: list[str]) -> str | None:
-    if not WIKIDATA_TYPES.intersection(types):
-        return None
-    match = WIKIDATA_ID.search(iri)
-    return match.group(1) if match else None
+def _wikidata_id(client, iri: str, subject: str, types: list[str]) -> str | None:
+    """Employee and Company: the QID in the IRI. Skill: the QID of its Wikidata ``owl:sameAs``."""
+    if WIKIDATA_TYPES.intersection(types):
+        match = WIKIDATA_ID.search(iri)
+        return match.group(1) if match else None
+    if "Skill" in types:
+        qids = [
+            match.group(1)
+            for (item,) in client.select(_SAME_AS.substitute(iri=subject))["rows"]
+            if (match := WIKIDATA_ITEM.fullmatch(item))
+        ]
+        # Several links are not expected; the lowest number keeps the answer deterministic.
+        return min(qids, key=lambda qid: int(qid[1:]), default=None)
+    return None
 
 
 def _employments(rows: list[list[str | None]]) -> list[dict]:
@@ -290,7 +314,7 @@ def entity_detail(client, iri: str) -> dict:
         "iri": iri,
         "label": label,
         "types": types,
-        "wikidataId": _wikidata_id(iri, types),
+        "wikidataId": _wikidata_id(client, iri, subject, types),
         "belongsTo": _ref(*unit[0]) if unit else None,
         "employments": _employments(client.select(_EMPLOYMENTS.substitute(iri=subject))["rows"]),
         "skills": [
@@ -309,7 +333,8 @@ def entity_detail(client, iri: str) -> dict:
 def neighbourhood(client, iri: str, max_nodes: int = MAX_NEIGHBOURS) -> dict:
     """Return the depth-1 nodes and edges around ``iri``, capped at ``max_nodes``.
 
-    Literal neighbours are not drawn; only IRIs become nodes and edges.
+    Literal neighbours are not drawn, and neither are IRIs outside the HR namespace
+    (such as a skill's ``owl:sameAs`` Wikidata item): the entity page cannot open them.
     """
     subject = validate_iri(iri).n3()
     node_rows = client.select(_NODE.substitute(iri=subject))["rows"]
@@ -326,7 +351,7 @@ def neighbourhood(client, iri: str, max_nodes: int = MAX_NEIGHBOURS) -> dict:
     types: dict[str, set[str]] = {}
     edges: set[tuple[str, str, str]] = set()
     for predicate, other, direction, other_label, other_type in client.select(
-        _NEIGHBOURS.substitute(iri=subject)
+        _NEIGHBOURS.substitute(iri=subject, namespace=HR_NAMESPACE)
     )["rows"]:
         if other == iri:
             continue

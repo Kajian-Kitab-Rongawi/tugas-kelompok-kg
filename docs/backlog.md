@@ -23,8 +23,8 @@ Sources: open questions and deferred lists in [`specs/CAPABILITY-MAP.md`](../spe
 ## Build tasks (spec-first, test-first, offline tests)
 
 ### T3 — Skill Wikidata badge in the web app
-- **Status:** Gated (spec delta; deferred in `specs/SPEC-web-app.md` and `specs/SPEC-enrichment.md`).
-- **Spec:** web-app delta to read `owl:sameAs` on `hr:Skill` in `webapp/entity.py`.
+- **Status:** Implemented 2026-12-19 on `feat/skill-wikidata-badge`; spec deltas (web-app, pnpm-workspace) are drafts pending team review.
+- **Spec:** web-app delta to read `owl:sameAs` on `hr:Skill` in `webapp/entity.py`; pnpm-workspace delta so `pnpm store:load` and `pnpm dev` load `hr-enriched.ttl` when it is current (without it the links never reach the store).
 - **Tests:** `/api/entity/...` returns the Wikidata ID for an enriched skill and none for an unmatched skill; `pnpm typecheck` and `pnpm build` clean.
 - **Docs:** update `docs/web-app.md` and remove the deferral notes once implemented.
 - **Done when:** the skill view shows the Wikidata badge only when `owl:sameAs` exists.

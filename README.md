@@ -42,7 +42,8 @@ python -m pipeline.build_graph \
 # 4. Validate the graph against the SHACL shapes
 python -m validation data/generated/hr.ttl
 
-# 5. Link skills to Wikidata from the tracked cache (offline, deterministic)
+# 5. Link skills to Wikidata from the tracked cache (offline, deterministic);
+#    the store loads this file instead of hr.ttl while it is current
 python -m enrichment.enrich --input data/generated/hr.ttl \
     --output data/generated/hr-enriched.ttl
 ```
@@ -57,12 +58,13 @@ Run the triple store and the Oxigraph query smoke tests:
 
 ```sh
 docker compose up -d
-python -m pipeline.load_graph --input data/generated/hr.ttl \
-    --endpoint 'http://localhost:7878/store?default'
+python -m webapp.dev_store --replace    # same as pnpm store:load; see below
 HR_OXIGRAPH_ENDPOINT=http://localhost:7878/query python -m pytest tests/queries -v
 ```
 
-Run the full dev stack (Oxigraph, auto-loading `data/generated/hr.ttl` if empty, FastAPI backend, and Vite dev server) with [pnpm](docs/packaging.md#frontend-workspace), with the virtual environment from step 1 active:
+`pnpm store:load` (or `python -m webapp.dev_store --replace`) loads `data/generated/hr-enriched.ttl` when it is at least as new as `hr.ttl`, so enriched skills show their Wikidata badge; otherwise it loads `hr.ttl` and warns if the enriched file is stale. To load one specific file, use `python -m pipeline.load_graph --input <file>`.
+
+Run the full dev stack (Oxigraph, auto-loading the same graph if the store is empty, FastAPI backend, and Vite dev server) with [pnpm](docs/packaging.md#frontend-workspace), with the virtual environment from step 1 active:
 
 ```sh
 pnpm install

@@ -8,7 +8,7 @@ The web application makes the HR graph usable in a browser. A thin FastAPI backe
 
 - Python 3.11+ and the project virtual environment (`uv sync`, see [packaging](packaging.md)).
 - Node 22.12+ (verified with Node 24) and `pnpm` (10+), for the frontend workspace and dev orchestration. Vite 8 requires Node `^20.19 || >=22.12`, and `concurrently@10.1.0` raises the workspace floor to 22.12.
-- A local Oxigraph store with the built graph loaded (`docker compose up -d`, then `python -m pipeline.load_graph`). The backend reads the store; it never writes to it.
+- A local Oxigraph store with the built graph loaded (`docker compose up -d`, then `pnpm store:load` or `python -m webapp.dev_store --replace`). The load prefers `data/generated/hr-enriched.ttl` when it is at least as new as `hr.ttl`, because only the enriched graph carries the skills' Wikidata links; see [loading the graph](enrichment.md#loading-into-the-store). The backend reads the store; it never writes to it.
 - The store location comes from `HR_OXIGRAPH_ENDPOINT`, default `http://127.0.0.1:7878/query`.
 
 ## Pages
@@ -16,7 +16,7 @@ The web application makes the HR graph usable in a browser. A thin FastAPI backe
 | Route | Page | Shows |
 |---|---|---|
 | `#/` | Search | Labelled entities whose name contains the query, grouped by type with counts |
-| `#/entity?iri=…` | Entity | Attributes, career timeline, skills, reporting, projects, Wikidata badge, neighbourhood graph |
+| `#/entity?iri=…` | Entity | Attributes, career timeline, skills, reporting, projects, Wikidata badge (employees and companies from the QID in their IRI; skills from the enrichment's `owl:sameAs`), neighbourhood graph (HR nodes only) |
 | `#/console` | Console | A saved-query picker with typed inputs, and a free-form read-only SPARQL textarea |
 | `#/quality` | Quality | The SHACL report, with a toggle that adds the demo violations |
 
@@ -24,7 +24,7 @@ Routing is `window.location.hash`, so one origin serves every page with no serve
 
 ## Development
 
-Run `pnpm install` once from the repository root. Then start the whole stack in one command (Oxigraph via Docker Compose, auto-loading `data/generated/hr.ttl` if the store is empty, FastAPI on `:8000`, and Vite on `:5173` proxying `/api` to `:8000`):
+Run `pnpm install` once from the repository root. Then start the whole stack in one command (Oxigraph via Docker Compose, auto-loading the graph if the store is empty — `hr-enriched.ttl` when current, else `hr.ttl` — FastAPI on `:8000`, and Vite on `:5173` proxying `/api` to `:8000`):
 
 ```sh
 pnpm dev
