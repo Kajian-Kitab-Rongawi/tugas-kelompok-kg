@@ -98,7 +98,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Enrichment spec](specs/SPEC-enrichment.md) | Approved Skill-to-Wikidata linking |
 | [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |
-| [Ontology guide](docs/ontology.md) | CQ-to-term coverage and modeling conventions |
+| [Ontology guide](docs/ontology.md) | CQ-to-term coverage, FOAF/ORG alignment, and modeling conventions |
 | [Query guide](docs/queries.md) | Query catalogue, parameters, and example results |
 | [Validation guide](docs/validation.md) | SHACL shapes, validation command, and report format |
 | [Enrichment guide](docs/enrichment.md) | Skill-to-Wikidata provenance, cache contract, and run commands |
