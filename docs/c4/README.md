@@ -166,7 +166,7 @@ graph LR
         style 43 fill:#85bbf0,stroke:#5d82a8,color:#000000
         44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
         style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
-        45["<div style='font-weight: bold'>Dev Store Helper</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Waits for Oxigraph and loads<br />data/generated/hr.ttl when<br />the default graph is empty.<br />Used only by pnpm dev.</div>"]
+        45["<div style='font-weight: bold'>Dev Store Helper</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Waits for Oxigraph and loads<br />the HR graph, preferring<br />hr-enriched.ttl when current,<br />when the default graph is<br />empty or with --replace. Used<br />by pnpm dev and pnpm<br />store:load.</div>"]
         style 45 fill:#85bbf0,stroke:#5d82a8,color:#000000
         46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
         style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000

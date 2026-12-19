@@ -289,6 +289,8 @@ Status: **Draft — pending team review.** Backlog item T3 in [`docs/backlog.md`
 
 **Verification:** the new entity and neighbourhood tests listed in the [testing strategy](#testing-strategy); `pnpm typecheck` and `pnpm build` stay clean; manually, with the enriched graph loaded, the entity page for `Python` shows `Wikidata Q28865`.
 
+**Evidence (2026-12-19, Windows 11, Python 3.14):** `pytest tests/webapp -q` → 159 passed, 8 skipped; full suite → 431 passed, 20 skipped; `pnpm typecheck` and `pnpm build` clean with no frontend change. The manual check against a live Oxigraph is still to do.
+
 ## Open Questions
 
 None. The last one — search ordering — was decided on 2026-12-09: prefix matches rank first, then alphabetical label (Option B).
