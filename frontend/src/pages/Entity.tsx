@@ -141,7 +141,11 @@ export function Entity({ iri }: { iri: string }) {
               <span aria-hidden="true">↗</span>
             </a>
           )}
-          <button type="button" className="btn-sm" onClick={copyIri}>
+          <button
+            type="button"
+            className={`btn-sm${copied ? " btn-copied" : ""}`}
+            onClick={copyIri}
+          >
             {copied ? "Copied IRI" : "Copy IRI"}
           </button>
         </div>

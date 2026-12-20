@@ -41,9 +41,9 @@
   /* Typography & motion */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 140ms;
-  --t-med: 180ms;
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --t-fast: 280ms;
+  --t-med: 350ms;
   --radius-sm: 6px;
   --radius-md: 10px;
 }
@@ -635,13 +635,19 @@ button:disabled {
   color: var(--text-primary);
   transition:
     transform var(--t-fast) var(--ease-out),
-    border-color var(--t-fast) var(--ease-out);
+    border-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
 }
 
 .result-card:hover {
   text-decoration: none;
   border-color: var(--accent);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgb(18 20 23 / 6%);
+}
+
+.result-card:active {
+  transform: translateY(0) scale(0.99);
 }
 
 .result-card-title {
@@ -928,6 +934,17 @@ button:disabled {
 
 .graph-node {
   transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.graph-node circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.graph-node:hover circle,
+.graph-node:focus circle {
+  transform: scale(1.22);
 }
 
 .graph-label {
@@ -1845,6 +1862,131 @@ td.wrap-cell {
   .portal-hero {
     display: none !important;
   }
+}
+
+/* Event-driven micro-animations (transform/opacity, smooth ease-out) */
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes confirm-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.route-enter {
+  animation: route-in 450ms var(--ease-out) both;
+}
+
+.panel-enter {
+  animation: panel-in 400ms var(--ease-out) both;
+}
+
+.modal-backdrop {
+  animation: backdrop-in 300ms var(--ease-out) both;
+}
+
+.modal-dialog {
+  animation: dialog-in 350ms var(--ease-out) both;
+}
+
+.bar-fill {
+  transform-origin: left center;
+  animation: bar-grow 650ms var(--ease-out) both;
+}
+
+.btn-copied {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+  animation: confirm-pop 400ms var(--ease-out) both;
+}
+
+.stat-card-btn .stat-icon {
+  transition: transform var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.stat-card-btn:hover:not(:disabled) .stat-icon {
+  transform: scale(1.1);
+  color: var(--accent);
+}
+
+.cq-shortcut-arrow {
+  transition: transform var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.cq-shortcut-item:hover .cq-shortcut-arrow {
+  transform: translateX(3px);
+  color: var(--accent);
+}
+
+.chips li a {
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.chips li a:hover {
+  transform: translateY(-1px);
+}
+
+.chips li a:active {
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {

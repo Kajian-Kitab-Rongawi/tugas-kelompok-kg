@@ -152,7 +152,7 @@ export function Quality() {
       )}
 
       {report !== null && !loading && (
-        <>
+        <div key={`report-${String(demo)}`} className="panel-enter">
           <div className="kpi-grid">
             <div className="kpi-card">
               <p className="kpi-label">Conformance</p>
@@ -217,7 +217,7 @@ export function Quality() {
               </div>
             )}
           </section>
-        </>
+        </div>
       )}
     </article>
   );

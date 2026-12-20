@@ -154,10 +154,21 @@ export function App() {
         </div>
       </header>
       <main className="page-shell">
-        {route.page === "entity" && <Entity iri={route.iri} />}
-        {route.page === "console" && <Console initialQuery={route.cq} />}
-        {route.page === "quality" && <Quality />}
-        {route.page === "search" && <Search />}
+        <div
+          key={
+            route.page === "entity"
+              ? `entity:${route.iri}`
+              : route.page === "console"
+                ? `console:${route.cq ?? ""}`
+                : route.page
+          }
+          className="route-enter"
+        >
+          {route.page === "entity" && <Entity iri={route.iri} />}
+          {route.page === "console" && <Console initialQuery={route.cq} />}
+          {route.page === "quality" && <Quality />}
+          {route.page === "search" && <Search />}
+        </div>
       </main>
       <footer className="portal-footer">
         <div className="portal-footer-inner">

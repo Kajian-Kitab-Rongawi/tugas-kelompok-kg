@@ -187,7 +187,12 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
           <button type="button" className="btn-sm" onClick={exportCsv} disabled={sortedRows.length === 0}>
             Download CSV
           </button>
-          <button type="button" className="btn-sm" onClick={copyTsv} disabled={sortedRows.length === 0}>
+          <button
+            type="button"
+            className={`btn-sm${copiedTsv ? " btn-copied" : ""}`}
+            onClick={copyTsv}
+            disabled={sortedRows.length === 0}
+          >
             {copiedTsv ? "Copied TSV" : "Copy TSV"}
           </button>
         </div>
@@ -412,7 +417,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
       </div>
 
       {mode === "saved" ? (
-        <section className="card">
+        <section key="mode-saved" className="card panel-enter">
           <h3 className="card-title">Saved competency query</h3>
           <label htmlFor="cq">Query</label>
           <select id="cq" value={selected} onChange={(event) => choose(event.target.value)}>
@@ -456,7 +461,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
           </div>
         </section>
       ) : (
-        <section className="card">
+        <section key="mode-adhoc" className="card panel-enter">
           <h3 className="card-title">Free-form SPARQL</h3>
           <div className="quick-chips" style={{ marginBottom: "0.75rem" }}>
             <span>Snippets:</span>
@@ -489,7 +494,11 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
             <button type="button" className="btn-primary" onClick={runAdHoc} disabled={loading}>
               {loading ? "Running…" : "Run query"}
             </button>
-            <button type="button" className="btn-sm" onClick={copySparql}>
+            <button
+              type="button"
+              className={`btn-sm${copied ? " btn-copied" : ""}`}
+              onClick={copySparql}
+            >
               {copied ? "Copied" : "Copy query"}
             </button>
             <span className="shortcut-hint">Press Ctrl+Enter to run</span>
@@ -537,7 +546,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
       )}
 
       {result !== null && (
-        <section className="card result-card-panel">
+        <section className="card result-card-panel panel-enter">
           <div className="result-header">
             <h3 className="card-title" style={{ margin: 0 }}>
               Result

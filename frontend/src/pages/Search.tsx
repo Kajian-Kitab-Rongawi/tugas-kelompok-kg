@@ -296,7 +296,7 @@ export function Search() {
 
       {/* Active Search Results Mode */}
       {results !== null ? (
-        <>
+        <div key={`results-${activeType}`} className="panel-enter">
           {groups.length > 1 && (
             <div className="filter-bar" role="group" aria-label="Filter results by entity type">
               <button
@@ -358,7 +358,7 @@ export function Search() {
               </ul>
             </section>
           ))}
-        </>
+        </div>
       ) : (
         /* Portal Overview Mode (when search is empty) */
         <div className="portal-content">
@@ -445,7 +445,7 @@ export function Search() {
                 ) : dirItems.length === 0 ? (
                   <p className="empty">No {dirTab.toLowerCase()} entities available in the store.</p>
                 ) : (
-                  <ul className="result-grid directory-grid">
+                  <ul key={dirTab} className="result-grid directory-grid panel-enter">
                     {dirItems.map((row) => (
                       <li key={row.iri}>
                         <a
