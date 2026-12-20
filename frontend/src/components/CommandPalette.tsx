@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, displayName, search, type SearchResult } from "../api";
-import { readRecentEntities, type RecentEntity } from "../storage";
+import { readPinnedEntities, readRecentEntities, type RecentEntity } from "../storage";
 import { ErrorState } from "./ErrorState";
 
 function typeClass(type: string): string {
@@ -10,6 +10,7 @@ function typeClass(type: string): string {
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [pinned, setPinned] = useState<RecentEntity[]>([]);
   const [recent, setRecent] = useState<RecentEntity[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -22,6 +23,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     setResults([]);
     setError(null);
     setSelectedIndex(0);
+    setPinned(readPinnedEntities());
     setRecent(readRecentEntities());
     const id = window.setTimeout(() => inputRef.current?.focus(), 0);
     return () => window.clearTimeout(id);
@@ -69,8 +71,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   if (!open) return null;
 
   const isEmptyQuery = query.trim() === "";
+  const combinedSaved = [
+    ...pinned,
+    ...recent.filter((r) => !pinned.some((p) => p.iri === r.iri)),
+  ];
   const items: { iri: string; label: string | null; type: string }[] = isEmptyQuery
-    ? recent
+    ? combinedSaved
     : results;
 
   function navigateTo(iri: string) {
@@ -150,7 +156,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           {items.length > 0 && (
             <>
               <p className="modal-section-label">
-                {isEmptyQuery ? "Recently viewed" : "Matching entities"}
+                {isEmptyQuery
+                  ? pinned.length > 0
+                    ? "Pinned & recently viewed"
+                    : "Recently viewed"
+                  : "Matching entities"}
               </p>
               <ul className="modal-list">
                 {items.map((item, index) => (

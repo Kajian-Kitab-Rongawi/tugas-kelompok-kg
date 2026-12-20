@@ -13,7 +13,7 @@ import {
 import { Neighbourhood } from "../components/Neighbourhood";
 import { Timeline } from "../components/Timeline";
 import { notify } from "../components/Toast";
-import { pushRecentEntity } from "../storage";
+import { isPinnedEntity, pushRecentEntity, togglePinnedEntity } from "../storage";
 
 function Link({ iri, label }: { iri: string; label: string | null }) {
   return <a href={`#/entity?iri=${encodeURIComponent(iri)}`}>{displayName({ iri, label })}</a>;
@@ -27,6 +27,7 @@ export function Entity({ iri }: { iri: string }) {
   const [data, setData] = useState<EntityResponse | null>(null);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function Entity({ iri }: { iri: string }) {
     setData(null);
     setError(null);
     setCopied(false);
+    setPinned(isPinnedEntity(iri));
 
     if (!iri) {
       setError({ status: 400, message: "No entity IRI in the address." });
@@ -64,6 +66,17 @@ export function Entity({ iri }: { iri: string }) {
       cancelled = true;
     };
   }, [iri, reloadTick]);
+
+  function handleTogglePin() {
+    if (!data) return;
+    const nowPinned = togglePinnedEntity({
+      iri: data.iri,
+      label: data.label,
+      type: data.types[0] ?? "Entity",
+    });
+    setPinned(nowPinned);
+    notify(nowPinned ? `Pinned ${data.label ?? "entity"}` : "Removed from pinned entities");
+  }
 
   function copyIri() {
     if (!data) return;
@@ -172,6 +185,20 @@ export function Entity({ iri }: { iri: string }) {
                 <span aria-hidden="true">↗</span>
               </a>
             )}
+            <button
+              type="button"
+              className={`entity-banner-btn${pinned ? " entity-banner-btn-pinned" : ""}`}
+              aria-pressed={pinned}
+              onClick={handleTogglePin}
+            >
+              {pinned ? "★ Pinned" : "☆ Pin"}
+            </button>
+            <a
+              className="entity-banner-btn"
+              href={`#/compare?a=${encodeURIComponent(data.iri)}`}
+            >
+              Compare…
+            </a>
             <button
               type="button"
               className={`entity-banner-btn${copied ? " entity-banner-btn-copied" : ""}`}

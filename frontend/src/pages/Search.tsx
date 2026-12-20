@@ -28,7 +28,13 @@ import {
 } from "../components/Icons";
 import { OntologyDiagram } from "../components/OntologyDiagram";
 import { notify } from "../components/Toast";
-import { clearRecentEntities, readRecentEntities, type RecentEntity } from "../storage";
+import {
+  clearPinnedEntities,
+  clearRecentEntities,
+  readPinnedEntities,
+  readRecentEntities,
+  type RecentEntity,
+} from "../storage";
 
 const EXAMPLES = ["ana", "Python", "Engineering", "Project"];
 const DIRECTORY_TABS: EntityClass[] = [
@@ -57,6 +63,7 @@ export function Search() {
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [status, setStatus] = useState("");
   const [recent, setRecent] = useState<RecentEntity[]>(() => readRecentEntities());
+  const [pinned, setPinned] = useState<RecentEntity[]>(() => readPinnedEntities());
 
   // Portal overview state
   const [overview, setOverview] = useState<GraphOverview | null>(null);
@@ -224,6 +231,12 @@ export function Search() {
     clearRecentEntities();
     setRecent([]);
     notify("Cleared recently viewed entities");
+  }
+
+  function handleClearPinned() {
+    clearPinnedEntities();
+    setPinned([]);
+    notify("Cleared pinned entities");
   }
 
   const maxSkillCount = topSkills.length > 0 ? Math.max(...topSkills.map((s) => s.count), 1) : 1;
@@ -505,6 +518,38 @@ export function Search() {
                   </ul>
                 )}
               </section>
+
+              {/* Pinned Entities */}
+              {pinned.length > 0 && (
+                <section className="card">
+                  <div className="section-bar">
+                    <h3 className="card-title" style={{ margin: 0 }}>
+                      ★ Pinned entities
+                    </h3>
+                    <button type="button" className="btn-sm" onClick={handleClearPinned}>
+                      Clear
+                    </button>
+                  </div>
+                  <ul className="result-grid directory-grid stagger-list">
+                    {pinned.map((row) => (
+                      <li key={row.iri}>
+                        <a
+                          className="result-card result-card-row"
+                          href={`#/entity?iri=${encodeURIComponent(row.iri)}`}
+                        >
+                          <EntityAvatar label={displayName(row)} type={row.type} />
+                          <div className="result-card-body">
+                            <span className="result-card-title">{displayName(row)}</span>
+                            <span className="result-card-meta">
+                              <span className={typeClass(row.type)}>{row.type}</span>
+                            </span>
+                          </div>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
               {/* Recently Viewed */}
               {recent.length > 0 && (
