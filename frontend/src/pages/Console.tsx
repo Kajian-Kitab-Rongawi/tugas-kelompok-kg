@@ -264,6 +264,14 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
     notify(`Downloaded ${sortedRows.length} rows as CSV`);
   }
 
+  function exportJson() {
+    const payload = sortedRows.map((row) =>
+      Object.fromEntries(result.columns.map((col, idx) => [col, row[idx] ?? null])),
+    );
+    downloadFile("sparql-results.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    notify(`Downloaded ${sortedRows.length} rows as JSON`);
+  }
+
   function copyTsv() {
     const lines = [
       result.columns.join("\t"),
@@ -320,6 +328,9 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
         <div className="action-row" style={{ marginTop: 0 }}>
           <button type="button" className="btn-sm" onClick={exportCsv} disabled={sortedRows.length === 0}>
             Download CSV
+          </button>
+          <button type="button" className="btn-sm" onClick={exportJson} disabled={sortedRows.length === 0}>
+            Download JSON
           </button>
           <button
             type="button"
@@ -420,12 +431,18 @@ function Result({ result }: { result: QueryResult }) {
   );
 }
 
-export function Console({ initialQuery = null }: { initialQuery?: string | null }) {
-  const [mode, setMode] = useState<ConsoleMode>("saved");
+export function Console({
+  initialQuery = null,
+  initialSparql = null,
+}: {
+  initialQuery?: string | null;
+  initialSparql?: string | null;
+}) {
+  const [mode, setMode] = useState<ConsoleMode>(() => (initialSparql ? "adhoc" : "saved"));
   const [catalogue, setCatalogue] = useState<QueryInfo[] | null>(null);
   const [selected, setSelected] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
-  const [sparql, setSparql] = useState(PREFIXES);
+  const [sparql, setSparql] = useState(() => initialSparql || PREFIXES);
   const [history, setHistory] = useState<string[]>(() => readQueryHistory());
   const [result, setResult] = useState<QueryResult | null>(null);
   const [elapsedMs, setElapsedMs] = useState<number | null>(null);
@@ -434,6 +451,13 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
   const [copied, setCopied] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
   const gutterRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (initialSparql) {
+      setMode("adhoc");
+      setSparql(initialSparql);
+    }
+  }, [initialSparql]);
 
   useEffect(() => {
     let cancelled = false;
@@ -531,6 +555,13 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
       setCopied(true);
       notify("Copied SPARQL query to clipboard");
       setTimeout(() => setCopied(false), 1500);
+    });
+  }
+
+  function shareSparqlLink() {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#/console?q=${encodeURIComponent(sparql)}`;
+    navigator.clipboard?.writeText(shareUrl).then(() => {
+      notify("Copied shareable SPARQL link");
     });
   }
 
@@ -757,6 +788,14 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
               onClick={copySparql}
             >
               {copied ? "Copied" : "Copy query"}
+            </button>
+            <button
+              type="button"
+              className="btn-sm"
+              onClick={shareSparqlLink}
+              title="Copy a link that opens this query in Console"
+            >
+              Share link
             </button>
             <span className="shortcut-hint">Press Ctrl+Enter to run</span>
           </div>
