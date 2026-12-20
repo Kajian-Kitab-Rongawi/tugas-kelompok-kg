@@ -3,6 +3,7 @@ import { health } from "./api";
 import { CommandPalette } from "./components/CommandPalette";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SearchIcon, ShieldIcon, TerminalIcon } from "./components/Icons";
+import { notify, ToastHost } from "./components/Toast";
 import { Console } from "./pages/Console";
 import { Entity } from "./pages/Entity";
 import { Quality } from "./pages/Quality";
@@ -50,6 +51,14 @@ export function App() {
   const [storeStatus, setStoreStatus] = useState<StoreStatus>("checking");
   const [theme, setTheme] = useState<ThemeMode>(() => readTheme());
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [showTopBtn, setShowTopBtn] = useState(false);
+
+  const routeKey =
+    route.page === "entity"
+      ? `entity:${route.iri}`
+      : route.page === "console"
+        ? `console:${route.cq ?? ""}`
+        : route.page;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -63,12 +72,23 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const onScroll = () => {
+      setShowTopBtn(window.scrollY > 280);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     applyTheme(theme);
     writeTheme(theme);
   }, [theme]);
 
   useEffect(() => {
-    const update = () => setRoute(parseHash(window.location.hash));
+    const update = () => {
+      setRoute(parseHash(window.location.hash));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
@@ -90,7 +110,9 @@ export function App() {
   function cycleTheme() {
     setTheme((current) => {
       const idx = THEME_ORDER.indexOf(current);
-      return THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      notify(`Switched to ${THEME_LABEL[next]}`);
+      return next;
     });
   }
 
@@ -100,6 +122,17 @@ export function App() {
       : storeStatus === "unreachable"
         ? "Oxigraph offline"
         : "Checking store…";
+
+  const breadcrumbLeaf =
+    route.page === "search"
+      ? "Directory & Search"
+      : route.page === "console"
+        ? route.cq
+          ? `SPARQL Console / ${route.cq}`
+          : "SPARQL Console"
+        : route.page === "quality"
+          ? "Data Quality & SHACL"
+          : `Entity / hr:${route.iri.split("#").pop() || "unknown"}`;
 
   return (
     <div className="app-shell">
@@ -145,6 +178,7 @@ export function App() {
               {THEME_LABEL[theme]}
             </button>
             <span
+              key={storeStatus}
               className={`store-pill store-pill-${storeStatus}`}
               title="Local Oxigraph triple store status"
             >
@@ -153,18 +187,30 @@ export function App() {
             </span>
           </div>
         </div>
+        {/* Event-driven route activity progress line */}
+        <div key={routeKey} className="route-progress" aria-hidden="true" />
       </header>
+
+      {/* Global Context Breadcrumb Strip */}
+      <div className="context-strip">
+        <div className="context-strip-inner">
+          <span className="context-crumb">
+            <a href="#/" className="context-root">
+              HR Graph
+            </a>
+            <span className="context-sep" aria-hidden="true">
+              /
+            </span>
+            <span className="context-leaf mono">{breadcrumbLeaf}</span>
+          </span>
+          <span className="context-shortcuts">
+            <kbd>/</kbd> search · <kbd>Ctrl+K</kbd> jump
+          </span>
+        </div>
+      </div>
+
       <main className="page-shell">
-        <div
-          key={
-            route.page === "entity"
-              ? `entity:${route.iri}`
-              : route.page === "console"
-                ? `console:${route.cq ?? ""}`
-                : route.page
-          }
-          className="route-enter"
-        >
+        <div key={routeKey} className="route-enter">
           <ErrorBoundary>
             {route.page === "entity" && <Entity iri={route.iri} />}
             {route.page === "console" && <Console initialQuery={route.cq} />}
@@ -173,6 +219,7 @@ export function App() {
           </ErrorBoundary>
         </div>
       </main>
+
       <footer className="portal-footer">
         <div className="portal-footer-inner">
           <div className="portal-footer-meta">
@@ -189,6 +236,19 @@ export function App() {
           </div>
         </div>
       </footer>
+
+      {showTopBtn && (
+        <button
+          type="button"
+          className="back-to-top panel-enter"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Back to top"
+        >
+          ↑ Top
+        </button>
+      )}
+
+      <ToastHost />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );

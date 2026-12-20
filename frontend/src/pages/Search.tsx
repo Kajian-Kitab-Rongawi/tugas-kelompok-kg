@@ -27,6 +27,7 @@ import {
   UsersIcon,
 } from "../components/Icons";
 import { OntologyDiagram } from "../components/OntologyDiagram";
+import { notify } from "../components/Toast";
 import { clearRecentEntities, readRecentEntities, type RecentEntity } from "../storage";
 
 const EXAMPLES = ["ana", "Python", "Engineering", "Project"];
@@ -222,6 +223,7 @@ export function Search() {
   function handleClearRecent() {
     clearRecentEntities();
     setRecent([]);
+    notify("Cleared recently viewed entities");
   }
 
   const maxSkillCount = topSkills.length > 0 ? Math.max(...topSkills.map((s) => s.count), 1) : 1;
@@ -409,7 +411,7 @@ export function Search() {
           {/* Live Graph Statistics Strip */}
           {statCards.length > 0 && (
             <section aria-label="Knowledge graph statistics">
-              <div className="stat-strip">
+              <div className="stat-strip stagger-list">
                 {statCards.map((stat) => {
                   const IconComp = stat.icon;
                   const interactive = stat.tab !== null;
@@ -483,7 +485,7 @@ export function Search() {
                 ) : dirItems.length === 0 ? (
                   <p className="empty">No {dirTab.toLowerCase()} entities available in the store.</p>
                 ) : (
-                  <ul key={dirTab} className="result-grid directory-grid panel-enter">
+                  <ul key={dirTab} className="result-grid directory-grid panel-enter stagger-list">
                     {dirItems.map((row) => (
                       <li key={row.iri}>
                         <a

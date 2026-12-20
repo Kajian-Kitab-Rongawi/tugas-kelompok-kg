@@ -12,6 +12,7 @@ import {
 } from "../components/Icons";
 import { Neighbourhood } from "../components/Neighbourhood";
 import { Timeline } from "../components/Timeline";
+import { notify } from "../components/Toast";
 import { pushRecentEntity } from "../storage";
 
 function Link({ iri, label }: { iri: string; label: string | null }) {
@@ -68,6 +69,7 @@ export function Entity({ iri }: { iri: string }) {
     if (!data) return;
     navigator.clipboard?.writeText(data.iri).then(() => {
       setCopied(true);
+      notify("Copied entity IRI to clipboard");
       setTimeout(() => setCopied(false), 1600);
     });
   }
