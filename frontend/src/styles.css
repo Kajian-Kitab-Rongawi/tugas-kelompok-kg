@@ -246,10 +246,10 @@ a:hover {
   align-items: center;
   gap: 0.4rem;
   padding: 0.22rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
@@ -311,11 +311,10 @@ a:hover {
 
 .card-title {
   margin: 0 0 0.75rem;
-  font-size: 0.76rem;
+  font-size: 0.92rem;
   font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
 .muted,
@@ -359,11 +358,11 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.14rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   background: var(--bg-subtle);
   color: var(--text-secondary);
 }
@@ -404,9 +403,9 @@ a:hover {
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.74rem;
   font-weight: 600;
   background: var(--bg-subtle);
   color: var(--text-secondary);
@@ -552,7 +551,7 @@ button:disabled {
 
 .chip-btn {
   padding: 0.22rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 0.78rem;
   font-weight: 500;
   border: 1px solid var(--border-subtle);
@@ -575,8 +574,8 @@ button:disabled {
 
 .filter-pill {
   padding: 0.28rem 0.7rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
+  border-radius: 4px;
+  font-size: 0.82rem;
   font-weight: 500;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -598,19 +597,17 @@ button:disabled {
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 0.65rem;
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  color: var(--text-primary);
 }
 
 .count-pill {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--bg-subtle);
   color: var(--text-secondary);
 }
@@ -838,9 +835,9 @@ button:disabled {
 .chips li a {
   display: inline-flex;
   align-items: center;
-  padding: 0.28rem 0.7rem;
+  padding: 0.28rem 0.65rem;
   border: 1px solid var(--border-subtle);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-size: 0.84rem;
@@ -883,10 +880,8 @@ button:disabled {
 }
 
 .reporting-row dt {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
   margin-bottom: 0.2rem;
 }
@@ -1167,10 +1162,8 @@ td.wrap-cell {
 
 .kpi-label {
   margin: 0;
-  font-size: 0.75rem;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -1195,9 +1188,9 @@ td.wrap-cell {
 .severity {
   display: inline-flex;
   align-items: center;
-  padding: 0.12rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.74rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.76rem;
   font-weight: 650;
 }
 
@@ -1258,9 +1251,9 @@ td.wrap-cell {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.16rem 0.48rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.76rem;
   font-weight: 500;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -1406,11 +1399,9 @@ td.wrap-cell {
 }
 
 .modal-section-label {
-  margin: 0.2rem 0.5rem 0.35rem;
-  font-size: 0.72rem;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  margin: 0.25rem 0.5rem 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -1515,17 +1506,8 @@ td.wrap-cell {
   gap: 1.15rem;
 }
 
-.portal-eyebrow {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #9bb4dc;
-}
-
 .portal-hero-title {
-  margin: 0.3rem 0 0;
+  margin: 0;
   font-size: 1.55rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1582,9 +1564,9 @@ td.wrap-cell {
 }
 
 .portal-chip {
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
   font-weight: 500;
   border: 1px solid rgb(255 255 255 / 22%);
   background: rgb(255 255 255 / 8%);
@@ -1649,10 +1631,8 @@ td.wrap-cell {
 }
 
 .stat-label {
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 
@@ -1776,14 +1756,14 @@ td.wrap-cell {
 
 .bar-track {
   height: 7px;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--bg-subtle);
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--type-skill);
 }
 

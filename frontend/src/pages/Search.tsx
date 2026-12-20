@@ -227,7 +227,6 @@ export function Search() {
       {/* Structured Institutional Hero Banner */}
       <div className="portal-hero">
         <div className="portal-hero-copy">
-          <p className="portal-eyebrow">HR Knowledge Directory &amp; Graph Explorer</p>
           <h2 className="portal-hero-title">Search employees, skills, organisations, and projects</h2>
           <p className="portal-hero-sub">
             Explore verified RDF workforce records, reporting chains, Wikidata-linked skills, and
