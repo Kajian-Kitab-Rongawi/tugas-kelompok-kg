@@ -21,7 +21,7 @@ All six modules are implemented and all six module specs are approved. The capab
 | `web-app` | [Approved](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
 | `enrichment` | [Approved](specs/SPEC-enrichment.md) | Implemented | [Enrichment](docs/enrichment.md) |
 
-The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and a data-quality page.
+The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with a directory/search portal, an interactive org-chart explorer, an entity view, side-by-side entity comparison, a read-only SPARQL console with the six saved queries, and a data-quality page.
 
 ## Quick start
 

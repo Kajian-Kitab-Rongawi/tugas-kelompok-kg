@@ -2,7 +2,7 @@
 
 Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [Web-app spec](../specs/SPEC-web-app.md) · [Query guide](queries.md) · [Validation guide](validation.md)
 
-The web application makes the HR graph usable in a browser. A thin FastAPI backend owns every SPARQL and SHACL call; a React single-page application renders the four pages. The [web-app spec](../specs/SPEC-web-app.md) is authoritative for the API contract; this page explains how to run it.
+The web application makes the HR graph usable in a browser. A thin FastAPI backend owns every SPARQL and SHACL call; a React single-page application renders the six views over a cardless, theme-adaptive (Auto/Light/Dark) editorial layout. The [web-app spec](../specs/SPEC-web-app.md) is authoritative for the API contract; this page explains how to run it.
 
 ## Prerequisites
 
@@ -15,12 +15,21 @@ The web application makes the HR graph usable in a browser. A thin FastAPI backe
 
 | Route | Page | Shows |
 |---|---|---|
-| `#/` | Search | Labelled entities whose name contains the query, grouped by type with counts |
-| `#/entity?iri=…` | Entity | Attributes, career timeline, skills, reporting, projects, Wikidata badge (employees and companies from the QID in their IRI; skills from the enrichment's `owl:sameAs`), neighbourhood graph (HR nodes only) |
-| `#/console` | Console | A saved-query picker with typed inputs, and a free-form read-only SPARQL textarea |
-| `#/quality` | Quality | The SHACL report, with a toggle that adds the demo violations |
+| `#/` | Directory & Search | Live graph statistics strip, interactive HR ontology schema diagram, graph composition bar, Top Skills and Top Employers charts, browsable category directory, pinned/recent entities, and live entity search with type filters and keyboard navigation (`↑`/`↓` + `Enter`) |
+| `#/org` | Org Chart | Collapsible reporting hierarchy built from `hr:reportsTo` triples with expand/collapse all and live tree filtering |
+| `#/entity?iri=…` | Entity | Profile banner with 6-facet coverage matrix, Career Span Gantt chart and timeline with durations, skills, projects, organisational unit card, visual reporting tree, Wikidata badge (employees/companies from QID; skills from `owl:sameAs`), zoomable/filterable neighbourhood SVG with `.svg` export, pin/compare actions, and contextual CQ2/CQ4/CQ5 panels |
+| `#/compare?a=…&b=…` | Compare | Side-by-side comparison of two entities: shared/unique skills, shared projects and employers, Position Skill-Gap analysis (`hr:requiresSkill`), and employee CQ3 reporting path + CQ4 overlapping employment |
+| `#/console` | Console | Visual CQ1–CQ5 picker with inline IRI name-lookup autocomplete, and a read-only SPARQL editor with line-number gutter, live query-type badge, prefix chips, snippets, query history, shareable `#/console?q=…` URLs, sortable/filterable results, auto numeric bar preview, and CSV/JSON/TSV/Turtle export |
+| `#/quality` | Quality | SHACL validation flow visual, conformance ring gauge, KPI strip, clickable findings-by-shape bar chart, filterable validation table, and a toggle that adds the demo violations |
 
 Routing is `window.location.hash`, so one origin serves every page with no server-side fallback.
+
+### Global workspace controls
+
+- **Quick-Jump (`Ctrl+K`):** Search and jump to any entity (or pinned/recent items) from any page.
+- **Keyboard shortcuts (`?`):** `/` focuses search, `g` then `s`/`o`/`c`/`q` switches views, `t` cycles theme (`Auto` / `Light` / `Dark`), and `Ctrl+Enter` runs free-form SPARQL.
+- **Demo walkthrough (`Demo guide`):** A 5-step interactive presentation checklist in the workspace context bar.
+- **Store status & error handling:** Clicking the Oxigraph status indicator re-checks `/api/health`; HTTP 400/404/502/503/504 errors render structured `ErrorState` panels with verbatim messages and a Retry action.
 
 ## Development
 
