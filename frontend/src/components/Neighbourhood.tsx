@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, neighbourhood, type NeighbourhoodResponse } from "../api";
 import { ErrorState } from "./ErrorState";
+import { notify } from "./Toast";
 
 type Point = { x: number; y: number };
 type Placed = { id: string; label: string | null; type: string | null; point: Point };
@@ -67,6 +68,7 @@ export function Neighbourhood({ iri }: { iri: string }) {
   const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(() => new Set());
   const [zoom, setZoom] = useState(1);
   const [reloadTick, setReloadTick] = useState(0);
+  const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -157,6 +159,40 @@ export function Neighbourhood({ iri }: { iri: string }) {
       ]
     : [];
 
+  function exportSvg() {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const styleEl = document.createElementNS("http://www.w3.org/2000/svg", "style");
+    styleEl.textContent = `
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 11px; fill: #111318; }
+      .centre { font-weight: 700; }
+      line { stroke: #9aa7bc; stroke-width: 1.4; }
+      marker path { fill: #9aa7bc; }
+    `;
+    clone.insertBefore(styleEl, clone.firstChild);
+    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bg.setAttribute("x", String(-half));
+    bg.setAttribute("y", String(-half));
+    bg.setAttribute("width", String(size));
+    bg.setAttribute("height", String(size));
+    bg.setAttribute("fill", "#ffffff");
+    clone.insertBefore(bg, styleEl.nextSibling);
+
+    const serializer = new XMLSerializer();
+    const source = `<?xml version="1.0" encoding="UTF-8"?>\n${serializer.serializeToString(clone)}`;
+    const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const local = iri.split("#").pop() ?? "graph";
+    link.href = url;
+    link.download = `neighbourhood-${local}.svg`;
+    link.click();
+    URL.revokeObjectURL(url);
+    notify("Downloaded neighbourhood graph (.svg)");
+  }
+
   return (
     <figure className="graph">
       <div className="graph-toolbar">
@@ -165,7 +201,7 @@ export function Neighbourhood({ iri }: { iri: string }) {
             ? `hr:${hoveredPredicates.join(", hr:")}`
             : `${placed.length - 1} neighbour${placed.length - 1 === 1 ? "" : "s"} shown`}
         </span>
-        <div className="graph-zoom-group" role="group" aria-label="Graph zoom">
+        <div className="graph-zoom-group" role="group" aria-label="Graph controls">
           <button
             type="button"
             className="btn-sm"
@@ -192,11 +228,20 @@ export function Neighbourhood({ iri }: { iri: string }) {
           >
             +
           </button>
+          <button
+            type="button"
+            className="btn-sm"
+            onClick={exportSvg}
+            title="Download neighbourhood graph as SVG"
+          >
+            Export .svg
+          </button>
         </div>
       </div>
 
       <div className="graph-canvas">
         <svg
+          ref={svgRef}
           viewBox={`${-half} ${-half} ${size} ${size}`}
           role="group"
           aria-label={`Neighbourhood of ${placed[0]?.label ?? "this entity"}: ${placed.length - 1} connected entities`}
