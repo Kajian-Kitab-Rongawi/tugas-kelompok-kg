@@ -257,3 +257,57 @@ LIMIT ${limit}`;
       type: entityClass,
     }));
 }
+
+export type OrgEdge = {
+  employeeIri: string;
+  employeeLabel: string | null;
+  managerIri: string;
+  managerLabel: string | null;
+  unitLabel: string | null;
+};
+
+const ORG_EDGES_QUERY = `PREFIX hr: <https://example.org/hr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?emp ?empLabel ?mgr ?mgrLabel ?unitLabel WHERE {
+  ?emp hr:reportsTo ?mgr .
+  OPTIONAL { ?emp rdfs:label ?empLabel }
+  OPTIONAL { ?mgr rdfs:label ?mgrLabel }
+  OPTIONAL {
+    ?emp hr:belongsTo ?unit .
+    OPTIONAL { ?unit rdfs:label ?unitLabel }
+  }
+}
+ORDER BY ?mgrLabel ?empLabel`;
+
+export async function fetchOrgEdges(): Promise<OrgEdge[]> {
+  const res = await adHocQuery(ORG_EDGES_QUERY);
+  if (res.kind !== "bindings") return [];
+  return res.rows
+    .filter((row) => row[0] !== null && row[2] !== null)
+    .map((row) => ({
+      employeeIri: row[0] ?? "",
+      employeeLabel: row[1] ?? null,
+      managerIri: row[2] ?? "",
+      managerLabel: row[3] ?? null,
+      unitLabel: row[4] ?? null,
+    }));
+}
+
+export async function fetchPositionRequiredSkills(positionIri: string): Promise<EntityRef[]> {
+  if (!isHrIri(positionIri)) return [];
+  const query = `PREFIX hr: <https://example.org/hr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?skill ?label WHERE {
+  <${positionIri}> hr:requiresSkill ?skill .
+  OPTIONAL { ?skill rdfs:label ?label }
+}
+ORDER BY ?label ?skill`;
+  const res = await adHocQuery(query);
+  if (res.kind !== "bindings") return [];
+  return res.rows
+    .filter((row) => row[0] !== null)
+    .map((row) => ({
+      iri: row[0] ?? "",
+      label: row[1] ?? null,
+    }));
+}
