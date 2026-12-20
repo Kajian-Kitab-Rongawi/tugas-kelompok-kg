@@ -3,6 +3,7 @@ import {
   ApiError,
   displayName,
   entity,
+  fetchPositionRequiredSkills,
   search,
   type EntityRef,
   type EntityResponse,
@@ -143,6 +144,7 @@ function uniqueCompanies(e: EntityResponse): EntityRef[] {
 export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
   const [dataA, setDataA] = useState<EntityResponse | null>(null);
   const [dataB, setDataB] = useState<EntityResponse | null>(null);
+  const [positionReqSkills, setPositionReqSkills] = useState<EntityRef[]>([]);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -159,10 +161,18 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
       iriA ? entity(iriA) : Promise.resolve(null),
       iriB ? entity(iriB) : Promise.resolve(null),
     ])
-      .then(([a, b]) => {
+      .then(async ([a, b]) => {
         if (cancelled) return;
         setDataA(a);
         setDataB(b);
+        const pos =
+          a?.types.includes("Position") ? a : b?.types.includes("Position") ? b : null;
+        if (pos) {
+          const reqs = await fetchPositionRequiredSkills(pos.iri).catch(() => []);
+          if (!cancelled) setPositionReqSkills(reqs);
+        } else {
+          setPositionReqSkills([]);
+        }
       })
       .catch((exc: unknown) => {
         if (cancelled) return;
@@ -200,6 +210,31 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
       dataB.belongsTo !== null &&
       dataA.belongsTo.iri === dataB.belongsTo.iri;
 
+    // Position Skill-Gap when one side is Employee and the other is Position
+    let skillGap: {
+      employee: EntityResponse;
+      position: EntityResponse;
+      matched: EntityRef[];
+      missing: EntityRef[];
+      pct: number;
+    } | null = null;
+
+    if (
+      (dataA.types.includes("Employee") && dataB.types.includes("Position")) ||
+      (dataB.types.includes("Employee") && dataA.types.includes("Position"))
+    ) {
+      const emp = dataA.types.includes("Employee") ? dataA : dataB;
+      const pos = dataA.types.includes("Position") ? dataA : dataB;
+      const empSkills = new Set(emp.skills.map((s) => s.iri));
+      const matched = positionReqSkills.filter((s) => empSkills.has(s.iri));
+      const missing = positionReqSkills.filter((s) => !empSkills.has(s.iri));
+      const pct =
+        positionReqSkills.length > 0
+          ? Math.round((matched.length / positionReqSkills.length) * 100)
+          : 100;
+      skillGap = { employee: emp, position: pos, matched, missing, pct };
+    }
+
     return {
       sharedSkills,
       onlySkillsA: dataA.skills.filter((s) => !sharedSkillIds.has(s.iri)),
@@ -209,8 +244,9 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
       compA,
       compB,
       sameOrg,
+      skillGap,
     };
-  }, [dataA, dataB]);
+  }, [dataA, dataB, positionReqSkills]);
 
   return (
     <article>
@@ -268,6 +304,70 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
 
       {!loading && comparison && dataA && dataB && (
         <div className="panel-enter">
+          {comparison.skillGap && (
+            <section className="card" style={{ marginBottom: "1.5rem" }}>
+              <div className="section-bar">
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Position Skill-Gap Analysis ({comparison.skillGap.employee.label ?? "Employee"} vs{" "}
+                  {comparison.skillGap.position.label ?? "Position"})
+                </h3>
+                <span className="tag tag-accent tabular">
+                  {comparison.skillGap.matched.length}/{comparison.skillGap.matched.length + comparison.skillGap.missing.length} matched ({comparison.skillGap.pct}%)
+                </span>
+              </div>
+              {comparison.skillGap.matched.length + comparison.skillGap.missing.length === 0 ? (
+                <p className="empty">No required skills (hr:requiresSkill) recorded for this position.</p>
+              ) : (
+                <>
+                  <div className="bar-track" style={{ marginBottom: "0.9rem" }} aria-hidden="true">
+                    <div
+                      className="bar-fill bar-fill-company"
+                      style={{ width: `${comparison.skillGap.pct}%` }}
+                    />
+                  </div>
+                  <div className="entity-grid">
+                    <div className="entity-col">
+                      <p className="org-level-label">
+                        Matched required skills ({comparison.skillGap.matched.length})
+                      </p>
+                      {comparison.skillGap.matched.length === 0 ? (
+                        <p className="empty">None matched.</p>
+                      ) : (
+                        <ul className="chips">
+                          {comparison.skillGap.matched.map((s) => (
+                            <li key={s.iri}>
+                              <a href={`#/entity?iri=${encodeURIComponent(s.iri)}`}>
+                                ✓ {displayName(s)}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div className="entity-col">
+                      <p className="org-level-label">
+                        Missing required skills ({comparison.skillGap.missing.length})
+                      </p>
+                      {comparison.skillGap.missing.length === 0 ? (
+                        <p className="empty">All required skills satisfied.</p>
+                      ) : (
+                        <ul className="chips">
+                          {comparison.skillGap.missing.map((s) => (
+                            <li key={s.iri}>
+                              <a href={`#/entity?iri=${encodeURIComponent(s.iri)}`}>
+                                ✕ {displayName(s)}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
           <div className="stat-strip stagger-list" style={{ marginBottom: "1.5rem" }}>
             <div className="stat-card">
               <span className="stat-label">Shared Skills</span>
