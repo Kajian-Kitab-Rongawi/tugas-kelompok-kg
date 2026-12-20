@@ -2,12 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   adHocQuery,
   ApiError,
+  displayName,
   isHrIri,
   queries,
   savedQuery,
+  search,
   type ParamInfo,
   type QueryInfo,
   type QueryResult,
+  type SearchResult,
 } from "../api";
 import { ErrorState } from "../components/ErrorState";
 import { notify } from "../components/Toast";
@@ -130,6 +133,91 @@ function shortLabel(val: string | null): string {
     return val.split("/").pop() ?? val;
   }
   return val;
+}
+
+function IriParamField({
+  param,
+  value,
+  onChange,
+}: {
+  param: ParamInfo;
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const [lookup, setLookup] = useState("");
+  const [matches, setMatches] = useState<SearchResult[]>([]);
+
+  useEffect(() => {
+    const text = lookup.trim();
+    if (!text) {
+      setMatches([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      search(text, 6)
+        .then((res) => {
+          if (!cancelled) setMatches(res.results);
+        })
+        .catch(() => {
+          if (!cancelled) setMatches([]);
+        });
+    }, 160);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [lookup]);
+
+  return (
+    <div className="iri-param-field">
+      <label htmlFor={`param-${param.name}`}>
+        {param.label}
+        {param.required ? "" : " (optional)"}
+      </label>
+      <input
+        id={`param-${param.name}`}
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="https://example.org/hr#…"
+      />
+      <div className="iri-lookup-row">
+        <label htmlFor={`lookup-${param.name}`} className="sr-only">
+          Search entity by name for {param.label}
+        </label>
+        <input
+          id={`lookup-${param.name}`}
+          type="search"
+          className="iri-lookup-input"
+          value={lookup}
+          onChange={(event) => setLookup(event.target.value)}
+          placeholder="Or search by name to fill IRI…"
+          autoComplete="off"
+        />
+      </div>
+      {matches.length > 0 && (
+        <ul className="compare-dropdown">
+          {matches.map((row) => (
+            <li key={row.iri}>
+              <button
+                type="button"
+                className="modal-item"
+                onClick={() => {
+                  onChange(row.iri);
+                  setLookup("");
+                  setMatches([]);
+                }}
+              >
+                <span className="modal-item-label">{displayName(row)}</span>
+                <span className={`type-badge type-${row.type.toLowerCase()}`}>{row.type}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 function Cell({ value }: { value: string | null }) {
@@ -648,22 +736,33 @@ export function Console({
 
           {info !== undefined && info.params.length > 0 && (
             <div className="params">
-              {info.params.map((param) => (
-                <div key={param.name}>
-                  <label htmlFor={`param-${param.name}`}>
-                    {param.label}
-                    {param.required ? "" : " (optional)"}
-                  </label>
-                  <input
-                    id={`param-${param.name}`}
-                    type={inputType(param)}
+              {info.params.map((param) =>
+                param.type === "iri" ? (
+                  <IriParamField
+                    key={param.name}
+                    param={param}
                     value={values[param.name] ?? ""}
-                    onChange={(event) =>
-                      setValues((current) => ({ ...current, [param.name]: event.target.value }))
+                    onChange={(next) =>
+                      setValues((current) => ({ ...current, [param.name]: next }))
                     }
                   />
-                </div>
-              ))}
+                ) : (
+                  <div key={param.name}>
+                    <label htmlFor={`param-${param.name}`}>
+                      {param.label}
+                      {param.required ? "" : " (optional)"}
+                    </label>
+                    <input
+                      id={`param-${param.name}`}
+                      type={inputType(param)}
+                      value={values[param.name] ?? ""}
+                      onChange={(event) =>
+                        setValues((current) => ({ ...current, [param.name]: event.target.value }))
+                      }
+                    />
+                  </div>
+                ),
+              )}
             </div>
           )}
 

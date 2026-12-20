@@ -3954,6 +3954,18 @@ tbody tr:nth-child(n + 12) {
   color: var(--text-secondary);
 }
 
+.iri-param-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.iri-lookup-input {
+  padding: 0.38rem 0.6rem !important;
+  font-size: 0.8rem !important;
+  background: var(--bg-subtle) !important;
+}
+
 /* Portal Footer */
 .portal-footer {
   margin-top: auto;
