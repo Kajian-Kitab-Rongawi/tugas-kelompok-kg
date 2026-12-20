@@ -1,3 +1,11 @@
+export const HR_NAMESPACE = "https://example.org/hr#";
+
+export function isHrIri(value: string): boolean {
+  return /^https:\/\/example\.org\/hr#[A-Za-z0-9_.-]+$/.test(value);
+}
+
+export type HealthResponse = { status: string; store: "ok" | "unreachable" };
+
 export type EntityRef = { iri: string; label: string | null };
 
 /** Labels are sparse in the snapshot; fall back to the IRI's local name, not the whole IRI. */
@@ -113,6 +121,7 @@ async function get<T>(path: string, params: Record<string, string> = {}): Promis
   return request<T>(url);
 }
 
+export const health = () => get<HealthResponse>("/api/health");
 export const search = (q: string, limit = 20) => get<SearchResponse>("/api/search", { q, limit: String(limit) });
 export const entity = (iri: string) => get<EntityResponse>("/api/entity", { iri });
 export const neighbourhood = (iri: string) => get<NeighbourhoodResponse>("/api/neighbourhood", { iri });
