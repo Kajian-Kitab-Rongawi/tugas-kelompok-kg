@@ -114,6 +114,22 @@ export function DatabaseIcon(props: IconProps) {
   );
 }
 
+export function NetworkIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="3" />
+      <circle cx="5" cy="6" r="2" />
+      <circle cx="19" cy="6" r="2" />
+      <circle cx="5" cy="18" r="2" />
+      <circle cx="19" cy="18" r="2" />
+      <line x1="9.6" y1="10.2" x2="6.6" y2="7.5" />
+      <line x1="14.4" y1="10.2" x2="17.4" y2="7.5" />
+      <line x1="9.6" y1="13.8" x2="6.6" y2="16.5" />
+      <line x1="14.4" y1="13.8" x2="17.4" y2="16.5" />
+    </Icon>
+  );
+}
+
 export function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "?";

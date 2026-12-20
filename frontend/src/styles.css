@@ -2568,6 +2568,198 @@ a.org-node:hover {
   margin-top: 0.2rem;
 }
 
+/* Entity Visual Section Headers, Career Span Chart, Project & Unit Cards, Empty Wells */
+.card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.card-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.card-head-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.empty-well {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-canvas);
+}
+
+.empty-well-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.career-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.career-gantt {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.career-gantt-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.career-gantt-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.career-gantt-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.career-gantt-label {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.career-gantt-track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.career-gantt-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--type-company);
+  transform-origin: left center;
+  animation: bar-grow 650ms var(--ease-out) both;
+}
+
+.career-gantt-bar-ongoing {
+  background: var(--ok);
+}
+
+.career-gantt-bar-managerial {
+  background: var(--accent);
+}
+
+.timeline-card {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+.skill-chip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.skill-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--type-skill);
+  flex-shrink: 0;
+}
+
+.project-card-link,
+.unit-feature-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.project-card-link:hover,
+.unit-feature-card:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.project-card-body,
+.unit-feature-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.project-card-name,
+.unit-feature-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org-connector-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 2.8rem;
+}
+
+.org-connector-stem {
+  width: 2px;
+  height: 12px;
+  background: var(--border-strong);
+}
+
+.org-connector-tip {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--border-strong);
+}
+
 /* Portal Footer */
 .portal-footer {
   margin-top: auto;

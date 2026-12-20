@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { ApiError, displayName, entity, type EntityResponse } from "../api";
 import { ErrorState } from "../components/ErrorState";
-import { EntityAvatar } from "../components/Icons";
+import {
+  BriefcaseIcon,
+  EntityAvatar,
+  FolderIcon,
+  LayersIcon,
+  NetworkIcon,
+  TagIcon,
+  UsersIcon,
+} from "../components/Icons";
 import { Neighbourhood } from "../components/Neighbourhood";
 import { Timeline } from "../components/Timeline";
 import { pushRecentEntity } from "../storage";
@@ -206,19 +214,44 @@ export function Entity({ iri }: { iri: string }) {
       <div className="entity-grid">
         <div className="entity-col">
           <section className="card">
-            <h3 className="card-title">Career</h3>
+            <div className="card-head-row">
+              <div className="card-head-title">
+                <BriefcaseIcon className="card-head-icon" />
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Career
+                </h3>
+              </div>
+              <span className="count-pill">{data.employments.length}</span>
+            </div>
             <Timeline employments={data.employments} />
           </section>
 
           <section className="card">
-            <h3 className="card-title">Skills</h3>
+            <div className="card-head-row">
+              <div className="card-head-title">
+                <TagIcon className="card-head-icon" />
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Skills
+                </h3>
+              </div>
+              <span className="count-pill">{data.skills.length}</span>
+            </div>
             {data.skills.length === 0 ? (
-              <p className="empty">No skills recorded.</p>
+              <div className="empty-well">
+                <TagIcon width={18} height={18} className="empty-well-icon" />
+                <p className="empty">No skills recorded.</p>
+              </div>
             ) : (
               <ul className="chips">
                 {data.skills.map((skill) => (
                   <li key={skill.iri}>
-                    <Link {...skill} />
+                    <a
+                      className="skill-chip-link"
+                      href={`#/entity?iri=${encodeURIComponent(skill.iri)}`}
+                    >
+                      <span className="skill-chip-dot" aria-hidden="true" />
+                      <span>{displayName(skill)}</span>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -226,15 +259,37 @@ export function Entity({ iri }: { iri: string }) {
           </section>
 
           <section className="card">
-            <h3 className="card-title">Projects</h3>
+            <div className="card-head-row">
+              <div className="card-head-title">
+                <FolderIcon className="card-head-icon" />
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Projects
+                </h3>
+              </div>
+              <span className="count-pill">{data.projects.length}</span>
+            </div>
             {data.projects.length === 0 ? (
-              <p className="empty">No project collaboration recorded.</p>
+              <div className="empty-well">
+                <FolderIcon width={18} height={18} className="empty-well-icon" />
+                <p className="empty">No project collaboration recorded.</p>
+              </div>
             ) : (
               <ul className="project-list">
                 {data.projects.map((project) => (
-                  <li key={project.iri} className="project-item">
-                    <Link iri={project.iri} label={project.label} />
-                    {project.isLead && <span className="tag tag-accent">Lead</span>}
+                  <li key={project.iri}>
+                    <a
+                      className="project-card-link"
+                      href={`#/entity?iri=${encodeURIComponent(project.iri)}`}
+                    >
+                      <EntityAvatar label={displayName(project)} type="Project" />
+                      <div className="project-card-body">
+                        <span className="project-card-name">{displayName(project)}</span>
+                        <span className="muted" style={{ fontSize: "0.76rem" }}>
+                          {project.isLead ? "Project lead" : "Collaborator"}
+                        </span>
+                      </div>
+                      {project.isLead && <span className="tag tag-accent">Lead</span>}
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -244,24 +299,57 @@ export function Entity({ iri }: { iri: string }) {
 
         <div className="entity-col">
           <section className="card">
-            <h3 className="card-title">Organisational unit</h3>
+            <div className="card-head-row">
+              <div className="card-head-title">
+                <LayersIcon className="card-head-icon" />
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Organisational unit
+                </h3>
+              </div>
+            </div>
             {data.belongsTo === null ? (
-              <p className="empty">No organisational unit recorded.</p>
+              <div className="empty-well">
+                <LayersIcon width={18} height={18} className="empty-well-icon" />
+                <p className="empty">No organisational unit recorded.</p>
+              </div>
             ) : (
-              <p style={{ margin: 0, fontWeight: 550 }}>
-                <Link {...data.belongsTo} />
-              </p>
+              <a
+                className="unit-feature-card"
+                href={`#/entity?iri=${encodeURIComponent(data.belongsTo.iri)}`}
+              >
+                <EntityAvatar label={displayName(data.belongsTo)} type="OrgUnit" />
+                <div className="unit-feature-body">
+                  <span className="unit-feature-name">{displayName(data.belongsTo)}</span>
+                  <span className="mono muted" style={{ fontSize: "0.74rem" }}>
+                    hr:{data.belongsTo.iri.split("#").pop() ?? data.belongsTo.iri}
+                  </span>
+                </div>
+                <span className="cq-shortcut-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
             )}
           </section>
 
           <section className="card">
-            <h3 className="card-title">Reporting Hierarchy</h3>
+            <div className="card-head-row">
+              <div className="card-head-title">
+                <UsersIcon className="card-head-icon" />
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Reporting Hierarchy
+                </h3>
+              </div>
+              <span className="count-pill">{data.reports.length} reports</span>
+            </div>
             <div className="org-tree">
               {/* Manager level */}
               <div className="org-level">
                 <span className="org-level-label">Direct manager</span>
                 {data.manager === null ? (
-                  <p className="empty">No manager recorded.</p>
+                  <div className="empty-well">
+                    <UsersIcon width={16} height={16} className="empty-well-icon" />
+                    <p className="empty">No manager recorded.</p>
+                  </div>
                 ) : (
                   <a
                     className="org-node"
@@ -269,12 +357,16 @@ export function Entity({ iri }: { iri: string }) {
                   >
                     <EntityAvatar label={displayName(data.manager)} type="Employee" />
                     <span className="org-node-name">{displayName(data.manager)}</span>
+                    <span className="tag">Manager</span>
                   </a>
                 )}
               </div>
 
               {(data.manager !== null || data.reports.length > 0) && (
-                <div className="org-connector" aria-hidden="true" />
+                <div className="org-connector-arrow" aria-hidden="true">
+                  <span className="org-connector-stem" />
+                  <span className="org-connector-tip" />
+                </div>
               )}
 
               {/* Focused entity node */}
@@ -289,7 +381,12 @@ export function Entity({ iri }: { iri: string }) {
                 </div>
               )}
 
-              {data.reports.length > 0 && <div className="org-connector" aria-hidden="true" />}
+              {data.reports.length > 0 && (
+                <div className="org-connector-arrow" aria-hidden="true">
+                  <span className="org-connector-stem" />
+                  <span className="org-connector-tip" />
+                </div>
+              )}
 
               {/* Direct reports level */}
               <div className="org-level">
@@ -297,7 +394,10 @@ export function Entity({ iri }: { iri: string }) {
                   Direct reports {data.reports.length > 0 ? `(${data.reports.length})` : ""}
                 </span>
                 {data.reports.length === 0 ? (
-                  <p className="empty">No direct reports recorded.</p>
+                  <div className="empty-well">
+                    <UsersIcon width={16} height={16} className="empty-well-icon" />
+                    <p className="empty">No direct reports recorded.</p>
+                  </div>
                 ) : (
                   <ul className="org-reports-grid">
                     {data.reports.map((person) => (
@@ -335,7 +435,14 @@ export function Entity({ iri }: { iri: string }) {
           </section>
 
           <section className="card">
-            <h3 className="card-title">Neighbourhood</h3>
+            <div className="card-head-row">
+              <div className="card-head-title">
+                <NetworkIcon className="card-head-icon" />
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Neighbourhood
+                </h3>
+              </div>
+            </div>
             <Neighbourhood iri={data.iri} />
           </section>
         </div>
