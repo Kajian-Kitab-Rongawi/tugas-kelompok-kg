@@ -6,6 +6,7 @@ const SHORTCUTS: { keys: string[]; description: string }[] = [
   { keys: ["↑", "↓", "Enter"], description: "Move through search or quick-jump results and open" },
   { keys: ["Ctrl", "Enter"], description: "Execute free-form SPARQL query in Console" },
   { keys: ["g", "s"], description: "Go to Directory & Search" },
+  { keys: ["g", "o"], description: "Go to Organisation Reporting Explorer" },
   { keys: ["g", "c"], description: "Go to SPARQL Console" },
   { keys: ["g", "q"], description: "Go to Data Quality & SHACL" },
   { keys: ["t"], description: "Cycle colour theme (Auto / Light / Dark)" },

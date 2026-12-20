@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { health } from "./api";
 import { CommandPalette } from "./components/CommandPalette";
+import { DemoWalkthrough } from "./components/DemoWalkthrough";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { SearchIcon, ShieldIcon, TerminalIcon } from "./components/Icons";
+import { SearchIcon, ShieldIcon, TerminalIcon, UsersIcon } from "./components/Icons";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 import { notify, ToastHost } from "./components/Toast";
 import { Compare } from "./pages/Compare";
 import { Console } from "./pages/Console";
 import { Entity } from "./pages/Entity";
+import { OrgChart } from "./pages/OrgChart";
 import { Quality } from "./pages/Quality";
 import { Search } from "./pages/Search";
 import { applyTheme, readTheme, writeTheme, type ThemeMode } from "./storage";
 
 type Route =
   | { page: "search" }
+  | { page: "org" }
   | { page: "entity"; iri: string }
   | { page: "compare"; a: string; b: string }
-  | { page: "console"; cq: string | null }
+  | { page: "console"; cq: string | null; q: string | null }
   | { page: "quality" };
 
 type StoreStatus = "checking" | "ok" | "unreachable";
@@ -27,11 +30,14 @@ function parseHash(hash: string): Route {
   if (path === "/entity") {
     return { page: "entity", iri: params.get("iri") ?? "" };
   }
+  if (path === "/org") {
+    return { page: "org" };
+  }
   if (path === "/compare") {
     return { page: "compare", a: params.get("a") ?? "", b: params.get("b") ?? "" };
   }
   if (path === "/console") {
-    return { page: "console", cq: params.get("cq") };
+    return { page: "console", cq: params.get("cq"), q: params.get("q") };
   }
   if (path === "/quality") {
     return { page: "quality" };
@@ -47,6 +53,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 
 const NAV = [
   { href: "#/", label: "Directory & Search", page: "search" as const, icon: SearchIcon },
+  { href: "#/org", label: "Org Chart", page: "org" as const, icon: UsersIcon },
   { href: "#/console", label: "SPARQL Console", page: "console" as const, icon: TerminalIcon },
   { href: "#/quality", label: "Data Quality", page: "quality" as const, icon: ShieldIcon },
 ];
@@ -65,6 +72,7 @@ export function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => readTheme());
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const gChordRef = useRef<number | null>(null);
@@ -75,7 +83,7 @@ export function App() {
       : route.page === "compare"
         ? `compare:${route.a}:${route.b}`
         : route.page === "console"
-          ? `console:${route.cq ?? ""}`
+          ? `console:${route.cq ?? ""}:${route.q ?? ""}`
           : route.page;
 
   const cycleTheme = useCallback(() => {
@@ -133,7 +141,7 @@ export function App() {
         return;
       }
 
-      if (paletteOpen || shortcutsOpen) return;
+      if (paletteOpen || shortcutsOpen || demoOpen) return;
 
       const lower = event.key.toLowerCase();
       if (gChordRef.current !== null) {
@@ -142,6 +150,11 @@ export function App() {
         if (lower === "s") {
           event.preventDefault();
           window.location.hash = "#/";
+          return;
+        }
+        if (lower === "o") {
+          event.preventDefault();
+          window.location.hash = "#/org";
           return;
         }
         if (lower === "c") {
@@ -173,7 +186,7 @@ export function App() {
       window.removeEventListener("keydown", onKeyDown);
       if (gChordRef.current !== null) window.clearTimeout(gChordRef.current);
     };
-  }, [cycleTheme, paletteOpen, shortcutsOpen]);
+  }, [cycleTheme, paletteOpen, shortcutsOpen, demoOpen]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -219,15 +232,17 @@ export function App() {
   const breadcrumbLeaf =
     route.page === "search"
       ? "Directory & Search"
-      : route.page === "compare"
-        ? "Compare Entities"
-        : route.page === "console"
-          ? route.cq
-            ? `SPARQL Console / ${route.cq}`
-            : "SPARQL Console"
-          : route.page === "quality"
-            ? "Data Quality & SHACL"
-            : `Entity / hr:${route.iri.split("#").pop() || "unknown"}`;
+      : route.page === "org"
+        ? "Organisation Reporting Explorer"
+        : route.page === "compare"
+          ? "Compare Entities"
+          : route.page === "console"
+            ? route.cq
+              ? `SPARQL Console / ${route.cq}`
+              : "SPARQL Console"
+            : route.page === "quality"
+              ? "Data Quality & SHACL"
+              : `Entity / hr:${route.iri.split("#").pop() || "unknown"}`;
 
   return (
     <div className="app-shell">
@@ -318,6 +333,14 @@ export function App() {
             <button
               type="button"
               className="context-help-btn"
+              onClick={() => setDemoOpen(true)}
+              title="Open 5-step presentation demo guide"
+            >
+              Demo guide
+            </button>
+            <button
+              type="button"
+              className="context-help-btn"
               onClick={() => setShortcutsOpen(true)}
               title="View all keyboard shortcuts (?)"
             >
@@ -331,8 +354,11 @@ export function App() {
         <div key={routeKey} className="route-enter">
           <ErrorBoundary>
             {route.page === "entity" && <Entity iri={route.iri} />}
+            {route.page === "org" && <OrgChart />}
             {route.page === "compare" && <Compare iriA={route.a} iriB={route.b} />}
-            {route.page === "console" && <Console initialQuery={route.cq} />}
+            {route.page === "console" && (
+              <Console initialQuery={route.cq} initialSparql={route.q} />
+            )}
             {route.page === "quality" && <Quality />}
             {route.page === "search" && <Search />}
           </ErrorBoundary>
@@ -370,6 +396,7 @@ export function App() {
       <ToastHost />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <DemoWalkthrough open={demoOpen} onClose={() => setDemoOpen(false)} />
     </div>
   );
 }
