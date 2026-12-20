@@ -2458,6 +2458,116 @@ a.org-node:hover {
   font-weight: 550;
 }
 
+/* Visual ErrorState cards (theme-adaptive, no accent strips) */
+.error-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgb(185 28 28 / 32%);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.error-card-compact {
+  padding: 0.7rem 0.85rem;
+  gap: 0.7rem;
+}
+
+.error-card-timeout {
+  border-color: rgb(154 91 0 / 36%);
+}
+
+.error-card-notfound {
+  border-color: var(--border-strong);
+}
+
+.error-card-icon {
+  flex-shrink: 0;
+  color: var(--danger);
+  margin-top: 0.1rem;
+}
+
+.error-card-timeout .error-card-icon {
+  color: var(--warn);
+}
+
+.error-card-notfound .error-card-icon {
+  color: var(--text-muted);
+}
+
+.error-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.error-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.error-card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.error-card-compact .error-card-title {
+  font-size: 0.86rem;
+}
+
+.error-status-code {
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.error-card-timeout .error-status-code {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.error-card-notfound .error-status-code {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.error-card-detail {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 4px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.error-card-hint {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+}
+
+.error-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
 /* Portal Footer */
 .portal-footer {
   margin-top: auto;
