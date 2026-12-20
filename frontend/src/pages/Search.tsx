@@ -14,6 +14,7 @@ import {
   type SearchResult,
   type SkillStat,
 } from "../api";
+import { ErrorState } from "../components/ErrorState";
 import {
   BriefcaseIcon,
   BuildingIcon,
@@ -52,7 +53,7 @@ export function Search() {
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const [results, setResults] = useState<SearchResult[] | null>(null);
   const [truncated, setTruncated] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [status, setStatus] = useState("");
   const [recent, setRecent] = useState<RecentEntity[]>(() => readRecentEntities());
 
@@ -61,7 +62,10 @@ export function Search() {
   const [topSkills, setTopSkills] = useState<SkillStat[]>([]);
   const [topCompanies, setTopCompanies] = useState<SkillStat[]>([]);
   const [cqList, setCqList] = useState<QueryInfo[]>([]);
-  const [overviewError, setOverviewError] = useState<string | null>(null);
+  const [overviewError, setOverviewError] = useState<{ status: number; message: string } | null>(
+    null,
+  );
+  const [reloadTick, setReloadTick] = useState(0);
 
   // Directory browser state
   const [dirTab, setDirTab] = useState<EntityClass>("Employee");
@@ -98,13 +102,17 @@ export function Search() {
       })
       .catch((exc: unknown) => {
         if (!cancelled) {
-          setOverviewError(exc instanceof ApiError ? exc.message : String(exc));
+          setOverviewError(
+            exc instanceof ApiError
+              ? { status: exc.status, message: exc.message }
+              : { status: 0, message: String(exc) },
+          );
         }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadTick]);
 
   useEffect(() => {
     let cancelled = false;
@@ -157,7 +165,11 @@ export function Search() {
         setResults([]);
         setSelectedIndex(-1);
         setTruncated(false);
-        setError(exc instanceof ApiError ? exc.message : String(exc));
+        setError(
+          exc instanceof ApiError
+            ? { status: exc.status, message: exc.message }
+            : { status: 0, message: String(exc) },
+        );
         setStatus("");
       }
     }, 180);
@@ -166,7 +178,7 @@ export function Search() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, reloadTick]);
 
   const groups = useMemo(() => {
     const byType = new Map<string, SearchResult[]>();
@@ -307,9 +319,11 @@ export function Search() {
       )}
 
       {error !== null && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <ErrorState
+          status={error.status}
+          message={error.message}
+          onRetry={() => setReloadTick((n) => n + 1)}
+        />
       )}
 
       {truncated && (
@@ -385,9 +399,11 @@ export function Search() {
         /* Portal Overview Mode (when search is empty) */
         <div className="portal-content">
           {overviewError && (
-            <p className="error" role="alert">
-              {overviewError}
-            </p>
+            <ErrorState
+              status={overviewError.status}
+              message={overviewError.message}
+              onRetry={() => setReloadTick((n) => n + 1)}
+            />
           )}
 
           {/* Live Graph Statistics Strip */}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, neighbourhood, type NeighbourhoodResponse } from "../api";
+import { ErrorState } from "./ErrorState";
 
 type Point = { x: number; y: number };
 type Placed = { id: string; label: string | null; type: string | null; point: Point };
@@ -61,10 +62,11 @@ function predicateName(iri: string): string {
 
 export function Neighbourhood({ iri }: { iri: string }) {
   const [data, setData] = useState<NeighbourhoodResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(() => new Set());
   const [zoom, setZoom] = useState(1);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,12 +81,16 @@ export function Neighbourhood({ iri }: { iri: string }) {
       })
       .catch((exc: unknown) => {
         if (cancelled) return;
-        setError(exc instanceof ApiError ? exc.message : String(exc));
+        setError(
+          exc instanceof ApiError
+            ? { status: exc.status, message: exc.message }
+            : { status: 0, message: String(exc) },
+        );
       });
     return () => {
       cancelled = true;
     };
-  }, [iri]);
+  }, [iri, reloadTick]);
 
   const presentTypes = useMemo(() => {
     if (!data) return [];
@@ -121,9 +127,12 @@ export function Neighbourhood({ iri }: { iri: string }) {
 
   if (error !== null) {
     return (
-      <p className="error" role="alert">
-        {error}
-      </p>
+      <ErrorState
+        status={error.status}
+        message={error.message}
+        compact
+        onRetry={() => setReloadTick((n) => n + 1)}
+      />
     );
   }
   if (data === null || filteredData === null) {

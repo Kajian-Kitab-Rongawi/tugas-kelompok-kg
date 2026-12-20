@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ApiError, displayName, entity, type EntityResponse } from "../api";
+import { ErrorState } from "../components/ErrorState";
 import { EntityAvatar } from "../components/Icons";
 import { Neighbourhood } from "../components/Neighbourhood";
 import { Timeline } from "../components/Timeline";
@@ -17,6 +18,7 @@ export function Entity({ iri }: { iri: string }) {
   const [data, setData] = useState<EntityResponse | null>(null);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +54,7 @@ export function Entity({ iri }: { iri: string }) {
     return () => {
       cancelled = true;
     };
-  }, [iri]);
+  }, [iri, reloadTick]);
 
   function copyIri() {
     if (!data) return;
@@ -68,18 +70,19 @@ export function Entity({ iri }: { iri: string }) {
         ? "Entity not found"
         : error.status === 400
           ? "Invalid entity address"
-          : "Could not load this entity";
+          : undefined;
     return (
       <article>
         <p className="entity-breadcrumb">
-          <a href="#/">← Back to Search</a>
+          <a href="#/">← Back to Directory &amp; Search</a>
         </p>
-        <div className="card">
-          <h2 className="page-title">{heading}</h2>
-          <p className="error" role="alert">
-            {error.message}
-          </p>
-        </div>
+        <ErrorState
+          status={error.status}
+          title={heading}
+          message={error.message}
+          onRetry={error.status !== 400 && error.status !== 404 ? () => setReloadTick((n) => n + 1) : undefined}
+          showHomeLink
+        />
       </article>
     );
   }

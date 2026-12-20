@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { health } from "./api";
 import { CommandPalette } from "./components/CommandPalette";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SearchIcon, ShieldIcon, TerminalIcon } from "./components/Icons";
 import { Console } from "./pages/Console";
 import { Entity } from "./pages/Entity";
@@ -164,10 +165,12 @@ export function App() {
           }
           className="route-enter"
         >
-          {route.page === "entity" && <Entity iri={route.iri} />}
-          {route.page === "console" && <Console initialQuery={route.cq} />}
-          {route.page === "quality" && <Quality />}
-          {route.page === "search" && <Search />}
+          <ErrorBoundary>
+            {route.page === "entity" && <Entity iri={route.iri} />}
+            {route.page === "console" && <Console initialQuery={route.cq} />}
+            {route.page === "quality" && <Quality />}
+            {route.page === "search" && <Search />}
+          </ErrorBoundary>
         </div>
       </main>
       <footer className="portal-footer">

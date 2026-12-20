@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, quality, type QualityReport, type QualityResult } from "../api";
+import { ErrorState } from "../components/ErrorState";
 import { ShieldIcon } from "../components/Icons";
 
 type SeverityFilter = "All" | "Violation" | "Warning" | "Info";
@@ -70,6 +71,7 @@ export function Quality() {
   const [report, setReport] = useState<QualityReport | null>(null);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -98,7 +100,7 @@ export function Quality() {
     return () => {
       cancelled = true;
     };
-  }, [demo]);
+  }, [demo, reloadTick]);
 
   const shapeBreakdown = useMemo(() => {
     if (!report || report.results.length === 0) return [];
@@ -213,9 +215,11 @@ export function Quality() {
       )}
 
       {error !== null && (
-        <p className="error" role="alert">
-          {error.status > 0 ? `HTTP ${error.status}: ${error.message}` : error.message}
-        </p>
+        <ErrorState
+          status={error.status}
+          message={error.message}
+          onRetry={() => setReloadTick((n) => n + 1)}
+        />
       )}
 
       {report !== null && !loading && (

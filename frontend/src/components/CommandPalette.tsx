@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, displayName, search, type SearchResult } from "../api";
 import { readRecentEntities, type RecentEntity } from "../storage";
+import { ErrorState } from "./ErrorState";
 
 function typeClass(type: string): string {
   return `type-badge type-${type.toLowerCase()}`;
@@ -12,7 +13,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const [recent, setRecent] = useState<RecentEntity[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -49,7 +50,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       } catch (exc) {
         if (cancelled) return;
         setResults([]);
-        setError(exc instanceof ApiError ? exc.message : String(exc));
+        setError(
+          exc instanceof ApiError
+            ? { status: exc.status, message: exc.message }
+            : { status: 0, message: String(exc) },
+        );
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -130,9 +135,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
         <div className="modal-body">
           {error !== null && (
-            <p className="error" role="alert" style={{ margin: "0.5rem" }}>
-              {error}
-            </p>
+            <div style={{ padding: "0.35rem" }}>
+              <ErrorState status={error.status} message={error.message} compact />
+            </div>
           )}
           {loading && <p className="modal-hint">Searching…</p>}
           {!loading && !error && items.length === 0 && (

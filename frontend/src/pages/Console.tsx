@@ -9,6 +9,7 @@ import {
   type QueryInfo,
   type QueryResult,
 } from "../api";
+import { ErrorState } from "../components/ErrorState";
 import { clearQueryHistory, pushQueryHistory, readQueryHistory } from "../storage";
 
 const PREFIXES = `PREFIX hr:   <https://example.org/hr#>
@@ -398,6 +399,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -416,20 +418,28 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
     return () => {
       cancelled = true;
     };
-  }, [initialQuery]);
+  }, [initialQuery, reloadTick]);
 
   if (error !== null && catalogue === null) {
     return (
       <article className="console-panel">
-        <div className="page-header">
-          <h2 className="page-title">SPARQL Console</h2>
+        <div className="section-banner">
+          <div className="section-banner-copy">
+            <h2 className="section-banner-title">SPARQL Console</h2>
+            <p className="section-banner-sub">
+              Could not load the saved competency queries from the backend.
+            </p>
+          </div>
+          <div className="section-banner-visual">
+            <QueryPipelineVisual />
+          </div>
         </div>
-        <div className="card">
-          <h3 className="card-title">Could not load the saved queries</h3>
-          <p className="error" role="alert">
-            {error.status > 0 ? `HTTP ${error.status}: ${error.message}` : error.message}
-          </p>
-        </div>
+        <ErrorState
+          status={error.status}
+          title="Could not load the saved queries"
+          message={error.message}
+          onRetry={() => setReloadTick((n) => n + 1)}
+        />
       </article>
     );
   }
@@ -674,9 +684,9 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
       )}
 
       {error !== null && (
-        <p className="error" role="alert">
-          {error.status > 0 ? `HTTP ${error.status}: ${error.message}` : error.message}
-        </p>
+        <div style={{ marginTop: "1rem" }}>
+          <ErrorState status={error.status} message={error.message} />
+        </div>
       )}
 
       {result !== null && (
