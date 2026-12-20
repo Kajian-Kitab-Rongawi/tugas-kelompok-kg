@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   adHocQuery,
   ApiError,
@@ -62,6 +62,27 @@ WHERE {
 LIMIT 20`,
   },
 ];
+
+const PREFIX_DEFS: { prefix: string; line: string }[] = [
+  { prefix: "hr:", line: "PREFIX hr:   <https://example.org/hr#>" },
+  { prefix: "rdf:", line: "PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>" },
+  { prefix: "rdfs:", line: "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>" },
+  { prefix: "owl:", line: "PREFIX owl:  <http://www.w3.org/2002/07/owl#>" },
+];
+
+type DetectedQueryKind = { label: string; tone: "accent" | "danger" | "muted" };
+
+function detectQueryKind(text: string): DetectedQueryKind {
+  const stripped = text.replace(/#[^\n]*/g, " ");
+  if (/\b(INSERT|DELETE|LOAD|CLEAR|DROP|CREATE|MOVE|COPY|ADD)\b/i.test(stripped)) {
+    return { label: "UPDATE (blocked)", tone: "danger" };
+  }
+  const match = stripped.match(/\b(SELECT|ASK|CONSTRUCT|DESCRIBE)\b/i);
+  if (match) {
+    return { label: match[1].toUpperCase(), tone: "accent" };
+  }
+  return { label: "Draft", tone: "muted" };
+}
 
 const ROW_LIMIT = 500;
 
@@ -412,6 +433,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
+  const gutterRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -517,6 +539,13 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
     setHistory([]);
     notify("Cleared SPARQL query history");
   }
+
+  function insertPrefix(line: string) {
+    setSparql((current) => `${line}\n${current}`);
+  }
+
+  const lineCount = Math.max(11, sparql.split("\n").length);
+  const detectedKind = detectQueryKind(sparql);
 
   return (
     <article className="console-panel">
@@ -634,20 +663,90 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
               </button>
             ))}
           </div>
-          <label htmlFor="sparql">SPARQL query</label>
-          <textarea
-            id="sparql"
-            value={sparql}
-            rows={11}
-            spellCheck={false}
-            onChange={(event) => setSparql(event.target.value)}
-            onKeyDown={(event) => {
-              if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !loading) {
-                event.preventDefault();
-                runAdHoc();
-              }
-            }}
-          />
+          <label htmlFor="sparql" className="sr-only">
+            SPARQL query
+          </label>
+          <div className="sparql-editor">
+            <div className="sparql-editor-bar">
+              <div className="sparql-editor-meta">
+                <span
+                  className={`tag ${
+                    detectedKind.tone === "accent"
+                      ? "tag-accent"
+                      : detectedKind.tone === "danger"
+                        ? "severity-violation"
+                        : ""
+                  }`}
+                >
+                  {detectedKind.label}
+                </span>
+                <span className="mono muted" style={{ fontSize: "0.75rem" }}>
+                  SPARQL 1.1 · Read-only
+                </span>
+              </div>
+              <div className="sparql-editor-meta">
+                <span className="mono muted tabular" style={{ fontSize: "0.75rem" }}>
+                  {sparql.split("\n").length} lines · {sparql.length} chars
+                </span>
+                <button
+                  type="button"
+                  className="btn-sm"
+                  onClick={() => setSparql(PREFIXES)}
+                  title="Reset editor to default prefixes"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div className="sparql-editor-body">
+              <div ref={gutterRef} className="sparql-gutter mono tabular" aria-hidden="true">
+                {Array.from({ length: lineCount }, (_, idx) => (
+                  <span key={idx}>{idx + 1}</span>
+                ))}
+              </div>
+              <textarea
+                id="sparql"
+                className="sparql-textarea"
+                value={sparql}
+                rows={11}
+                spellCheck={false}
+                onScroll={(event) => {
+                  if (gutterRef.current) {
+                    gutterRef.current.scrollTop = event.currentTarget.scrollTop;
+                  }
+                }}
+                onChange={(event) => setSparql(event.target.value)}
+                onKeyDown={(event) => {
+                  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !loading) {
+                    event.preventDefault();
+                    runAdHoc();
+                  }
+                }}
+              />
+            </div>
+
+            <div className="sparql-editor-foot">
+              <span className="muted" style={{ fontSize: "0.75rem" }}>
+                Prefixes:
+              </span>
+              {PREFIX_DEFS.map((item) => {
+                const present = new RegExp(`PREFIX\\s+${item.prefix}`, "i").test(sparql);
+                return (
+                  <button
+                    key={item.prefix}
+                    type="button"
+                    className={`prefix-chip mono${present ? " prefix-chip-on" : ""}`}
+                    disabled={present}
+                    onClick={() => insertPrefix(item.line)}
+                    title={present ? `${item.prefix} declared` : `Insert ${item.line}`}
+                  >
+                    {present ? `✓ ${item.prefix}` : `+ ${item.prefix}`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div className="action-row">
             <button type="button" className="btn-primary" onClick={runAdHoc} disabled={loading}>
               {loading ? "Running…" : "Run query"}
