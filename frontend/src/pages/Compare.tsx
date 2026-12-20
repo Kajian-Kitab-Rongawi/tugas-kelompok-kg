@@ -4,9 +4,12 @@ import {
   displayName,
   entity,
   fetchPositionRequiredSkills,
+  isHrIri,
+  savedQuery,
   search,
   type EntityRef,
   type EntityResponse,
+  type QueryResult,
   type SearchResult,
 } from "../api";
 import { ErrorState } from "../components/ErrorState";
@@ -145,6 +148,8 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
   const [dataA, setDataA] = useState<EntityResponse | null>(null);
   const [dataB, setDataB] = useState<EntityResponse | null>(null);
   const [positionReqSkills, setPositionReqSkills] = useState<EntityRef[]>([]);
+  const [reportingPath, setReportingPath] = useState<Extract<QueryResult, { kind: "bindings" }> | null>(null);
+  const [overlapEmp, setOverlapEmp] = useState<Extract<QueryResult, { kind: "bindings" }> | null>(null);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -172,6 +177,19 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
           if (!cancelled) setPositionReqSkills(reqs);
         } else {
           setPositionReqSkills([]);
+        }
+        if (a?.types.includes("Employee") && b?.types.includes("Employee")) {
+          const [pathRes, overlapRes] = await Promise.all([
+            savedQuery("cq3_reporting_path", { employeeX: a.iri, employeeY: b.iri }).catch(() => null),
+            savedQuery("cq4_overlapping_employment", { employee: a.iri, other: b.iri }).catch(() => null),
+          ]);
+          if (!cancelled) {
+            setReportingPath(pathRes && pathRes.kind === "bindings" ? pathRes : null);
+            setOverlapEmp(overlapRes && overlapRes.kind === "bindings" ? overlapRes : null);
+          }
+        } else {
+          setReportingPath(null);
+          setOverlapEmp(null);
         }
       })
       .catch((exc: unknown) => {
@@ -543,6 +561,96 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
               </section>
             </div>
           </div>
+
+          {dataA.types.includes("Employee") && dataB.types.includes("Employee") && (
+            <div className="entity-grid" style={{ marginTop: "2rem" }}>
+              <div className="entity-col">
+                <section className="card">
+                  <h3 className="card-title">Reporting Path (CQ3)</h3>
+                  {!reportingPath || reportingPath.rows.length === 0 ? (
+                    <p className="empty">No direct or indirect reporting path recorded between them.</p>
+                  ) : (
+                    <div className="results-table">
+                      <table>
+                        <thead>
+                          <tr>
+                            {reportingPath.columns.map((col) => (
+                              <th key={col} scope="col">
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {reportingPath.rows.map((row, idx) => (
+                            <tr key={idx}>
+                              {row.map((cell, cIdx) => {
+                                if (cell === null) return <td key={cIdx} className="muted">—</td>;
+                                if (isHrIri(cell)) {
+                                  const local = cell.split("#").pop() ?? cell;
+                                  return (
+                                    <td key={cIdx} className="mono">
+                                      <a href={`#/entity?iri=${encodeURIComponent(cell)}`} title={cell}>
+                                        hr:{local}
+                                      </a>
+                                    </td>
+                                  );
+                                }
+                                return <td key={cIdx}>{cell}</td>;
+                              })}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </div>
+
+              <div className="entity-col">
+                <section className="card">
+                  <h3 className="card-title">Overlapping Employment (CQ4)</h3>
+                  {!overlapEmp || overlapEmp.rows.length === 0 ? (
+                    <p className="empty">No overlapping employment dates at the same company.</p>
+                  ) : (
+                    <div className="results-table">
+                      <table>
+                        <thead>
+                          <tr>
+                            {overlapEmp.columns.map((col) => (
+                              <th key={col} scope="col">
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {overlapEmp.rows.map((row, idx) => (
+                            <tr key={idx}>
+                              {row.map((cell, cIdx) => {
+                                if (cell === null) return <td key={cIdx} className="muted">—</td>;
+                                if (isHrIri(cell)) {
+                                  const local = cell.split("#").pop() ?? cell;
+                                  return (
+                                    <td key={cIdx} className="mono">
+                                      <a href={`#/entity?iri=${encodeURIComponent(cell)}`} title={cell}>
+                                        hr:{local}
+                                      </a>
+                                    </td>
+                                  );
+                                }
+                                return <td key={cIdx}>{cell}</td>;
+                              })}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </article>
