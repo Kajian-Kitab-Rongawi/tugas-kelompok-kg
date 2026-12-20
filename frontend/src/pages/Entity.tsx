@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ApiError, displayName, entity, type EntityResponse } from "../api";
+import { EntityAvatar } from "../components/Icons";
 import { Neighbourhood } from "../components/Neighbourhood";
 import { Timeline } from "../components/Timeline";
 import { pushRecentEntity } from "../storage";
@@ -103,21 +104,28 @@ export function Entity({ iri }: { iri: string }) {
       </p>
 
       <header className="card entity-hero">
-        <div>
-          <h2 className="entity-hero-title">{data.label ?? data.iri}</h2>
-          <div className="entity-hero-meta">
-            {data.types.length > 0 ? (
-              data.types.map((type) => (
-                <span key={type} className={typeClass(type)}>
-                  {type}
-                </span>
-              ))
-            ) : (
-              <span className="type-badge">Unknown type</span>
-            )}
-            <span className="mono muted" style={{ fontSize: "0.78rem" }} title={data.iri}>
-              {data.iri.split("#").pop() ?? data.iri}
-            </span>
+        <div className="entity-hero-id">
+          <EntityAvatar
+            label={data.label ?? data.iri}
+            type={data.types[0] ?? "Entity"}
+            size="lg"
+          />
+          <div>
+            <h2 className="entity-hero-title">{data.label ?? data.iri}</h2>
+            <div className="entity-hero-meta">
+              {data.types.length > 0 ? (
+                data.types.map((type) => (
+                  <span key={type} className={typeClass(type)}>
+                    {type}
+                  </span>
+                ))
+              ) : (
+                <span className="type-badge">Unknown type</span>
+              )}
+              <span className="mono muted" style={{ fontSize: "0.78rem" }} title={data.iri}>
+                {data.iri.split("#").pop() ?? data.iri}
+              </span>
+            </div>
           </div>
         </div>
 
