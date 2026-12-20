@@ -1,8 +1,40 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, displayName, search, type SearchResult } from "../api";
+import {
+  ApiError,
+  displayName,
+  fetchDirectory,
+  fetchGraphOverview,
+  fetchTopSkills,
+  queries,
+  search,
+  type EntityClass,
+  type GraphOverview,
+  type QueryInfo,
+  type SearchResult,
+  type SkillStat,
+} from "../api";
+import {
+  BriefcaseIcon,
+  BuildingIcon,
+  DatabaseIcon,
+  EntityAvatar,
+  FolderIcon,
+  LayersIcon,
+  SearchIcon,
+  TagIcon,
+  UsersIcon,
+} from "../components/Icons";
 import { clearRecentEntities, readRecentEntities, type RecentEntity } from "../storage";
 
 const EXAMPLES = ["ana", "Python", "Engineering", "Project"];
+const DIRECTORY_TABS: EntityClass[] = [
+  "Employee",
+  "Company",
+  "Skill",
+  "Project",
+  "OrgUnit",
+  "Position",
+];
 
 function typeClass(type: string): string {
   return `type-badge type-${type.toLowerCase()}`;
@@ -21,6 +53,18 @@ export function Search() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [recent, setRecent] = useState<RecentEntity[]>(() => readRecentEntities());
+
+  // Portal overview state
+  const [overview, setOverview] = useState<GraphOverview | null>(null);
+  const [topSkills, setTopSkills] = useState<SkillStat[]>([]);
+  const [cqList, setCqList] = useState<QueryInfo[]>([]);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
+
+  // Directory browser state
+  const [dirTab, setDirTab] = useState<EntityClass>("Employee");
+  const [dirItems, setDirItems] = useState<SearchResult[]>([]);
+  const [dirLoading, setDirLoading] = useState(false);
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -39,6 +83,44 @@ export function Search() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    Promise.all([fetchGraphOverview(), fetchTopSkills(), queries()])
+      .then(([ov, skills, qRes]) => {
+        if (cancelled) return;
+        setOverview(ov);
+        setTopSkills(skills);
+        setCqList(qRes.queries);
+        setOverviewError(null);
+      })
+      .catch((exc: unknown) => {
+        if (!cancelled) {
+          setOverviewError(exc instanceof ApiError ? exc.message : String(exc));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setDirLoading(true);
+    fetchDirectory(dirTab, 12)
+      .then((rows) => {
+        if (!cancelled) setDirItems(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setDirItems([]);
+      })
+      .finally(() => {
+        if (!cancelled) setDirLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [dirTab]);
+
+  useEffect(() => {
     const text = query.trim();
     if (!text) {
       setResults(null);
@@ -46,7 +128,7 @@ export function Search() {
       setSelectedIndex(-1);
       setTruncated(false);
       setError(null);
-      setStatus("Enter a name, skill, company, project, or unit to search the graph.");
+      setStatus("");
       return;
     }
 
@@ -126,47 +208,81 @@ export function Search() {
     setRecent([]);
   }
 
+  const maxSkillCount = topSkills.length > 0 ? Math.max(...topSkills.map((s) => s.count), 1) : 1;
+
+  const statCards = overview
+    ? [
+        { label: "Employees", value: overview.counts.Employee, icon: UsersIcon, tab: "Employee" as EntityClass },
+        { label: "Companies", value: overview.counts.Company, icon: BuildingIcon, tab: "Company" as EntityClass },
+        { label: "Skills", value: overview.counts.Skill, icon: TagIcon, tab: "Skill" as EntityClass },
+        { label: "Projects", value: overview.counts.Project, icon: FolderIcon, tab: "Project" as EntityClass },
+        { label: "Org Units", value: overview.counts.OrgUnit, icon: LayersIcon, tab: "OrgUnit" as EntityClass },
+        { label: "Positions", value: overview.counts.Position, icon: BriefcaseIcon, tab: "Position" as EntityClass },
+        { label: "RDF Triples", value: overview.totalTriples, icon: DatabaseIcon, tab: null },
+      ]
+    : [];
+
   return (
-    <section className="search-view">
-      <div className="page-header">
-        <h2 className="page-title">Entity Search</h2>
-        <p className="page-subtitle">
-          Locate employees, companies, projects, skills, positions, and organisational units.
+    <section className="portal-view">
+      {/* Structured Institutional Hero Banner */}
+      <div className="portal-hero">
+        <div className="portal-hero-copy">
+          <p className="portal-eyebrow">HR Knowledge Directory &amp; Graph Explorer</p>
+          <h2 className="portal-hero-title">Search employees, skills, organisations, and projects</h2>
+          <p className="portal-hero-sub">
+            Explore verified RDF workforce records, reporting chains, Wikidata-linked skills, and
+            competency queries from the local Oxigraph store.
+          </p>
+        </div>
+
+        <div className="portal-search-box">
+          <label htmlFor="search" className="sr-only">
+            Find a person, company, project, skill, or unit
+          </label>
+          <div className="portal-search-input-wrap">
+            <SearchIcon className="portal-search-icon" />
+            <input
+              ref={inputRef}
+              id="search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={onInputKeyDown}
+              placeholder="Search by name, skill, company, or unit (press / to focus)…"
+              autoComplete="off"
+            />
+          </div>
+          <div className="portal-quick-row">
+            <span className="portal-quick-label">Quick search:</span>
+            {EXAMPLES.map((term) => (
+              <button
+                key={term}
+                type="button"
+                className="portal-chip"
+                onClick={() => setQuery(term)}
+              >
+                {term}
+              </button>
+            ))}
+            {query.trim() !== "" && (
+              <button
+                type="button"
+                className="portal-chip portal-chip-clear"
+                onClick={() => setQuery("")}
+              >
+                Clear search
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Live Search Status & Errors */}
+      {status && (
+        <p className="status tabular" role="status" aria-live="polite">
+          {status}
         </p>
-      </div>
-
-      <div className="card search-box-wrap">
-        <label htmlFor="search">Search by label</label>
-        <div className="search-input-row">
-          <input
-            ref={inputRef}
-            id="search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={onInputKeyDown}
-            placeholder="Type a name or press / to focus (↑↓ + Enter to open)"
-            autoComplete="off"
-          />
-        </div>
-        <div className="quick-chips">
-          <span>Try:</span>
-          {EXAMPLES.map((term) => (
-            <button
-              key={term}
-              type="button"
-              className="chip-btn"
-              onClick={() => setQuery(term)}
-            >
-              {term}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <p className="status tabular" role="status" aria-live="polite">
-        {status}
-      </p>
+      )}
 
       {error !== null && (
         <p className="error" role="alert">
@@ -178,94 +294,276 @@ export function Search() {
         <p className="status">Showing the first 20 matches. Type more to narrow them.</p>
       )}
 
-      {results === null && recent.length > 0 && (
-        <section className="search-group">
-          <div className="section-bar">
-            <h3 className="search-group-heading" style={{ margin: 0 }}>
-              <span>Recently viewed</span>
-              <span className="count-pill">{recent.length}</span>
-            </h3>
-            <button type="button" className="btn-sm" onClick={handleClearRecent}>
-              Clear
-            </button>
-          </div>
-          <ul className="result-grid">
-            {recent.map((row) => (
-              <li key={row.iri}>
-                <a
-                  className="result-card"
-                  href={`#/entity?iri=${encodeURIComponent(row.iri)}`}
+      {/* Active Search Results Mode */}
+      {results !== null ? (
+        <>
+          {groups.length > 1 && (
+            <div className="filter-bar" role="group" aria-label="Filter results by entity type">
+              <button
+                type="button"
+                className="filter-pill"
+                aria-pressed={activeType === "All"}
+                onClick={() => {
+                  setActiveType("All");
+                  setSelectedIndex(-1);
+                }}
+              >
+                All ({results.length})
+              </button>
+              {groups.map(([type, rows]) => (
+                <button
+                  key={type}
+                  type="button"
+                  className="filter-pill"
+                  aria-pressed={activeType === type}
+                  onClick={() => {
+                    setActiveType(type);
+                    setSelectedIndex(-1);
+                  }}
                 >
-                  <span className="result-card-title">{displayName(row)}</span>
-                  <span className="result-card-meta">
-                    <span className={typeClass(row.type)}>{row.type}</span>
-                    <span className="result-card-id" title={row.iri}>
-                      {localId(row.iri)}
-                    </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                  {type} ({rows.length})
+                </button>
+              ))}
+            </div>
+          )}
 
-      {groups.length > 1 && (
-        <div className="filter-bar" role="group" aria-label="Filter results by entity type">
-          <button
-            type="button"
-            className="filter-pill"
-            aria-pressed={activeType === "All"}
-            onClick={() => {
-              setActiveType("All");
-              setSelectedIndex(-1);
-            }}
-          >
-            All ({results?.length ?? 0})
-          </button>
-          {groups.map(([type, rows]) => (
-            <button
-              key={type}
-              type="button"
-              className="filter-pill"
-              aria-pressed={activeType === type}
-              onClick={() => {
-                setActiveType(type);
-                setSelectedIndex(-1);
-              }}
-            >
-              {type} ({rows.length})
-            </button>
+          {visibleGroups.map(([type, rows]) => (
+            <section key={type} className="search-group">
+              <h3 className="search-group-heading">
+                <span>{type}</span>
+                <span className="count-pill">{rows.length}</span>
+              </h3>
+              <ul className="result-grid">
+                {rows.map((row) => (
+                  <li key={row.iri}>
+                    <a
+                      className={`result-card result-card-row${
+                        row.iri === selectedIri ? " result-card-selected" : ""
+                      }`}
+                      href={`#/entity?iri=${encodeURIComponent(row.iri)}`}
+                    >
+                      <EntityAvatar label={displayName(row)} type={row.type} />
+                      <div className="result-card-body">
+                        <span className="result-card-title">{displayName(row)}</span>
+                        <span className="result-card-meta">
+                          <span className={typeClass(row.type)}>{row.type}</span>
+                          <span className="result-card-id" title={row.iri}>
+                            {localId(row.iri)}
+                          </span>
+                        </span>
+                      </div>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
+        </>
+      ) : (
+        /* Portal Overview Mode (when search is empty) */
+        <div className="portal-content">
+          {overviewError && (
+            <p className="error" role="alert">
+              {overviewError}
+            </p>
+          )}
+
+          {/* Live Graph Statistics Strip */}
+          {statCards.length > 0 && (
+            <section aria-label="Knowledge graph statistics">
+              <div className="stat-strip">
+                {statCards.map((stat) => {
+                  const IconComp = stat.icon;
+                  const interactive = stat.tab !== null;
+                  if (interactive) {
+                    return (
+                      <button
+                        key={stat.label}
+                        type="button"
+                        className={`stat-card stat-card-btn${
+                          dirTab === stat.tab ? " stat-card-active" : ""
+                        }`}
+                        onClick={() => setDirTab(stat.tab)}
+                      >
+                        <div className="stat-card-top">
+                          <span className="stat-label">{stat.label}</span>
+                          <IconComp className="stat-icon" />
+                        </div>
+                        <span className="stat-value tabular">{stat.value.toLocaleString()}</span>
+                      </button>
+                    );
+                  }
+                  return (
+                    <div key={stat.label} className="stat-card">
+                      <div className="stat-card-top">
+                        <span className="stat-label">{stat.label}</span>
+                        <IconComp className="stat-icon" />
+                      </div>
+                      <span className="stat-value tabular">{stat.value.toLocaleString()}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* 2-Column Enterprise Portal Grid */}
+          <div className="portal-grid">
+            <div className="portal-col-main">
+              {/* Browse Directory Card */}
+              <section className="card">
+                <div className="section-bar">
+                  <h3 className="card-title" style={{ margin: 0 }}>
+                    Browse Directory
+                  </h3>
+                  <span className="muted" style={{ fontSize: "0.78rem" }}>
+                    Showing first 12 {dirTab.toLowerCase()} records
+                  </span>
+                </div>
+
+                <div className="filter-bar" style={{ marginTop: 0 }} role="tablist" aria-label="Directory categories">
+                  {DIRECTORY_TABS.map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      className="filter-pill"
+                      aria-selected={dirTab === tab}
+                      aria-pressed={dirTab === tab}
+                      onClick={() => setDirTab(tab)}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+
+                {dirLoading ? (
+                  <div className="skeleton-stack" aria-hidden="true">
+                    <div className="skeleton-bar skeleton-bar-lg" />
+                    <div className="skeleton-bar skeleton-bar-lg" />
+                  </div>
+                ) : dirItems.length === 0 ? (
+                  <p className="empty">No {dirTab.toLowerCase()} entities available in the store.</p>
+                ) : (
+                  <ul className="result-grid directory-grid">
+                    {dirItems.map((row) => (
+                      <li key={row.iri}>
+                        <a
+                          className="result-card result-card-row"
+                          href={`#/entity?iri=${encodeURIComponent(row.iri)}`}
+                        >
+                          <EntityAvatar label={displayName(row)} type={row.type} />
+                          <div className="result-card-body">
+                            <span className="result-card-title">{displayName(row)}</span>
+                            <span className="result-card-id" title={row.iri}>
+                              {localId(row.iri)}
+                            </span>
+                          </div>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              {/* Recently Viewed */}
+              {recent.length > 0 && (
+                <section className="card">
+                  <div className="section-bar">
+                    <h3 className="card-title" style={{ margin: 0 }}>
+                      Recently viewed
+                    </h3>
+                    <button type="button" className="btn-sm" onClick={handleClearRecent}>
+                      Clear
+                    </button>
+                  </div>
+                  <ul className="result-grid directory-grid">
+                    {recent.map((row) => (
+                      <li key={row.iri}>
+                        <a
+                          className="result-card result-card-row"
+                          href={`#/entity?iri=${encodeURIComponent(row.iri)}`}
+                        >
+                          <EntityAvatar label={displayName(row)} type={row.type} />
+                          <div className="result-card-body">
+                            <span className="result-card-title">{displayName(row)}</span>
+                            <span className="result-card-meta">
+                              <span className={typeClass(row.type)}>{row.type}</span>
+                            </span>
+                          </div>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+
+            <aside className="portal-col-side">
+              {/* Top Skills Distribution Bar Chart */}
+              <section className="card">
+                <h3 className="card-title">Top Skills in Organisation</h3>
+                {topSkills.length === 0 ? (
+                  <p className="empty">No skill distribution recorded yet.</p>
+                ) : (
+                  <ul className="bar-chart">
+                    {topSkills.map((skill) => {
+                      const pct = Math.max(8, Math.round((skill.count / maxSkillCount) * 100));
+                      return (
+                        <li key={skill.iri} className="bar-row">
+                          <div className="bar-head">
+                            <a
+                              href={`#/entity?iri=${encodeURIComponent(skill.iri)}`}
+                              className="bar-label"
+                            >
+                              {skill.label}
+                            </a>
+                            <span className="bar-count tabular">{skill.count}</span>
+                          </div>
+                          <div className="bar-track" aria-hidden="true">
+                            <div className="bar-fill" style={{ width: `${pct}%` }} />
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+
+              {/* Saved Competency Questions Quick Access */}
+              <section className="card">
+                <div className="section-bar">
+                  <h3 className="card-title" style={{ margin: 0 }}>
+                    Competency Queries
+                  </h3>
+                  <a href="#/console" style={{ fontSize: "0.78rem", fontWeight: 550 }}>
+                    Open Console →
+                  </a>
+                </div>
+                {cqList.length === 0 ? (
+                  <p className="empty">Saved queries unavailable while store is offline.</p>
+                ) : (
+                  <ul className="cq-shortcut-list">
+                    {cqList.map((cq) => (
+                      <li key={cq.name}>
+                        <a
+                          className="cq-shortcut-item"
+                          href={`#/console?cq=${encodeURIComponent(cq.name)}`}
+                        >
+                          <span className="cq-shortcut-label">{cq.label}</span>
+                          <span className="cq-shortcut-arrow" aria-hidden="true">
+                            →
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </aside>
+          </div>
         </div>
       )}
-
-      {visibleGroups.map(([type, rows]) => (
-        <section key={type} className="search-group">
-          <h3 className="search-group-heading">
-            <span>{type}</span>
-            <span className="count-pill">{rows.length}</span>
-          </h3>
-          <ul className="result-grid">
-            {rows.map((row) => (
-              <li key={row.iri}>
-                <a
-                  className={`result-card${row.iri === selectedIri ? " result-card-selected" : ""}`}
-                  href={`#/entity?iri=${encodeURIComponent(row.iri)}`}
-                >
-                  <span className="result-card-title">{displayName(row)}</span>
-                  <span className="result-card-meta">
-                    <span className={typeClass(row.type)}>{row.type}</span>
-                    <span className="result-card-id" title={row.iri}>
-                      {localId(row.iri)}
-                    </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
     </section>
   );
 }
