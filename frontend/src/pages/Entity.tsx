@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { ApiError, displayName, entity, type EntityResponse } from "../api";
+import {
+  ApiError,
+  displayName,
+  entity,
+  isHrIri,
+  savedQuery,
+  type EntityResponse,
+  type QueryResult,
+} from "../api";
 import { ErrorState } from "../components/ErrorState";
 import {
   BriefcaseIcon,
@@ -8,6 +16,7 @@ import {
   LayersIcon,
   NetworkIcon,
   TagIcon,
+  TerminalIcon,
   UsersIcon,
 } from "../components/Icons";
 import { Neighbourhood } from "../components/Neighbourhood";
@@ -21,6 +30,150 @@ function Link({ iri, label }: { iri: string; label: string | null }) {
 
 function typeClass(type: string): string {
   return `type-badge type-${type.toLowerCase()}`;
+}
+
+function ContextualCqSection({ data }: { data: EntityResponse }) {
+  const isPosition = data.types.includes("Position");
+  const isCompany = data.types.includes("Company");
+  const isEmployee = data.types.includes("Employee");
+
+  const [minYears, setMinYears] = useState("1");
+  const [result, setResult] = useState<Extract<QueryResult, { kind: "bindings" }> | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const cqMeta = isPosition
+    ? {
+        name: "cq5_succession_candidates",
+        title: "Succession Candidates (CQ5)",
+        emptyText: "No succession candidates found for this position.",
+      }
+    : isCompany
+      ? {
+          name: "cq2_company_experience",
+          title: "Experienced Employees at This Company (CQ2)",
+          emptyText: "No employees match the minimum years threshold.",
+        }
+      : isEmployee
+        ? {
+            name: "cq4_overlapping_employment",
+            title: "Overlapping Employment Colleagues (CQ4)",
+            emptyText: "No overlapping employment periods recorded with other employees.",
+          }
+        : null;
+
+  useEffect(() => {
+    if (!cqMeta) {
+      setResult(null);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    const params: Record<string, string> = isPosition
+      ? { position: data.iri }
+      : isCompany
+        ? { company: data.iri, minYears }
+        : { employee: data.iri };
+
+    savedQuery(cqMeta.name, params)
+      .then((res) => {
+        if (!cancelled) {
+          setResult(res.kind === "bindings" ? res : null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setResult(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [data.iri, isPosition, isCompany, isEmployee, minYears]);
+
+  if (!cqMeta) return null;
+
+  const rows = result?.rows.slice(0, 25) ?? [];
+
+  return (
+    <section className="card" style={{ marginTop: "2rem" }}>
+      <div className="card-head-row">
+        <div className="card-head-title">
+          <TerminalIcon className="card-head-icon" />
+          <h3 className="card-title" style={{ margin: 0 }}>
+            {cqMeta.title}
+          </h3>
+        </div>
+        <div className="topbar-right">
+          {isCompany && (
+            <>
+              <label htmlFor="cq2-min-years" style={{ margin: 0, fontSize: "0.78rem" }}>
+                Min years
+              </label>
+              <select
+                id="cq2-min-years"
+                value={minYears}
+                onChange={(event) => setMinYears(event.target.value)}
+                style={{ width: "auto", padding: "0.2rem 0.45rem", fontSize: "0.8rem" }}
+              >
+                <option value="0">0+</option>
+                <option value="1">1+</option>
+                <option value="3">3+</option>
+                <option value="5">5+</option>
+              </select>
+            </>
+          )}
+          <a
+            href={`#/console?cq=${encodeURIComponent(cqMeta.name)}`}
+            style={{ fontSize: "0.8rem", fontWeight: 550 }}
+          >
+            Open in Console →
+          </a>
+        </div>
+      </div>
+
+      {loading ? (
+        <p className="status">Running {cqMeta.name}…</p>
+      ) : rows.length === 0 ? (
+        <p className="empty">{cqMeta.emptyText}</p>
+      ) : (
+        <div className="results-table">
+          <table>
+            <thead>
+              <tr>
+                {result?.columns.map((col) => (
+                  <th key={col} scope="col">
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, idx) => (
+                <tr key={idx}>
+                  {row.map((cell, cIdx) => {
+                    if (cell === null) return <td key={cIdx} className="muted">—</td>;
+                    if (isHrIri(cell)) {
+                      const local = cell.split("#").pop() ?? cell;
+                      return (
+                        <td key={cIdx} className="mono">
+                          <a href={`#/entity?iri=${encodeURIComponent(cell)}`} title={cell}>
+                            hr:{local}
+                          </a>
+                        </td>
+                      );
+                    }
+                    return <td key={cIdx}>{cell}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export function Entity({ iri }: { iri: string }) {
@@ -476,6 +629,8 @@ export function Entity({ iri }: { iri: string }) {
           </section>
         </div>
       </div>
+
+      <ContextualCqSection data={data} />
     </article>
   );
 }
