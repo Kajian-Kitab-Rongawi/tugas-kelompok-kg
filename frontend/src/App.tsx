@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { health } from "./api";
 import { CommandPalette } from "./components/CommandPalette";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SearchIcon, ShieldIcon, TerminalIcon } from "./components/Icons";
+import { ShortcutsModal } from "./components/ShortcutsModal";
 import { notify, ToastHost } from "./components/Toast";
 import { Console } from "./pages/Console";
 import { Entity } from "./pages/Entity";
@@ -33,6 +34,12 @@ function parseHash(hash: string): Route {
   return { page: "search" };
 }
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
 const NAV = [
   { href: "#/", label: "Directory & Search", page: "search" as const, icon: SearchIcon },
   { href: "#/console", label: "SPARQL Console", page: "console" as const, icon: TerminalIcon },
@@ -49,9 +56,13 @@ const THEME_LABEL: Record<ThemeMode, string> = {
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const [storeStatus, setStoreStatus] = useState<StoreStatus>("checking");
+  const [refreshingStore, setRefreshingStore] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => readTheme());
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const gChordRef = useRef<number | null>(null);
 
   const routeKey =
     route.page === "entity"
@@ -60,24 +71,118 @@ export function App() {
         ? `console:${route.cq ?? ""}`
         : route.page;
 
+  const cycleTheme = useCallback(() => {
+    const root = document.documentElement;
+    root.classList.add("theme-transitioning");
+    window.setTimeout(() => root.classList.remove("theme-transitioning"), 280);
+    setTheme((current) => {
+      const idx = THEME_ORDER.indexOf(current);
+      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      notify(`Switched to ${THEME_LABEL[next]}`);
+      return next;
+    });
+  }, []);
+
+  const checkHealth = useCallback((announce = false) => {
+    setRefreshingStore(true);
+    health()
+      .then((res) => {
+        const next: StoreStatus = res.store === "ok" ? "ok" : "unreachable";
+        setStoreStatus(next);
+        if (announce) {
+          notify(
+            next === "ok"
+              ? "Oxigraph store is connected"
+              : "Oxigraph store is unreachable",
+          );
+        }
+      })
+      .catch(() => {
+        setStoreStatus("unreachable");
+        if (announce) notify("Backend API is unreachable");
+      })
+      .finally(() => {
+        window.setTimeout(() => setRefreshingStore(false), 320);
+      });
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        setShortcutsOpen(false);
         setPaletteOpen((prev) => !prev);
+        return;
+      }
+
+      if (isEditableTarget(event.target) || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+
+      if (event.key === "?") {
+        event.preventDefault();
+        setPaletteOpen(false);
+        setShortcutsOpen((prev) => !prev);
+        return;
+      }
+
+      if (paletteOpen || shortcutsOpen) return;
+
+      const lower = event.key.toLowerCase();
+      if (gChordRef.current !== null) {
+        window.clearTimeout(gChordRef.current);
+        gChordRef.current = null;
+        if (lower === "s") {
+          event.preventDefault();
+          window.location.hash = "#/";
+          return;
+        }
+        if (lower === "c") {
+          event.preventDefault();
+          window.location.hash = "#/console";
+          return;
+        }
+        if (lower === "q") {
+          event.preventDefault();
+          window.location.hash = "#/quality";
+          return;
+        }
+      }
+
+      if (lower === "g") {
+        gChordRef.current = window.setTimeout(() => {
+          gChordRef.current = null;
+        }, 900);
+        return;
+      }
+
+      if (lower === "t") {
+        event.preventDefault();
+        cycleTheme();
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (gChordRef.current !== null) window.clearTimeout(gChordRef.current);
+    };
+  }, [cycleTheme, paletteOpen, shortcutsOpen]);
 
   useEffect(() => {
     const onScroll = () => {
-      setShowTopBtn(window.scrollY > 280);
+      const y = window.scrollY;
+      setShowTopBtn(y > 280);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(maxScroll > 40 ? Math.min(1, Math.max(0, y / maxScroll)) : 0);
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [routeKey]);
 
   useEffect(() => {
     applyTheme(theme);
@@ -94,27 +199,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    health()
-      .then((res) => {
-        if (!cancelled) setStoreStatus(res.store === "ok" ? "ok" : "unreachable");
-      })
-      .catch(() => {
-        if (!cancelled) setStoreStatus("unreachable");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [route.page]);
-
-  function cycleTheme() {
-    setTheme((current) => {
-      const idx = THEME_ORDER.indexOf(current);
-      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
-      notify(`Switched to ${THEME_LABEL[next]}`);
-      return next;
-    });
-  }
+    checkHealth(false);
+  }, [route.page, checkHealth]);
 
   const statusLabel =
     storeStatus === "ok"
@@ -173,22 +259,35 @@ export function App() {
               type="button"
               className="btn-sm theme-btn"
               onClick={cycleTheme}
-              title="Switch colour theme (Auto, Light, Dark)"
+              title="Switch colour theme (Auto, Light, Dark) — shortcut: t"
             >
               {THEME_LABEL[theme]}
             </button>
-            <span
+            <button
+              type="button"
               key={storeStatus}
-              className={`store-pill store-pill-${storeStatus}`}
-              title="Local Oxigraph triple store status"
+              className={`store-pill store-pill-btn store-pill-${storeStatus}`}
+              onClick={() => checkHealth(true)}
+              title="Click to re-check local Oxigraph triple store connection"
             >
-              <span className="store-dot" aria-hidden="true" />
+              <span
+                className={`store-dot${refreshingStore ? " store-dot-spin" : ""}`}
+                aria-hidden="true"
+              />
               <span>{statusLabel}</span>
-            </span>
+            </button>
           </div>
         </div>
-        {/* Event-driven route activity progress line */}
+        {/* Event-driven route activity sweep */}
         <div key={routeKey} className="route-progress" aria-hidden="true" />
+        {/* Event-driven scroll depth progress line */}
+        {scrollProgress > 0 && (
+          <div
+            className="scroll-progress"
+            style={{ transform: `scaleX(${scrollProgress})` }}
+            aria-hidden="true"
+          />
+        )}
       </header>
 
       {/* Global Context Breadcrumb Strip */}
@@ -203,9 +302,19 @@ export function App() {
             </span>
             <span className="context-leaf mono">{breadcrumbLeaf}</span>
           </span>
-          <span className="context-shortcuts">
-            <kbd>/</kbd> search · <kbd>Ctrl+K</kbd> jump
-          </span>
+          <div className="context-actions">
+            <span className="context-shortcuts">
+              <kbd>/</kbd> search · <kbd>Ctrl+K</kbd> jump · <kbd>t</kbd> theme
+            </span>
+            <button
+              type="button"
+              className="context-help-btn"
+              onClick={() => setShortcutsOpen(true)}
+              title="View all keyboard shortcuts (?)"
+            >
+              <kbd>?</kbd> Shortcuts
+            </button>
+          </div>
         </div>
       </div>
 
@@ -250,6 +359,7 @@ export function App() {
 
       <ToastHost />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );
 }
