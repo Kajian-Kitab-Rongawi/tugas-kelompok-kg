@@ -2663,6 +2663,7 @@ a.org-node:hover {
 
 /* Entity Visual Section Headers, Career Span Chart, Project & Unit Cards, Empty Wells */
 .card-head-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2670,6 +2671,32 @@ a.org-node:hover {
   padding-bottom: 0.65rem;
   margin-bottom: 0.85rem;
   border-bottom: 1px solid var(--border-subtle);
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.card-head-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 28px;
+  height: 2px;
+  background: var(--border-strong);
+  transform-origin: left center;
+  transition:
+    transform var(--t-med) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
+}
+
+.card:hover .card-head-row,
+.card:focus-within .card-head-row {
+  border-bottom-color: var(--border-strong);
+}
+
+.card:hover .card-head-row::after,
+.card:focus-within .card-head-row::after {
+  background: var(--accent);
+  transform: scaleX(2.1);
 }
 
 .card-head-title {
@@ -3172,6 +3199,571 @@ a.org-node:hover {
 
 .mini-flow-active .flow-arrow {
   fill: var(--accent);
+}
+
+/* Global Scroll Progress, Theme Crossfade, Interactive Status & Shortcuts Sheet */
+.theme-transitioning,
+.theme-transitioning * {
+  transition:
+    background-color 260ms var(--ease-out),
+    color 260ms var(--ease-out),
+    border-color 260ms var(--ease-out) !important;
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.7;
+  transform-origin: left center;
+  pointer-events: none;
+  transition: transform 80ms linear;
+}
+
+.store-pill-btn {
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.store-pill-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--bg-subtle);
+}
+
+@keyframes dot-ping {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.store-dot-spin {
+  animation: dot-ping 320ms var(--ease-out) both;
+}
+
+.context-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.context-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.context-help-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+.context-help-btn kbd,
+.shortcut-keys kbd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.08rem 0.36rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.shortcuts-dialog {
+  max-width: 30rem;
+}
+
+.shortcuts-title {
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.shortcuts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.35rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+.shortcut-row:last-child {
+  border-bottom: none;
+}
+
+.shortcut-desc {
+  color: var(--text-secondary);
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.shortcut-key-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.portal-footer-links a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  padding-bottom: 1px;
+  transition: background-size var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.portal-footer-links a:hover {
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+.back-to-top {
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.back-to-top:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+@media print {
+  .scroll-progress,
+  .context-actions {
+    display: none !important;
+  }
+}
+
+/* Global Hairline Segment Visual Accents & Event-Driven Rule Animations */
+@keyframes hairline-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* Section titles that don't use .card-head-row (Search, Console, Quality) */
+.card > .card-title,
+.card > .section-bar,
+.card > .result-header {
+  position: relative;
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.card > .card-title::after,
+.card > .section-bar::after,
+.card > .result-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 28px;
+  height: 2px;
+  background: var(--border-strong);
+  transform-origin: left center;
+  animation: hairline-draw 460ms var(--ease-out) both;
+  transition:
+    transform var(--t-med) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
+}
+
+.card:hover > .card-title,
+.card:focus-within > .card-title,
+.card:hover > .section-bar,
+.card:focus-within > .section-bar,
+.card:hover > .result-header,
+.card:focus-within > .result-header {
+  border-bottom-color: var(--border-strong);
+}
+
+.card:hover > .card-title::after,
+.card:focus-within > .card-title::after,
+.card:hover > .section-bar::after,
+.card:focus-within > .section-bar::after,
+.card:hover > .result-header::after,
+.card:focus-within > .result-header::after {
+  background: var(--accent);
+  transform: scaleX(2.1);
+}
+
+/* Architectural intersection markers on 2-column vertical dividers */
+@media (min-width: 56rem) {
+  .entity-grid > .entity-col:last-child,
+  .portal-col-side {
+    position: relative;
+  }
+
+  .entity-grid > .entity-col:last-child::before,
+  .portal-col-side::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: 0;
+    width: 5px;
+    height: 5px;
+    background: var(--border-strong);
+    transform: rotate(45deg);
+    transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+  }
+
+  .entity-grid > .entity-col:last-child:hover::before,
+  .portal-col-side:hover::before {
+    background: var(--accent);
+    transform: rotate(45deg) scale(1.25);
+  }
+}
+
+/* Subtle intersection ticks on unified metric strips (Home stats + Quality KPIs) */
+.stat-strip,
+.quality-overview-grid {
+  position: relative;
+}
+
+.stat-strip::before,
+.quality-overview-grid::before,
+.stat-strip::after,
+.quality-overview-grid::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 5px;
+  height: 5px;
+  background: var(--border-strong);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.stat-strip::before,
+.quality-overview-grid::before {
+  left: -2px;
+}
+
+.stat-strip::after,
+.quality-overview-grid::after {
+  right: -2px;
+}
+
+/* Editorial row leading hairline tick on hover */
+.result-card,
+.cq-shortcut-item,
+.cq-picker-card,
+.project-card-link,
+.unit-feature-card,
+a.org-node {
+  position: relative;
+}
+
+.result-card::before,
+.cq-shortcut-item::before,
+.project-card-link::before,
+.unit-feature-card::before,
+a.org-node::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-med) var(--ease-out);
+  pointer-events: none;
+}
+
+.result-card:hover::before,
+.cq-shortcut-item:hover::before,
+.project-card-link:hover::before,
+.unit-feature-card:hover::before,
+a.org-node:hover::before {
+  transform: scaleX(1);
+}
+
+/* SPARQL Code Editor Chrome & Line-Number Gutter */
+.sparql-editor {
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-surface);
+  overflow: hidden;
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.sparql-editor:focus-within {
+  border-color: var(--accent);
+}
+
+.sparql-editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sparql-editor-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sparql-editor-body {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  align-items: stretch;
+  background: var(--bg-surface);
+}
+
+.sparql-gutter {
+  display: flex;
+  flex-direction: column;
+  padding: 0.65rem 0.5rem 0.65rem 0.35rem;
+  background: var(--bg-subtle);
+  border-right: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  max-height: 18rem;
+}
+
+.sparql-textarea {
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0.65rem 0.8rem !important;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  background: transparent !important;
+  resize: vertical;
+  min-height: 16rem;
+}
+
+.sparql-textarea:focus {
+  outline: none;
+}
+
+.sparql-editor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.prefix-chip {
+  padding: 0.14rem 0.45rem;
+  font-size: 0.74rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.prefix-chip-on {
+  opacity: 0.85 !important;
+  cursor: default !important;
+  border-color: rgb(15 123 79 / 32%);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+/* Pure Global Event-Driven Micro-Animations (no added visual elements) */
+@keyframes value-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes icon-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gauge-arc-in {
+  from {
+    stroke-dashoffset: 227;
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Form controls smooth focus ring & border transition */
+input[type="search"],
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
+}
+
+input[type="search"]:focus-visible,
+input[type="text"]:focus-visible,
+input[type="number"]:focus-visible,
+input[type="date"]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Checkbox tactile pop on check */
+input[type="checkbox"]:checked {
+  animation: check-pop 260ms var(--ease-out) both;
+}
+
+/* Filter pills, tabs, chips smooth state transitions */
+.filter-pill,
+.console-tab,
+.legend-btn,
+.chip-btn,
+.portal-chip,
+.prefix-chip,
+.cq-picker-card,
+.stat-card-btn {
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+
+/* Entity avatar micro-scale when hovering parent row */
+.entity-avatar {
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.result-card:hover .entity-avatar,
+.project-card-link:hover .entity-avatar,
+.unit-feature-card:hover .entity-avatar,
+a.org-node:hover .entity-avatar {
+  transform: scale(1.07);
+}
+
+/* Table row hover smoothness & entry fade */
+tbody tr {
+  transition: background-color var(--t-fast) var(--ease-out);
+  animation: value-in 320ms var(--ease-out) both;
+}
+
+tbody tr:nth-child(n + 12) {
+  animation: none;
+}
+
+/* Metric values & SHACL gauge entrance */
+.stat-value,
+.kpi-value,
+.entity-mini-stat-value {
+  animation: value-in 380ms var(--ease-out) both;
+}
+
+.gauge-svg circle:nth-of-type(2) {
+  animation: gauge-arc-in 680ms var(--ease-out) both;
+}
+
+/* Timeline dot & item hover response */
+.timeline-item {
+  animation: value-in 360ms var(--ease-out) both;
+}
+
+.timeline-dot {
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.timeline-item:hover .timeline-dot {
+  transform: scale(1.28);
+  border-color: var(--accent);
+}
+
+/* Error & clean-state icon pop on appear */
+.error-card-icon,
+.clean-state-icon {
+  animation: icon-pop 360ms var(--ease-out) both;
 }
 
 /* Portal Footer */
