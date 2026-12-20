@@ -168,6 +168,17 @@ GROUP BY ?skill ?label
 ORDER BY DESC(?count) ?label
 LIMIT 8`;
 
+const TOP_COMPANIES_QUERY = `PREFIX hr: <https://example.org/hr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?company ?label (COUNT(DISTINCT ?emp) AS ?count) WHERE {
+  ?emp hr:hasEmployment ?e .
+  ?e hr:atCompany ?company .
+  OPTIONAL { ?company rdfs:label ?label }
+}
+GROUP BY ?company ?label
+ORDER BY DESC(?count) ?label
+LIMIT 6`;
+
 export async function fetchGraphOverview(): Promise<GraphOverview> {
   const [classRes, tripleRes] = await Promise.all([
     adHocQuery(COUNT_QUERY),
@@ -199,6 +210,21 @@ export async function fetchGraphOverview(): Promise<GraphOverview> {
 
 export async function fetchTopSkills(): Promise<SkillStat[]> {
   const res = await adHocQuery(TOP_SKILLS_QUERY);
+  if (res.kind !== "bindings") return [];
+  return res.rows
+    .filter((row) => row[0] !== null)
+    .map((row) => {
+      const iri = row[0] ?? "";
+      return {
+        iri,
+        label: row[1] ?? iri.split("#").pop() ?? iri,
+        count: Number(row[2] ?? 0) || 0,
+      };
+    });
+}
+
+export async function fetchTopCompanies(): Promise<SkillStat[]> {
+  const res = await adHocQuery(TOP_COMPANIES_QUERY);
   if (res.kind !== "bindings") return [];
   return res.rows
     .filter((row) => row[0] !== null)

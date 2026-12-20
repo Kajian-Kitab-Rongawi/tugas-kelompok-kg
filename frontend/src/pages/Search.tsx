@@ -4,6 +4,7 @@ import {
   displayName,
   fetchDirectory,
   fetchGraphOverview,
+  fetchTopCompanies,
   fetchTopSkills,
   queries,
   search,
@@ -24,6 +25,7 @@ import {
   TagIcon,
   UsersIcon,
 } from "../components/Icons";
+import { OntologyDiagram } from "../components/OntologyDiagram";
 import { clearRecentEntities, readRecentEntities, type RecentEntity } from "../storage";
 
 const EXAMPLES = ["ana", "Python", "Engineering", "Project"];
@@ -57,6 +59,7 @@ export function Search() {
   // Portal overview state
   const [overview, setOverview] = useState<GraphOverview | null>(null);
   const [topSkills, setTopSkills] = useState<SkillStat[]>([]);
+  const [topCompanies, setTopCompanies] = useState<SkillStat[]>([]);
   const [cqList, setCqList] = useState<QueryInfo[]>([]);
   const [overviewError, setOverviewError] = useState<string | null>(null);
 
@@ -84,11 +87,12 @@ export function Search() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchGraphOverview(), fetchTopSkills(), queries()])
-      .then(([ov, skills, qRes]) => {
+    Promise.all([fetchGraphOverview(), fetchTopSkills(), fetchTopCompanies(), queries()])
+      .then(([ov, skills, companies, qRes]) => {
         if (cancelled) return;
         setOverview(ov);
         setTopSkills(skills);
+        setTopCompanies(companies);
         setCqList(qRes.queries);
         setOverviewError(null);
       })
@@ -209,70 +213,89 @@ export function Search() {
   }
 
   const maxSkillCount = topSkills.length > 0 ? Math.max(...topSkills.map((s) => s.count), 1) : 1;
+  const maxCompanyCount =
+    topCompanies.length > 0 ? Math.max(...topCompanies.map((c) => c.count), 1) : 1;
+
+  const totalEntities = overview
+    ? Object.values(overview.counts).reduce((sum, n) => sum + n, 0)
+    : 0;
 
   const statCards = overview
     ? [
-        { label: "Employees", value: overview.counts.Employee, icon: UsersIcon, tab: "Employee" as EntityClass },
-        { label: "Companies", value: overview.counts.Company, icon: BuildingIcon, tab: "Company" as EntityClass },
-        { label: "Skills", value: overview.counts.Skill, icon: TagIcon, tab: "Skill" as EntityClass },
-        { label: "Projects", value: overview.counts.Project, icon: FolderIcon, tab: "Project" as EntityClass },
-        { label: "Org Units", value: overview.counts.OrgUnit, icon: LayersIcon, tab: "OrgUnit" as EntityClass },
-        { label: "Positions", value: overview.counts.Position, icon: BriefcaseIcon, tab: "Position" as EntityClass },
-        { label: "RDF Triples", value: overview.totalTriples, icon: DatabaseIcon, tab: null },
+        { label: "Employees", value: overview.counts.Employee, icon: UsersIcon, tab: "Employee" as EntityClass, accent: "employee" },
+        { label: "Companies", value: overview.counts.Company, icon: BuildingIcon, tab: "Company" as EntityClass, accent: "company" },
+        { label: "Skills", value: overview.counts.Skill, icon: TagIcon, tab: "Skill" as EntityClass, accent: "skill" },
+        { label: "Projects", value: overview.counts.Project, icon: FolderIcon, tab: "Project" as EntityClass, accent: "project" },
+        { label: "Org Units", value: overview.counts.OrgUnit, icon: LayersIcon, tab: "OrgUnit" as EntityClass, accent: "orgunit" },
+        { label: "Positions", value: overview.counts.Position, icon: BriefcaseIcon, tab: "Position" as EntityClass, accent: "position" },
+        { label: "RDF Triples", value: overview.totalTriples, icon: DatabaseIcon, tab: null, accent: "neutral" },
       ]
     : [];
 
   return (
     <section className="portal-view">
-      {/* Structured Institutional Hero Banner */}
-      <div className="portal-hero">
-        <div className="portal-hero-copy">
-          <h2 className="portal-hero-title">Search employees, skills, organisations, and projects</h2>
-          <p className="portal-hero-sub">
-            Explore verified RDF workforce records, reporting chains, Wikidata-linked skills, and
-            competency queries from the local Oxigraph store.
-          </p>
+      {/* Asymmetric 2-Column Institutional Hero */}
+      <div className="portal-hero portal-hero-split">
+        <div className="portal-hero-left">
+          <div className="portal-hero-copy">
+            <h2 className="portal-hero-title">Search employees, skills, organisations, and projects</h2>
+            <p className="portal-hero-sub">
+              Explore verified RDF workforce records, reporting chains, Wikidata-linked skills, and
+              competency queries from the local Oxigraph store.
+            </p>
+          </div>
+
+          <div className="portal-search-box">
+            <label htmlFor="search" className="sr-only">
+              Find a person, company, project, skill, or unit
+            </label>
+            <div className="portal-search-input-wrap">
+              <SearchIcon className="portal-search-icon" />
+              <input
+                ref={inputRef}
+                id="search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={onInputKeyDown}
+                placeholder="Search by name, skill, company, or unit (press / to focus)…"
+                autoComplete="off"
+              />
+            </div>
+            <div className="portal-quick-row">
+              <span className="portal-quick-label">Quick search:</span>
+              {EXAMPLES.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  className="portal-chip"
+                  onClick={() => setQuery(term)}
+                >
+                  {term}
+                </button>
+              ))}
+              {query.trim() !== "" && (
+                <button
+                  type="button"
+                  className="portal-chip portal-chip-clear"
+                  onClick={() => setQuery("")}
+                >
+                  Clear search
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="portal-search-box">
-          <label htmlFor="search" className="sr-only">
-            Find a person, company, project, skill, or unit
-          </label>
-          <div className="portal-search-input-wrap">
-            <SearchIcon className="portal-search-icon" />
-            <input
-              ref={inputRef}
-              id="search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={onInputKeyDown}
-              placeholder="Search by name, skill, company, or unit (press / to focus)…"
-              autoComplete="off"
-            />
-          </div>
-          <div className="portal-quick-row">
-            <span className="portal-quick-label">Quick search:</span>
-            {EXAMPLES.map((term) => (
-              <button
-                key={term}
-                type="button"
-                className="portal-chip"
-                onClick={() => setQuery(term)}
-              >
-                {term}
-              </button>
-            ))}
-            {query.trim() !== "" && (
-              <button
-                type="button"
-                className="portal-chip portal-chip-clear"
-                onClick={() => setQuery("")}
-              >
-                Clear search
-              </button>
-            )}
-          </div>
+        <div className="portal-hero-right">
+          <OntologyDiagram
+            overview={overview}
+            activeClass={dirTab}
+            onSelectClass={(cls) => {
+              setQuery("");
+              setDirTab(cls);
+            }}
+          />
         </div>
       </div>
 
@@ -379,7 +402,7 @@ export function Search() {
                       <button
                         key={stat.label}
                         type="button"
-                        className={`stat-card stat-card-btn${
+                        className={`stat-card stat-card-btn stat-accent-${stat.accent}${
                           dirTab === stat.tab ? " stat-card-active" : ""
                         }`}
                         onClick={() => setDirTab(stat.tab)}
@@ -393,7 +416,7 @@ export function Search() {
                     );
                   }
                   return (
-                    <div key={stat.label} className="stat-card">
+                    <div key={stat.label} className={`stat-card stat-accent-${stat.accent}`}>
                       <div className="stat-card-top">
                         <span className="stat-label">{stat.label}</span>
                         <IconComp className="stat-icon" />
@@ -499,6 +522,48 @@ export function Search() {
             </div>
 
             <aside className="portal-col-side">
+              {/* Entity Composition Segmented Bar */}
+              {overview && totalEntities > 0 && (
+                <section className="card">
+                  <div className="section-bar">
+                    <h3 className="card-title" style={{ margin: 0 }}>
+                      Graph Composition
+                    </h3>
+                    <span className="muted tabular" style={{ fontSize: "0.78rem" }}>
+                      {totalEntities.toLocaleString()} entities
+                    </span>
+                  </div>
+                  <div className="composition-bar" role="img" aria-label="Entity type proportions">
+                    {DIRECTORY_TABS.map((cls) => {
+                      const count = overview.counts[cls];
+                      if (count === 0) return null;
+                      const pct = (count / totalEntities) * 100;
+                      return (
+                        <div
+                          key={cls}
+                          className={`composition-seg comp-${cls.toLowerCase()}`}
+                          style={{ width: `${pct}%` }}
+                          title={`${cls}: ${count.toLocaleString()} (${pct.toFixed(1)}%)`}
+                        />
+                      );
+                    })}
+                  </div>
+                  <ul className="composition-legend">
+                    {DIRECTORY_TABS.map((cls) => {
+                      const count = overview.counts[cls];
+                      const pct = totalEntities > 0 ? Math.round((count / totalEntities) * 100) : 0;
+                      return (
+                        <li key={cls} className="composition-legend-item">
+                          <span className={`comp-swatch comp-${cls.toLowerCase()}`} aria-hidden="true" />
+                          <span>{cls}</span>
+                          <span className="muted tabular">{pct}%</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+
               {/* Top Skills Distribution Bar Chart */}
               <section className="card">
                 <h3 className="card-title">Top Skills in Organisation</h3>
@@ -528,6 +593,37 @@ export function Search() {
                   </ul>
                 )}
               </section>
+
+              {/* Top Companies Bar Chart */}
+              {topCompanies.length > 0 && (
+                <section className="card">
+                  <h3 className="card-title">Top Employers in Graph</h3>
+                  <ul className="bar-chart">
+                    {topCompanies.map((company) => {
+                      const pct = Math.max(8, Math.round((company.count / maxCompanyCount) * 100));
+                      return (
+                        <li key={company.iri} className="bar-row">
+                          <div className="bar-head">
+                            <a
+                              href={`#/entity?iri=${encodeURIComponent(company.iri)}`}
+                              className="bar-label"
+                            >
+                              {company.label}
+                            </a>
+                            <span className="bar-count tabular">{company.count}</span>
+                          </div>
+                          <div className="bar-track" aria-hidden="true">
+                            <div
+                              className="bar-fill bar-fill-company"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
 
               {/* Saved Competency Questions Quick Access */}
               <section className="card">
