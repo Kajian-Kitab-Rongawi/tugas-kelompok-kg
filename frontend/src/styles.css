@@ -3766,6 +3766,54 @@ tbody tr:nth-child(n + 12) {
   animation: icon-pop 360ms var(--ease-out) both;
 }
 
+/* Pinned button & Compare Entities view */
+.entity-banner-btn-pinned {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.compare-pickers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (min-width: 52rem) {
+  .compare-pickers-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
+
+.compare-picker {
+  position: relative;
+}
+
+.compare-selected-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.65rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.compare-dropdown {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0.3rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
 /* Portal Footer */
 .portal-footer {
   margin-top: auto;

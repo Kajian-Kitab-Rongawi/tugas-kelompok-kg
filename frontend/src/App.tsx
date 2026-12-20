@@ -5,6 +5,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SearchIcon, ShieldIcon, TerminalIcon } from "./components/Icons";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 import { notify, ToastHost } from "./components/Toast";
+import { Compare } from "./pages/Compare";
 import { Console } from "./pages/Console";
 import { Entity } from "./pages/Entity";
 import { Quality } from "./pages/Quality";
@@ -14,6 +15,7 @@ import { applyTheme, readTheme, writeTheme, type ThemeMode } from "./storage";
 type Route =
   | { page: "search" }
   | { page: "entity"; iri: string }
+  | { page: "compare"; a: string; b: string }
   | { page: "console"; cq: string | null }
   | { page: "quality" };
 
@@ -24,6 +26,9 @@ function parseHash(hash: string): Route {
   const params = new URLSearchParams(query ?? "");
   if (path === "/entity") {
     return { page: "entity", iri: params.get("iri") ?? "" };
+  }
+  if (path === "/compare") {
+    return { page: "compare", a: params.get("a") ?? "", b: params.get("b") ?? "" };
   }
   if (path === "/console") {
     return { page: "console", cq: params.get("cq") };
@@ -67,9 +72,11 @@ export function App() {
   const routeKey =
     route.page === "entity"
       ? `entity:${route.iri}`
-      : route.page === "console"
-        ? `console:${route.cq ?? ""}`
-        : route.page;
+      : route.page === "compare"
+        ? `compare:${route.a}:${route.b}`
+        : route.page === "console"
+          ? `console:${route.cq ?? ""}`
+          : route.page;
 
   const cycleTheme = useCallback(() => {
     const root = document.documentElement;
@@ -212,13 +219,15 @@ export function App() {
   const breadcrumbLeaf =
     route.page === "search"
       ? "Directory & Search"
-      : route.page === "console"
-        ? route.cq
-          ? `SPARQL Console / ${route.cq}`
-          : "SPARQL Console"
-        : route.page === "quality"
-          ? "Data Quality & SHACL"
-          : `Entity / hr:${route.iri.split("#").pop() || "unknown"}`;
+      : route.page === "compare"
+        ? "Compare Entities"
+        : route.page === "console"
+          ? route.cq
+            ? `SPARQL Console / ${route.cq}`
+            : "SPARQL Console"
+          : route.page === "quality"
+            ? "Data Quality & SHACL"
+            : `Entity / hr:${route.iri.split("#").pop() || "unknown"}`;
 
   return (
     <div className="app-shell">
@@ -322,6 +331,7 @@ export function App() {
         <div key={routeKey} className="route-enter">
           <ErrorBoundary>
             {route.page === "entity" && <Entity iri={route.iri} />}
+            {route.page === "compare" && <Compare iriA={route.a} iriB={route.b} />}
             {route.page === "console" && <Console initialQuery={route.cq} />}
             {route.page === "quality" && <Quality />}
             {route.page === "search" && <Search />}
