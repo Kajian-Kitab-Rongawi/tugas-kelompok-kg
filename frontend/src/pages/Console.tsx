@@ -100,6 +100,15 @@ function downloadFile(filename: string, content: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
+function shortLabel(val: string | null): string {
+  if (!val) return "—";
+  if (val.includes("#")) return val.split("#").pop() ?? val;
+  if (val.startsWith("http://") || val.startsWith("https://")) {
+    return val.split("/").pop() ?? val;
+  }
+  return val;
+}
+
 function Cell({ value }: { value: string | null }) {
   if (value === null) return <td className="muted">—</td>;
   if (isHrIri(value)) {
@@ -113,6 +122,47 @@ function Cell({ value }: { value: string | null }) {
     );
   }
   return <td>{value}</td>;
+}
+
+function QueryPipelineVisual() {
+  return (
+    <svg
+      viewBox="0 0 360 72"
+      className="mini-flow-svg"
+      role="img"
+      aria-label="Read-only query flow: Browser to FastAPI read-only guard to Oxigraph /query"
+    >
+      <rect x="4" y="14" width="96" height="44" rx="4" className="flow-box" />
+      <text x="52" y="33" textAnchor="middle" className="flow-title">
+        Browser
+      </text>
+      <text x="52" y="48" textAnchor="middle" className="flow-sub">
+        SPARQL UI
+      </text>
+
+      <line x1="100" y1="36" x2="128" y2="36" className="flow-line" />
+      <polygon points="128,32 135,36 128,40" className="flow-arrow" />
+
+      <rect x="135" y="14" width="102" height="44" rx="4" className="flow-box flow-box-accent" />
+      <text x="186" y="33" textAnchor="middle" className="flow-title">
+        FastAPI Guard
+      </text>
+      <text x="186" y="48" textAnchor="middle" className="flow-sub">
+        Read-only check
+      </text>
+
+      <line x1="237" y1="36" x2="262" y2="36" className="flow-line" />
+      <polygon points="262,32 269,36 262,40" className="flow-arrow" />
+
+      <rect x="269" y="14" width="87" height="44" rx="4" className="flow-box" />
+      <text x="312" y="33" textAnchor="middle" className="flow-title">
+        Oxigraph
+      </text>
+      <text x="312" y="48" textAnchor="middle" className="flow-sub">
+        /query (30s)
+      </text>
+    </svg>
+  );
 }
 
 function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" }> }) {
@@ -146,6 +196,25 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
     return copy;
   }, [filteredRows, sort]);
 
+  // Detect a clean numeric column for a quick visual bar preview (when 2–15 rows)
+  const numericPreview = useMemo(() => {
+    if (result.columns.length < 2 || sortedRows.length < 2 || sortedRows.length > 15) {
+      return null;
+    }
+    const numCol = result.columns.findIndex((_, idx) => {
+      if (idx === 0) return false;
+      return sortedRows.every((row) => row[idx] !== null && /^\d+(\.\d+)?$/.test(row[idx] ?? ""));
+    });
+    if (numCol === -1) return null;
+    const items = sortedRows.map((row) => ({
+      label: shortLabel(row[0]),
+      iri: row[0] && isHrIri(row[0]) ? row[0] : null,
+      value: Number(row[numCol] ?? 0),
+    }));
+    const maxVal = Math.max(...items.map((i) => i.value), 1);
+    return { colName: result.columns[numCol], items, maxVal };
+  }, [result.columns, sortedRows]);
+
   const rows = sortedRows.slice(0, ROW_LIMIT);
   const withheld = sortedRows.length - rows.length;
 
@@ -168,7 +237,9 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
   function copyTsv() {
     const lines = [
       result.columns.join("\t"),
-      ...sortedRows.map((row) => result.columns.map((_, idx) => (row[idx] ?? "").replace(/\t|\r|\n/g, " ")).join("\t")),
+      ...sortedRows.map((row) =>
+        result.columns.map((_, idx) => (row[idx] ?? "").replace(/\t|\r|\n/g, " ")).join("\t"),
+      ),
     ];
     navigator.clipboard?.writeText(lines.join("\n")).then(() => {
       setCopiedTsv(true);
@@ -182,6 +253,38 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
 
   return (
     <>
+      {numericPreview && (
+        <div className="inline-chart-box">
+          <div className="section-bar" style={{ marginBottom: "0.5rem" }}>
+            <span className="muted" style={{ fontSize: "0.8rem", fontWeight: 600 }}>
+              Visual summary ({numericPreview.colName})
+            </span>
+          </div>
+          <ul className="bar-chart">
+            {numericPreview.items.map((item, idx) => {
+              const pct = Math.max(6, Math.round((item.value / numericPreview.maxVal) * 100));
+              return (
+                <li key={`${item.label}-${idx}`} className="bar-row">
+                  <div className="bar-head">
+                    {item.iri ? (
+                      <a href={`#/entity?iri=${encodeURIComponent(item.iri)}`} className="bar-label">
+                        {item.label}
+                      </a>
+                    ) : (
+                      <span className="bar-label">{item.label}</span>
+                    )}
+                    <span className="bar-count tabular">{item.value.toLocaleString()}</span>
+                  </div>
+                  <div className="bar-track" aria-hidden="true">
+                    <div className="bar-fill bar-fill-accent" style={{ width: `${pct}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
       <div className="result-toolbar">
         <div className="action-row" style={{ marginTop: 0 }}>
           <button type="button" className="btn-sm" onClick={exportCsv} disabled={sortedRows.length === 0}>
@@ -291,6 +394,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
   const [sparql, setSparql] = useState(PREFIXES);
   const [history, setHistory] = useState<string[]>(() => readQueryHistory());
   const [result, setResult] = useState<QueryResult | null>(null);
+  const [elapsedMs, setElapsedMs] = useState<number | null>(null);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -346,9 +450,13 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
   async function run(runner: () => Promise<QueryResult>) {
     setLoading(true);
     setResult(null);
+    setElapsedMs(null);
     setError(null);
+    const t0 = performance.now();
     try {
-      setResult(await runner());
+      const body = await runner();
+      setResult(body);
+      setElapsedMs(Math.max(1, Math.round(performance.now() - t0)));
     } catch (exc) {
       setError(toApiError(exc));
     } finally {
@@ -388,11 +496,17 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
 
   return (
     <article className="console-panel">
-      <div className="page-header">
-        <h2 className="page-title">SPARQL Console</h2>
-        <p className="page-subtitle">
-          Read-only query workbench. Only SELECT, ASK, CONSTRUCT, and DESCRIBE are accepted.
-        </p>
+      <div className="section-banner">
+        <div className="section-banner-copy">
+          <h2 className="section-banner-title">SPARQL Console</h2>
+          <p className="section-banner-sub">
+            Execute the six curated HR competency queries or run read-only SELECT, ASK, CONSTRUCT,
+            and DESCRIBE queries directly against local Oxigraph.
+          </p>
+        </div>
+        <div className="section-banner-visual">
+          <QueryPipelineVisual />
+        </div>
       </div>
 
       <div className="console-tabs" role="tablist" aria-label="Query mode">
@@ -418,8 +532,28 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
 
       {mode === "saved" ? (
         <section key="mode-saved" className="card panel-enter">
-          <h3 className="card-title">Saved competency query</h3>
-          <label htmlFor="cq">Query</label>
+          <h3 className="card-title">Saved competency queries</h3>
+          <div className="cq-picker-grid" role="group" aria-label="Select a saved competency query">
+            {options.map((query) => (
+              <button
+                key={query.name}
+                type="button"
+                className={`cq-picker-card${query.name === selected ? " cq-picker-card-active" : ""}`}
+                onClick={() => choose(query.name)}
+              >
+                <span className="cq-picker-title">{query.label}</span>
+                <span className="cq-picker-meta">
+                  {query.params.length === 0
+                    ? "No parameters"
+                    : `${query.params.length} parameter${query.params.length === 1 ? "" : "s"}`}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <label htmlFor="cq" style={{ marginTop: "0.9rem" }}>
+            Selected query
+          </label>
           <select id="cq" value={selected} onChange={(event) => choose(event.target.value)}>
             {options.map((query) => (
               <option key={query.name} value={query.name}>
@@ -551,7 +685,16 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
             <h3 className="card-title" style={{ margin: 0 }}>
               Result
             </h3>
-            <span className="tag">{result.kind}</span>
+            <div className="topbar-right">
+              {elapsedMs !== null && <span className="tag tabular">{elapsedMs} ms</span>}
+              {result.kind === "bindings" && (
+                <span className="tag tabular">
+                  {result.rows.length} row{result.rows.length === 1 ? "" : "s"} ·{" "}
+                  {result.columns.length} col{result.columns.length === 1 ? "" : "s"}
+                </span>
+              )}
+              <span className="tag tag-accent">{result.kind}</span>
+            </div>
           </div>
           <Result result={result} />
         </section>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, quality, type QualityReport, type QualityResult } from "../api";
+import { ShieldIcon } from "../components/Icons";
 
 type SeverityFilter = "All" | "Violation" | "Warning" | "Info";
 
@@ -19,6 +20,47 @@ function Node({ iri, label }: { iri: string | null; label: string | null }) {
 
 function Severity({ severity }: { severity: QualityResult["severity"] }) {
   return <span className={`severity severity-${severity.toLowerCase()}`}>{severity}</span>;
+}
+
+function ShaclFlowVisual() {
+  return (
+    <svg
+      viewBox="0 0 360 72"
+      className="mini-flow-svg"
+      role="img"
+      aria-label="SHACL validation pipeline: Oxigraph Default Graph to pySHACL Shapes to Validation Report"
+    >
+      <rect x="4" y="14" width="98" height="44" rx="4" className="flow-box" />
+      <text x="53" y="33" textAnchor="middle" className="flow-title">
+        Oxigraph
+      </text>
+      <text x="53" y="48" textAnchor="middle" className="flow-sub">
+        Default graph
+      </text>
+
+      <line x1="102" y1="36" x2="128" y2="36" className="flow-line" />
+      <polygon points="128,32 135,36 128,40" className="flow-arrow" />
+
+      <rect x="135" y="14" width="98" height="44" rx="4" className="flow-box flow-box-accent" />
+      <text x="184" y="33" textAnchor="middle" className="flow-title">
+        pySHACL
+      </text>
+      <text x="184" y="48" textAnchor="middle" className="flow-sub">
+        Local shapes
+      </text>
+
+      <line x1="233" y1="36" x2="260" y2="36" className="flow-line" />
+      <polygon points="260,32 267,36 260,40" className="flow-arrow" />
+
+      <rect x="267" y="14" width="89" height="44" rx="4" className="flow-box" />
+      <text x="311" y="33" textAnchor="middle" className="flow-title">
+        Report
+      </text>
+      <text x="311" y="48" textAnchor="middle" className="flow-sub">
+        60s TTL cache
+      </text>
+    </svg>
+  );
 }
 
 export function Quality() {
@@ -58,6 +100,25 @@ export function Quality() {
     };
   }, [demo]);
 
+  const shapeBreakdown = useMemo(() => {
+    if (!report || report.results.length === 0) return [];
+    const counts = new Map<string, { count: number; hasViolation: boolean }>();
+    for (const row of report.results) {
+      const name = localName(row.shape);
+      const prev = counts.get(name) ?? { count: 0, hasViolation: false };
+      counts.set(name, {
+        count: prev.count + 1,
+        hasViolation: prev.hasViolation || row.severity === "Violation",
+      });
+    }
+    return [...counts.entries()]
+      .map(([name, info]) => ({ name, ...info }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [report]);
+
+  const maxShapeCount =
+    shapeBreakdown.length > 0 ? Math.max(...shapeBreakdown.map((s) => s.count), 1) : 1;
+
   const filteredResults = useMemo(() => {
     if (!report) return [];
     const needle = textFilter.trim().toLowerCase();
@@ -80,11 +141,17 @@ export function Quality() {
 
   return (
     <article>
-      <div className="page-header">
-        <h2 className="page-title">Data Quality</h2>
-        <p className="page-subtitle">
-          SHACL validation report for the default graph loaded in local Oxigraph.
-        </p>
+      <div className="section-banner">
+        <div className="section-banner-copy">
+          <h2 className="section-banner-title">Data Quality &amp; SHACL Audit</h2>
+          <p className="section-banner-sub">
+            Verify structural integrity of the default graph in Oxigraph against offline SHACL
+            shapes—toggle demo violations to inspect every constraint rule in action.
+          </p>
+        </div>
+        <div className="section-banner-visual">
+          <ShaclFlowVisual />
+        </div>
       </div>
 
       <div className="card quality-controls">
@@ -153,31 +220,128 @@ export function Quality() {
 
       {report !== null && !loading && (
         <div key={`report-${String(demo)}`} className="panel-enter">
-          <div className="kpi-grid">
-            <div className="kpi-card">
-              <p className="kpi-label">Conformance</p>
-              <p className={`kpi-value ${report.conforms ? "kpi-ok" : "kpi-danger"}`}>
-                {report.conforms ? "Conforms" : "Non-conforming"}
-              </p>
+          <div className="quality-overview-grid">
+            <div className="kpi-card gauge-card">
+              <svg
+                viewBox="0 0 88 88"
+                className="gauge-svg"
+                role="img"
+                aria-label={
+                  report.conforms
+                    ? "Graph conforms to all SHACL shapes"
+                    : `Graph has ${report.violationCount} violations and ${report.warningCount} warnings`
+                }
+              >
+                <circle cx="44" cy="44" r="36" fill="none" stroke="var(--border-subtle)" strokeWidth="8" />
+                <circle
+                  cx="44"
+                  cy="44"
+                  r="36"
+                  fill="none"
+                  stroke={
+                    report.conforms
+                      ? "var(--ok)"
+                      : report.violationCount > 0
+                        ? "var(--danger)"
+                        : "var(--warn)"
+                  }
+                  strokeWidth="8"
+                  strokeDasharray={2 * Math.PI * 36}
+                  strokeDashoffset={
+                    report.conforms
+                      ? 0
+                      : (2 * Math.PI * 36) *
+                        Math.min(0.85, Math.max(0.25, report.violationCount / (report.results.length + 2)))
+                  }
+                  transform="rotate(-90 44 44)"
+                />
+                <text x="44" y="47" textAnchor="middle" className="gauge-text">
+                  {report.conforms ? "PASS" : `${report.results.length}`}
+                </text>
+              </svg>
+              <div>
+                <p className="kpi-label">SHACL Status</p>
+                <p className={`kpi-value ${report.conforms ? "kpi-ok" : "kpi-danger"}`}>
+                  {report.conforms ? "Conforms" : "Non-conforming"}
+                </p>
+              </div>
             </div>
+
             <div className="kpi-card">
               <p className="kpi-label">Violations</p>
               <p className={`kpi-value ${report.violationCount > 0 ? "kpi-danger" : ""}`}>
                 {report.violationCount}
               </p>
+              <p className="muted" style={{ margin: "0.25rem 0 0", fontSize: "0.78rem" }}>
+                Blocking constraint failures
+              </p>
             </div>
+
             <div className="kpi-card">
               <p className="kpi-label">Warnings</p>
               <p className={`kpi-value ${report.warningCount > 0 ? "kpi-warn" : ""}`}>
                 {report.warningCount}
               </p>
+              <p className="muted" style={{ margin: "0.25rem 0 0", fontSize: "0.78rem" }}>
+                Advisory data-quality notices
+              </p>
             </div>
           </div>
+
+          {shapeBreakdown.length > 0 && (
+            <section className="card" style={{ marginBottom: "1.15rem" }}>
+              <div className="section-bar">
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Findings by SHACL Shape
+                </h3>
+                <span className="muted" style={{ fontSize: "0.78rem" }}>
+                  Click a shape to filter the table
+                </span>
+              </div>
+              <ul className="bar-chart">
+                {shapeBreakdown.map((item) => {
+                  const pct = Math.max(8, Math.round((item.count / maxShapeCount) * 100));
+                  return (
+                    <li key={item.name} className="bar-row">
+                      <div className="bar-head">
+                        <button
+                          type="button"
+                          className="bar-filter-btn mono"
+                          onClick={() =>
+                            setTextFilter((curr) => (curr === item.name ? "" : item.name))
+                          }
+                        >
+                          {item.name}
+                        </button>
+                        <span className="bar-count tabular">{item.count}</span>
+                      </div>
+                      <div className="bar-track" aria-hidden="true">
+                        <div
+                          className={`bar-fill ${item.hasViolation ? "bar-fill-danger" : "bar-fill-warn"}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           <section className="card">
             <h3 className="card-title">Validation results</h3>
             {report.results.length === 0 ? (
-              <p className="empty">No data-quality problems found.</p>
+              <div className="clean-state-box">
+                <ShieldIcon width={28} height={28} className="clean-state-icon" />
+                <div>
+                  <p className="clean-state-title">No data-quality problems found.</p>
+                  <p className="muted" style={{ margin: "0.2rem 0 0", fontSize: "0.84rem" }}>
+                    All entities, employment dates, skills, and relationships satisfy the local
+                    SHACL shapes. Enable “Include demo violations” above to preview constraint
+                    reporting.
+                  </p>
+                </div>
+              </div>
             ) : filteredResults.length === 0 ? (
               <p className="empty">No results match the current filter.</p>
             ) : (
