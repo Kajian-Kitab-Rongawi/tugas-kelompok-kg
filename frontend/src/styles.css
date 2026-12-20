@@ -282,10 +282,11 @@ a:hover {
 }
 
 .nav-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.32rem 0.65rem;
+  padding: 0.35rem 0.65rem;
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
   font-weight: 500;
@@ -301,8 +302,20 @@ a:hover {
 
 .nav-link[aria-current="page"] {
   color: var(--accent);
-  background: var(--accent-soft);
+  background: transparent;
   font-weight: 600;
+}
+
+.nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: -0.72rem;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: nav-underline-in 320ms var(--ease-out) both;
 }
 
 .store-pill {
@@ -2848,6 +2861,317 @@ a.org-node:hover {
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
   border-top: 5px solid var(--border-strong);
+}
+
+/* Global Visual Elements & Event-Driven Animations */
+@keyframes nav-underline-in {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes route-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes status-confirm {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stagger-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: route-sweep 520ms var(--ease-out) forwards;
+}
+
+.store-pill-ok .store-dot {
+  animation: status-confirm 420ms var(--ease-out) both;
+}
+
+.context-strip {
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.context-strip-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.38rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.context-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.context-root {
+  color: var(--text-secondary);
+  font-weight: 550;
+}
+
+.context-sep {
+  color: var(--text-muted);
+}
+
+.context-leaf {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.context-shortcuts {
+  color: var(--text-muted);
+  display: none;
+}
+
+@media (min-width: 44rem) {
+  .context-shortcuts {
+    display: inline;
+  }
+}
+
+.context-shortcuts kbd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.08rem 0.32rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+/* Staggered list reveal (event-driven on mount/tab switch) */
+.stagger-list > * {
+  animation: stagger-item-in 360ms var(--ease-out) both;
+}
+.stagger-list > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-list > *:nth-child(2) { animation-delay: 30ms; }
+.stagger-list > *:nth-child(3) { animation-delay: 60ms; }
+.stagger-list > *:nth-child(4) { animation-delay: 90ms; }
+.stagger-list > *:nth-child(5) { animation-delay: 120ms; }
+.stagger-list > *:nth-child(6) { animation-delay: 150ms; }
+.stagger-list > *:nth-child(7) { animation-delay: 180ms; }
+.stagger-list > *:nth-child(n + 8) { animation-delay: 210ms; }
+
+/* Back-to-top control */
+.back-to-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 30;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+.back-to-top:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Global Toast Host */
+.toast-host {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  pointer-events: none;
+}
+
+.toast-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--text-primary);
+  color: var(--bg-canvas);
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  animation: toast-in 320ms var(--ease-out) both;
+}
+
+.toast-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex-shrink: 0;
+}
+
+@media print {
+  .context-strip,
+  .back-to-top,
+  .toast-host,
+  .route-progress {
+    display: none !important;
+  }
+}
+
+/* Event-driven Header Graph & Pipeline SVG Animations */
+@keyframes svg-edge-draw {
+  from {
+    stroke-dashoffset: 160;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes svg-node-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes flow-dash-run {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ontology-edge-group {
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.ontology-edge-draw {
+  stroke-dasharray: 160;
+  animation: svg-edge-draw 620ms var(--ease-out) both;
+  transition: stroke var(--t-fast) var(--ease-out), stroke-width var(--t-fast) var(--ease-out);
+}
+
+.ontology-edge-active {
+  stroke-width: 2;
+}
+
+.ontology-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.ontology-node-enter {
+  animation: svg-node-in 420ms var(--ease-out) both;
+}
+
+.ontology-node-hover {
+  transform: scale(1.05);
+}
+
+.ontology-node-rect {
+  transition:
+    fill var(--t-fast) var(--ease-out),
+    stroke var(--t-fast) var(--ease-out),
+    stroke-width var(--t-fast) var(--ease-out);
+}
+
+.ontology-node-dot {
+  transition: r var(--t-fast) var(--ease-out);
+}
+
+.flow-step {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svg-node-in 400ms var(--ease-out) both;
+}
+
+.flow-line-draw {
+  stroke-dasharray: 40;
+  animation: svg-edge-draw 520ms var(--ease-out) both;
+}
+
+.mini-flow-active .flow-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  animation: flow-dash-run 650ms linear infinite;
+}
+
+.mini-flow-active .flow-arrow {
+  fill: var(--accent);
 }
 
 /* Portal Footer */

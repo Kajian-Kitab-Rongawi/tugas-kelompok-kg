@@ -23,43 +23,49 @@ function Severity({ severity }: { severity: QualityResult["severity"] }) {
   return <span className={`severity severity-${severity.toLowerCase()}`}>{severity}</span>;
 }
 
-function ShaclFlowVisual() {
+function ShaclFlowVisual({ active = false }: { active?: boolean }) {
   return (
     <svg
       viewBox="0 0 360 72"
-      className="mini-flow-svg"
+      className={`mini-flow-svg${active ? " mini-flow-active" : ""}`}
       role="img"
       aria-label="SHACL validation pipeline: Oxigraph Default Graph to pySHACL Shapes to Validation Report"
     >
-      <rect x="4" y="14" width="98" height="44" rx="4" className="flow-box" />
-      <text x="53" y="33" textAnchor="middle" className="flow-title">
-        Oxigraph
-      </text>
-      <text x="53" y="48" textAnchor="middle" className="flow-sub">
-        Default graph
-      </text>
+      <g className="flow-step" style={{ animationDelay: "0ms" }}>
+        <rect x="4" y="14" width="98" height="44" rx="4" className="flow-box" />
+        <text x="53" y="33" textAnchor="middle" className="flow-title">
+          Oxigraph
+        </text>
+        <text x="53" y="48" textAnchor="middle" className="flow-sub">
+          Default graph
+        </text>
+      </g>
 
-      <line x1="102" y1="36" x2="128" y2="36" className="flow-line" />
+      <line x1="102" y1="36" x2="128" y2="36" className="flow-line flow-line-draw" />
       <polygon points="128,32 135,36 128,40" className="flow-arrow" />
 
-      <rect x="135" y="14" width="98" height="44" rx="4" className="flow-box flow-box-accent" />
-      <text x="184" y="33" textAnchor="middle" className="flow-title">
-        pySHACL
-      </text>
-      <text x="184" y="48" textAnchor="middle" className="flow-sub">
-        Local shapes
-      </text>
+      <g className="flow-step" style={{ animationDelay: "70ms" }}>
+        <rect x="135" y="14" width="98" height="44" rx="4" className="flow-box flow-box-accent" />
+        <text x="184" y="33" textAnchor="middle" className="flow-title">
+          pySHACL
+        </text>
+        <text x="184" y="48" textAnchor="middle" className="flow-sub">
+          Local shapes
+        </text>
+      </g>
 
-      <line x1="233" y1="36" x2="260" y2="36" className="flow-line" />
+      <line x1="233" y1="36" x2="260" y2="36" className="flow-line flow-line-draw" />
       <polygon points="260,32 267,36 260,40" className="flow-arrow" />
 
-      <rect x="267" y="14" width="89" height="44" rx="4" className="flow-box" />
-      <text x="311" y="33" textAnchor="middle" className="flow-title">
-        Report
-      </text>
-      <text x="311" y="48" textAnchor="middle" className="flow-sub">
-        60s TTL cache
-      </text>
+      <g className="flow-step" style={{ animationDelay: "140ms" }}>
+        <rect x="267" y="14" width="89" height="44" rx="4" className="flow-box" />
+        <text x="311" y="33" textAnchor="middle" className="flow-title">
+          Report
+        </text>
+        <text x="311" y="48" textAnchor="middle" className="flow-sub">
+          60s TTL cache
+        </text>
+      </g>
     </svg>
   );
 }
@@ -152,7 +158,7 @@ export function Quality() {
           </p>
         </div>
         <div className="section-banner-visual">
-          <ShaclFlowVisual />
+          <ShaclFlowVisual active={loading} />
         </div>
       </div>
 

@@ -10,6 +10,7 @@ import {
   type QueryResult,
 } from "../api";
 import { ErrorState } from "../components/ErrorState";
+import { notify } from "../components/Toast";
 import { clearQueryHistory, pushQueryHistory, readQueryHistory } from "../storage";
 
 const PREFIXES = `PREFIX hr:   <https://example.org/hr#>
@@ -125,43 +126,49 @@ function Cell({ value }: { value: string | null }) {
   return <td>{value}</td>;
 }
 
-function QueryPipelineVisual() {
+function QueryPipelineVisual({ active = false }: { active?: boolean }) {
   return (
     <svg
       viewBox="0 0 360 72"
-      className="mini-flow-svg"
+      className={`mini-flow-svg${active ? " mini-flow-active" : ""}`}
       role="img"
       aria-label="Read-only query flow: Browser to FastAPI read-only guard to Oxigraph /query"
     >
-      <rect x="4" y="14" width="96" height="44" rx="4" className="flow-box" />
-      <text x="52" y="33" textAnchor="middle" className="flow-title">
-        Browser
-      </text>
-      <text x="52" y="48" textAnchor="middle" className="flow-sub">
-        SPARQL UI
-      </text>
+      <g className="flow-step" style={{ animationDelay: "0ms" }}>
+        <rect x="4" y="14" width="96" height="44" rx="4" className="flow-box" />
+        <text x="52" y="33" textAnchor="middle" className="flow-title">
+          Browser
+        </text>
+        <text x="52" y="48" textAnchor="middle" className="flow-sub">
+          SPARQL UI
+        </text>
+      </g>
 
-      <line x1="100" y1="36" x2="128" y2="36" className="flow-line" />
+      <line x1="100" y1="36" x2="128" y2="36" className="flow-line flow-line-draw" />
       <polygon points="128,32 135,36 128,40" className="flow-arrow" />
 
-      <rect x="135" y="14" width="102" height="44" rx="4" className="flow-box flow-box-accent" />
-      <text x="186" y="33" textAnchor="middle" className="flow-title">
-        FastAPI Guard
-      </text>
-      <text x="186" y="48" textAnchor="middle" className="flow-sub">
-        Read-only check
-      </text>
+      <g className="flow-step" style={{ animationDelay: "70ms" }}>
+        <rect x="135" y="14" width="102" height="44" rx="4" className="flow-box flow-box-accent" />
+        <text x="186" y="33" textAnchor="middle" className="flow-title">
+          FastAPI Guard
+        </text>
+        <text x="186" y="48" textAnchor="middle" className="flow-sub">
+          Read-only check
+        </text>
+      </g>
 
-      <line x1="237" y1="36" x2="262" y2="36" className="flow-line" />
+      <line x1="237" y1="36" x2="262" y2="36" className="flow-line flow-line-draw" />
       <polygon points="262,32 269,36 262,40" className="flow-arrow" />
 
-      <rect x="269" y="14" width="87" height="44" rx="4" className="flow-box" />
-      <text x="312" y="33" textAnchor="middle" className="flow-title">
-        Oxigraph
-      </text>
-      <text x="312" y="48" textAnchor="middle" className="flow-sub">
-        /query (30s)
-      </text>
+      <g className="flow-step" style={{ animationDelay: "140ms" }}>
+        <rect x="269" y="14" width="87" height="44" rx="4" className="flow-box" />
+        <text x="312" y="33" textAnchor="middle" className="flow-title">
+          Oxigraph
+        </text>
+        <text x="312" y="48" textAnchor="middle" className="flow-sub">
+          /query (30s)
+        </text>
+      </g>
     </svg>
   );
 }
@@ -233,6 +240,7 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
       ...sortedRows.map((row) => result.columns.map((_, idx) => escapeCsv(row[idx] ?? null)).join(",")),
     ];
     downloadFile("sparql-results.csv", lines.join("\n"), "text/csv;charset=utf-8");
+    notify(`Downloaded ${sortedRows.length} rows as CSV`);
   }
 
   function copyTsv() {
@@ -244,6 +252,7 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
     ];
     navigator.clipboard?.writeText(lines.join("\n")).then(() => {
       setCopiedTsv(true);
+      notify("Copied query results as TSV");
       setTimeout(() => setCopiedTsv(false), 1500);
     });
   }
@@ -375,7 +384,10 @@ function Result({ result }: { result: QueryResult }) {
         <button
           type="button"
           className="btn-sm"
-          onClick={() => downloadFile("sparql-graph.ttl", result.data, "text/turtle;charset=utf-8")}
+          onClick={() => {
+            downloadFile("sparql-graph.ttl", result.data, "text/turtle;charset=utf-8");
+            notify("Downloaded graph as Turtle (.ttl)");
+          }}
         >
           Download .ttl
         </button>
@@ -495,6 +507,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
   function copySparql() {
     navigator.clipboard?.writeText(sparql).then(() => {
       setCopied(true);
+      notify("Copied SPARQL query to clipboard");
       setTimeout(() => setCopied(false), 1500);
     });
   }
@@ -502,6 +515,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
   function handleClearHistory() {
     clearQueryHistory();
     setHistory([]);
+    notify("Cleared SPARQL query history");
   }
 
   return (
@@ -515,7 +529,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
           </p>
         </div>
         <div className="section-banner-visual">
-          <QueryPipelineVisual />
+          <QueryPipelineVisual active={loading} />
         </div>
       </div>
 
@@ -543,7 +557,7 @@ export function Console({ initialQuery = null }: { initialQuery?: string | null 
       {mode === "saved" ? (
         <section key="mode-saved" className="card panel-enter">
           <h3 className="card-title">Saved competency queries</h3>
-          <div className="cq-picker-grid" role="group" aria-label="Select a saved competency query">
+          <div className="cq-picker-grid stagger-list" role="group" aria-label="Select a saved competency query">
             {options.map((query) => (
               <button
                 key={query.name}
