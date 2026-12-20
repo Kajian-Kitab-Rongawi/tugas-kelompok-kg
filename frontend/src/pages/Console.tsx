@@ -278,7 +278,7 @@ function Result({ result }: { result: QueryResult }) {
   );
 }
 
-export function Console() {
+export function Console({ initialQuery = null }: { initialQuery?: string | null }) {
   const [mode, setMode] = useState<ConsoleMode>("saved");
   const [catalogue, setCatalogue] = useState<QueryInfo[] | null>(null);
   const [selected, setSelected] = useState("");
@@ -296,8 +296,10 @@ export function Console() {
       .then((body) => {
         if (cancelled) return;
         setCatalogue(body.queries);
-        setSelected(body.queries[0]?.name ?? "");
-        if (body.queries[0]) setValues(initialValues(body.queries[0]));
+        const target =
+          (initialQuery && body.queries.find((q) => q.name === initialQuery)) || body.queries[0];
+        setSelected(target?.name ?? "");
+        if (target) setValues(initialValues(target));
       })
       .catch((exc: unknown) => {
         if (!cancelled) setError(toApiError(exc));
@@ -305,7 +307,7 @@ export function Console() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialQuery]);
 
   if (error !== null && catalogue === null) {
     return (

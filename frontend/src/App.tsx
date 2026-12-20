@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { health } from "./api";
 import { CommandPalette } from "./components/CommandPalette";
+import { SearchIcon, ShieldIcon, TerminalIcon } from "./components/Icons";
 import { Console } from "./pages/Console";
 import { Entity } from "./pages/Entity";
 import { Quality } from "./pages/Quality";
@@ -10,18 +11,19 @@ import { applyTheme, readTheme, writeTheme, type ThemeMode } from "./storage";
 type Route =
   | { page: "search" }
   | { page: "entity"; iri: string }
-  | { page: "console" }
+  | { page: "console"; cq: string | null }
   | { page: "quality" };
 
 type StoreStatus = "checking" | "ok" | "unreachable";
 
 function parseHash(hash: string): Route {
   const [path, query] = hash.replace(/^#/, "").split("?");
+  const params = new URLSearchParams(query ?? "");
   if (path === "/entity") {
-    return { page: "entity", iri: new URLSearchParams(query ?? "").get("iri") ?? "" };
+    return { page: "entity", iri: params.get("iri") ?? "" };
   }
   if (path === "/console") {
-    return { page: "console" };
+    return { page: "console", cq: params.get("cq") };
   }
   if (path === "/quality") {
     return { page: "quality" };
@@ -29,10 +31,10 @@ function parseHash(hash: string): Route {
   return { page: "search" };
 }
 
-const NAV: { href: string; label: string; page: Route["page"] }[] = [
-  { href: "#/", label: "Search", page: "search" },
-  { href: "#/console", label: "SPARQL Console", page: "console" },
-  { href: "#/quality", label: "Data Quality", page: "quality" },
+const NAV = [
+  { href: "#/", label: "Directory & Search", page: "search" as const, icon: SearchIcon },
+  { href: "#/console", label: "SPARQL Console", page: "console" as const, icon: TerminalIcon },
+  { href: "#/quality", label: "Data Quality", page: "quality" as const, icon: ShieldIcon },
 ];
 
 const THEME_ORDER: ThemeMode[] = ["system", "light", "dark"];
@@ -108,16 +110,20 @@ export function App() {
               <h1>Enterprise HR Knowledge Graph</h1>
             </a>
             <nav aria-label="Main" className="main-nav">
-              {NAV.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="nav-link"
-                  aria-current={route.page === item.page ? "page" : undefined}
-                >
-                  {item.label}
-                </a>
-              ))}
+              {NAV.map((item) => {
+                const IconComp = item.icon;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className="nav-link"
+                    aria-current={route.page === item.page ? "page" : undefined}
+                  >
+                    <IconComp width={14} height={14} />
+                    <span>{item.label}</span>
+                  </a>
+                );
+              })}
             </nav>
           </div>
           <div className="topbar-right">
@@ -149,10 +155,26 @@ export function App() {
       </header>
       <main className="page-shell">
         {route.page === "entity" && <Entity iri={route.iri} />}
-        {route.page === "console" && <Console />}
+        {route.page === "console" && <Console initialQuery={route.cq} />}
         {route.page === "quality" && <Quality />}
         {route.page === "search" && <Search />}
       </main>
+      <footer className="portal-footer">
+        <div className="portal-footer-inner">
+          <div className="portal-footer-meta">
+            <strong>Enterprise HR Knowledge Graph</strong>
+            <span className="mono">https://example.org/hr#</span>
+          </div>
+          <div className="portal-footer-links">
+            <a href="#/">Directory</a>
+            <a href="#/console">SPARQL Console</a>
+            <a href="#/quality">SHACL Report</a>
+            <a href="/api/docs" target="_blank" rel="noreferrer">
+              OpenAPI Docs ↗
+            </a>
+          </div>
+        </div>
+      </footer>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
