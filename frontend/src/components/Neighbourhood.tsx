@@ -248,17 +248,22 @@ export function Neighbourhood({ iri }: { iri: string }) {
         >
           <g className="edges">
             {paths.map((path, index) => {
-              const highlighted =
-                hoveredId === null || path.sourceId === hoveredId || path.targetId === hoveredId;
+              const isConnected =
+                hoveredId !== null && (path.sourceId === hoveredId || path.targetId === hoveredId);
+              const highlighted = hoveredId === null || isConnected;
               return (
                 <line
-                  key={index}
+                  key={`${path.sourceId}-${path.targetId}-${index}`}
                   x1={path.source.x}
                   y1={path.source.y}
                   x2={path.target.x}
                   y2={path.target.y}
                   markerEnd="url(#arrow)"
-                  style={{ opacity: highlighted ? 1 : 0.2 }}
+                  className={`neighbourhood-edge${isConnected ? " neighbourhood-edge-active" : ""}`}
+                  style={{
+                    opacity: highlighted ? 1 : 0.18,
+                    animationDelay: `${Math.min(index * 18, 240)}ms`,
+                  }}
                 >
                   <title>{predicateName(path.predicate)}</title>
                 </line>
@@ -283,13 +288,17 @@ export function Neighbourhood({ iri }: { iri: string }) {
             const dx = index === 0 ? 0 : node.point.x >= 0 ? 10 : -10;
             const label = shorten(node.label, node.id);
             const isDimmed = hoveredId !== null && hoveredId !== node.id && index !== 0;
+            const isHovered = hoveredId === node.id;
             return (
               <a
                 key={node.id}
                 href={`#/entity?iri=${encodeURIComponent(node.id)}`}
                 tabIndex={0}
-                className="graph-node"
-                style={{ opacity: isDimmed ? 0.35 : 1 }}
+                className={`graph-node neighbourhood-node${isHovered ? " neighbourhood-node-hover" : ""}`}
+                style={{
+                  opacity: isDimmed ? 0.32 : 1,
+                  animationDelay: `${Math.min(index * 20, 260)}ms`,
+                }}
                 aria-label={`${label}${node.type ? ` (${node.type})` : ""}`}
                 onMouseEnter={() => setHoveredId(node.id)}
                 onMouseLeave={() => setHoveredId(null)}

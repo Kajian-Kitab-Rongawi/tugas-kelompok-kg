@@ -3966,6 +3966,49 @@ tbody tr:nth-child(n + 12) {
   background: var(--bg-subtle) !important;
 }
 
+/* Neighbourhood SVG Event-Driven Animations */
+@keyframes neighbourhood-edge-draw {
+  from {
+    stroke-dashoffset: 360;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.neighbourhood-edge {
+  stroke-dasharray: 360;
+  animation: neighbourhood-edge-draw 520ms var(--ease-out) both;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    stroke var(--t-fast) var(--ease-out),
+    stroke-width var(--t-fast) var(--ease-out);
+}
+
+.neighbourhood-edge-active {
+  stroke: var(--accent) !important;
+  stroke-width: 2.1 !important;
+  stroke-dasharray: 6 5;
+  animation: flow-dash-run 650ms linear infinite;
+}
+
+.neighbourhood-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svg-node-in 380ms var(--ease-out) both;
+}
+
+.neighbourhood-node-hover circle {
+  transform: scale(1.32);
+  stroke: var(--bg-surface);
+  stroke-width: 2;
+}
+
+.neighbourhood-node-hover .graph-label {
+  font-weight: 650;
+}
+
 /* Portal Footer */
 .portal-footer {
   margin-top: auto;
