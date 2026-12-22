@@ -98,6 +98,12 @@ export class ApiError extends Error {
   }
 }
 
+export function toApiError(exc: unknown): { status: number; message: string } {
+  return exc instanceof ApiError
+    ? { status: exc.status, message: exc.message }
+    : { status: 0, message: String(exc) };
+}
+
 async function request<T>(url: string | URL, init: RequestInit = {}): Promise<T> {
   const response = await fetch(url, init);
   if (!response.ok) {

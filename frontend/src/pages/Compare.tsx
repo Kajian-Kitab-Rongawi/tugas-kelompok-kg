@@ -159,6 +159,7 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
     if (!iriA && !iriB) {
       setDataA(null);
       setDataB(null);
+      setLoading(false);
       return;
     }
     setLoading(true);
@@ -286,9 +287,6 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
             >
               ⇄ Swap A &amp; B
             </button>
-            <a className="entity-banner-btn" href="#/">
-              Back to Directory
-            </a>
           </div>
         </div>
       </div>
@@ -314,7 +312,7 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
         </p>
       )}
 
-      {error !== null && <ErrorState status={error.status} message={error.message} showHomeLink />}
+      {error !== null && <ErrorState status={error.status} message={error.message} />}
 
       {!loading && !error && (!dataA || !dataB) && (
         <p className="status">Select both Entity A and Entity B above to view their overlap.</p>
@@ -322,335 +320,399 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
 
       {!loading && comparison && dataA && dataB && (
         <div className="panel-enter">
-          {comparison.skillGap && (
-            <section className="card" style={{ marginBottom: "1.5rem" }}>
-              <div className="section-bar">
-                <h3 className="card-title" style={{ margin: 0 }}>
-                  Position Skill-Gap Analysis ({comparison.skillGap.employee.label ?? "Employee"} vs{" "}
-                  {comparison.skillGap.position.label ?? "Position"})
-                </h3>
-                <span className="tag tag-accent tabular">
-                  {comparison.skillGap.matched.length}/{comparison.skillGap.matched.length + comparison.skillGap.missing.length} matched ({comparison.skillGap.pct}%)
+          <section className="compare-summary" aria-labelledby="compare-summary-title">
+            <h3 id="compare-summary-title" className="compare-details-title">
+              Comparison summary
+            </h3>
+            <div className="stat-strip stagger-list">
+              <div className="stat-card">
+                <span className="stat-label">Shared Skills</span>
+                <span className="stat-value tabular">{comparison.sharedSkills.length}</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-label">Shared Projects</span>
+                <span className="stat-value tabular">{comparison.sharedProjects.length}</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-label">Shared Employers</span>
+                <span className="stat-value tabular">{comparison.sharedCompanies.length}</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-label">Same Org Unit</span>
+                <span className={`stat-value ${comparison.sameOrg ? "kpi-ok" : ""}`}>
+                  {comparison.sameOrg ? "Yes" : "No"}
                 </span>
               </div>
-              {comparison.skillGap.matched.length + comparison.skillGap.missing.length === 0 ? (
-                <p className="empty">No required skills (hr:requiresSkill) recorded for this position.</p>
-              ) : (
-                <>
-                  <div className="bar-track" style={{ marginBottom: "0.9rem" }} aria-hidden="true">
-                    <div
-                      className="bar-fill bar-fill-company"
-                      style={{ width: `${comparison.skillGap.pct}%` }}
-                    />
-                  </div>
-                  <div className="entity-grid">
-                    <div className="entity-col">
-                      <p className="org-level-label">
-                        Matched required skills ({comparison.skillGap.matched.length})
-                      </p>
-                      {comparison.skillGap.matched.length === 0 ? (
-                        <p className="empty">None matched.</p>
-                      ) : (
-                        <ul className="chips">
-                          {comparison.skillGap.matched.map((s) => (
-                            <li key={s.iri}>
-                              <a href={`#/entity?iri=${encodeURIComponent(s.iri)}`}>
-                                ✓ {displayName(s)}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+            </div>
+          </section>
+
+          <section className="compare-details" aria-labelledby="compare-details-title">
+            <h3 id="compare-details-title" className="compare-details-title">
+              Detailed comparison
+            </h3>
+
+            <section className="compare-topic" aria-labelledby="compare-skills-title">
+              <h4 id="compare-skills-title" className="compare-topic-title">
+                Skills
+              </h4>
+              <div className="compare-topic-grid">
+                <section className="card">
+                  <h5 className="card-title">Shared Skills ({comparison.sharedSkills.length})</h5>
+                  {comparison.sharedSkills.length === 0 ? (
+                    <p className="empty">No overlapping skills recorded.</p>
+                  ) : (
+                    <ul className="chips">
+                      {comparison.sharedSkills.map((skill) => (
+                        <li key={skill.iri}>
+                          <a href={`#/entity?iri=${encodeURIComponent(skill.iri)}`}>
+                            {displayName(skill)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+
+                <section className="card">
+                  <h5 className="card-title">
+                    Unique to {dataA.label ?? "Entity A"} ({comparison.onlySkillsA.length})
+                  </h5>
+                  {comparison.onlySkillsA.length === 0 ? (
+                    <p className="empty">No unique skills.</p>
+                  ) : (
+                    <ul className="chips">
+                      {comparison.onlySkillsA.map((skill) => (
+                        <li key={skill.iri}>
+                          <a href={`#/entity?iri=${encodeURIComponent(skill.iri)}`}>
+                            {displayName(skill)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+
+                <section className="card">
+                  <h5 className="card-title">
+                    Unique to {dataB.label ?? "Entity B"} ({comparison.onlySkillsB.length})
+                  </h5>
+                  {comparison.onlySkillsB.length === 0 ? (
+                    <p className="empty">No unique skills.</p>
+                  ) : (
+                    <ul className="chips">
+                      {comparison.onlySkillsB.map((skill) => (
+                        <li key={skill.iri}>
+                          <a href={`#/entity?iri=${encodeURIComponent(skill.iri)}`}>
+                            {displayName(skill)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+
+                {comparison.skillGap && (
+                  <section className="card compare-skill-gap">
+                    <div className="section-bar">
+                      <h5 className="card-title">
+                        Position Skill-Gap Analysis (
+                        {comparison.skillGap.employee.label ?? "Employee"} vs{" "}
+                        {comparison.skillGap.position.label ?? "Position"})
+                      </h5>
+                      <span className="tag tag-accent tabular">
+                        {comparison.skillGap.matched.length}/
+                        {comparison.skillGap.matched.length + comparison.skillGap.missing.length}{" "}
+                        matched ({comparison.skillGap.pct}%)
+                      </span>
                     </div>
-                    <div className="entity-col">
-                      <p className="org-level-label">
-                        Missing required skills ({comparison.skillGap.missing.length})
+                    {comparison.skillGap.matched.length + comparison.skillGap.missing.length ===
+                    0 ? (
+                      <p className="empty">
+                        No required skills (hr:requiresSkill) recorded for this position.
                       </p>
-                      {comparison.skillGap.missing.length === 0 ? (
-                        <p className="empty">All required skills satisfied.</p>
-                      ) : (
-                        <ul className="chips">
-                          {comparison.skillGap.missing.map((s) => (
-                            <li key={s.iri}>
-                              <a href={`#/entity?iri=${encodeURIComponent(s.iri)}`}>
-                                ✕ {displayName(s)}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
+                    ) : (
+                      <>
+                        <div
+                          className="bar-track"
+                          style={{ marginBottom: "0.9rem" }}
+                          aria-hidden="true"
+                        >
+                          <div
+                            className="bar-fill bar-fill-company"
+                            style={{ width: `${comparison.skillGap.pct}%` }}
+                          />
+                        </div>
+                        <div className="entity-grid">
+                          <div className="entity-col">
+                            <p className="org-level-label">
+                              Matched required skills ({comparison.skillGap.matched.length})
+                            </p>
+                            {comparison.skillGap.matched.length === 0 ? (
+                              <p className="empty">None matched.</p>
+                            ) : (
+                              <ul className="chips">
+                                {comparison.skillGap.matched.map((s) => (
+                                  <li key={s.iri}>
+                                    <a href={`#/entity?iri=${encodeURIComponent(s.iri)}`}>
+                                      ✓ {displayName(s)}
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                          <div className="entity-col">
+                            <p className="org-level-label">
+                              Missing required skills ({comparison.skillGap.missing.length})
+                            </p>
+                            {comparison.skillGap.missing.length === 0 ? (
+                              <p className="empty">All required skills satisfied.</p>
+                            ) : (
+                              <ul className="chips">
+                                {comparison.skillGap.missing.map((s) => (
+                                  <li key={s.iri}>
+                                    <a href={`#/entity?iri=${encodeURIComponent(s.iri)}`}>
+                                      ✕ {displayName(s)}
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </section>
+                )}
+              </div>
             </section>
-          )}
 
-          <div className="stat-strip stagger-list" style={{ marginBottom: "1.5rem" }}>
-            <div className="stat-card">
-              <span className="stat-label">Shared Skills</span>
-              <span className="stat-value tabular">{comparison.sharedSkills.length}</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-label">Shared Projects</span>
-              <span className="stat-value tabular">{comparison.sharedProjects.length}</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-label">Shared Employers</span>
-              <span className="stat-value tabular">{comparison.sharedCompanies.length}</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-label">Same Org Unit</span>
-              <span className={`stat-value ${comparison.sameOrg ? "kpi-ok" : ""}`}>
-                {comparison.sameOrg ? "Yes" : "No"}
-              </span>
-            </div>
-          </div>
-
-          <div className="entity-grid">
-            <div className="entity-col">
-              <section className="card">
-                <h3 className="card-title">Shared Skills ({comparison.sharedSkills.length})</h3>
-                {comparison.sharedSkills.length === 0 ? (
-                  <p className="empty">No overlapping skills recorded.</p>
-                ) : (
-                  <ul className="chips">
-                    {comparison.sharedSkills.map((skill) => (
-                      <li key={skill.iri}>
-                        <a href={`#/entity?iri=${encodeURIComponent(skill.iri)}`}>
-                          {displayName(skill)}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              <section className="card">
-                <h3 className="card-title">
-                  Unique to {dataA.label ?? "Entity A"} ({comparison.onlySkillsA.length})
-                </h3>
-                {comparison.onlySkillsA.length === 0 ? (
-                  <p className="empty">No unique skills.</p>
-                ) : (
-                  <ul className="chips">
-                    {comparison.onlySkillsA.map((skill) => (
-                      <li key={skill.iri}>
-                        <a href={`#/entity?iri=${encodeURIComponent(skill.iri)}`}>
-                          {displayName(skill)}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              <section className="card">
-                <h3 className="card-title">
-                  Unique to {dataB.label ?? "Entity B"} ({comparison.onlySkillsB.length})
-                </h3>
-                {comparison.onlySkillsB.length === 0 ? (
-                  <p className="empty">No unique skills.</p>
-                ) : (
-                  <ul className="chips">
-                    {comparison.onlySkillsB.map((skill) => (
-                      <li key={skill.iri}>
-                        <a href={`#/entity?iri=${encodeURIComponent(skill.iri)}`}>
-                          {displayName(skill)}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </div>
-
-            <div className="entity-col">
-              <section className="card">
-                <h3 className="card-title">Shared Projects ({comparison.sharedProjects.length})</h3>
-                {comparison.sharedProjects.length === 0 ? (
-                  <p className="empty">No shared projects recorded.</p>
-                ) : (
-                  <ul className="project-list">
-                    {comparison.sharedProjects.map((project) => (
-                      <li key={project.iri}>
-                        <a
-                          className="project-card-link"
-                          href={`#/entity?iri=${encodeURIComponent(project.iri)}`}
-                        >
-                          <EntityAvatar label={displayName(project)} type="Project" />
-                          <span className="project-card-name">{displayName(project)}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              <section className="card">
-                <h3 className="card-title">
-                  Shared Employers ({comparison.sharedCompanies.length})
-                </h3>
-                {comparison.sharedCompanies.length === 0 ? (
-                  <p className="empty">No shared employers recorded.</p>
-                ) : (
-                  <ul className="project-list">
-                    {comparison.sharedCompanies.map((company) => (
-                      <li key={company.iri}>
-                        <a
-                          className="project-card-link"
-                          href={`#/entity?iri=${encodeURIComponent(company.iri)}`}
-                        >
-                          <EntityAvatar label={displayName(company)} type="Company" />
-                          <span className="project-card-name">{displayName(company)}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              <section className="card">
-                <h3 className="card-title">Organisational Context</h3>
-                <dl className="reporting-dl">
-                  <div className="reporting-row">
-                    <dt>{dataA.label ?? "Entity A"}</dt>
-                    <dd>
-                      Unit:{" "}
-                      {dataA.belongsTo ? (
-                        <a href={`#/entity?iri=${encodeURIComponent(dataA.belongsTo.iri)}`}>
-                          {displayName(dataA.belongsTo)}
-                        </a>
-                      ) : (
-                        <span className="muted">None</span>
-                      )}
-                      {" · "}
-                      Manager:{" "}
-                      {dataA.manager ? (
-                        <a href={`#/entity?iri=${encodeURIComponent(dataA.manager.iri)}`}>
-                          {displayName(dataA.manager)}
-                        </a>
-                      ) : (
-                        <span className="muted">None</span>
-                      )}
-                    </dd>
-                  </div>
-                  <div className="reporting-row">
-                    <dt>{dataB.label ?? "Entity B"}</dt>
-                    <dd>
-                      Unit:{" "}
-                      {dataB.belongsTo ? (
-                        <a href={`#/entity?iri=${encodeURIComponent(dataB.belongsTo.iri)}`}>
-                          {displayName(dataB.belongsTo)}
-                        </a>
-                      ) : (
-                        <span className="muted">None</span>
-                      )}
-                      {" · "}
-                      Manager:{" "}
-                      {dataB.manager ? (
-                        <a href={`#/entity?iri=${encodeURIComponent(dataB.manager.iri)}`}>
-                          {displayName(dataB.manager)}
-                        </a>
-                      ) : (
-                        <span className="muted">None</span>
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-              </section>
-            </div>
-          </div>
-
-          {dataA.types.includes("Employee") && dataB.types.includes("Employee") && (
-            <div className="entity-grid" style={{ marginTop: "2rem" }}>
-              <div className="entity-col">
+            <section className="compare-topic" aria-labelledby="compare-projects-title">
+              <h4 id="compare-projects-title" className="compare-topic-title">
+                Projects
+              </h4>
+              <div className="compare-topic-grid">
                 <section className="card">
-                  <h3 className="card-title">Reporting Path (CQ3)</h3>
-                  {!reportingPath || reportingPath.rows.length === 0 ? (
-                    <p className="empty">No direct or indirect reporting path recorded between them.</p>
+                  <h5 className="card-title">
+                    Shared Projects ({comparison.sharedProjects.length})
+                  </h5>
+                  {comparison.sharedProjects.length === 0 ? (
+                    <p className="empty">No shared projects recorded.</p>
                   ) : (
-                    <div className="results-table">
-                      <table>
-                        <thead>
-                          <tr>
-                            {reportingPath.columns.map((col) => (
-                              <th key={col} scope="col">
-                                {col}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {reportingPath.rows.map((row, idx) => (
-                            <tr key={idx}>
-                              {row.map((cell, cIdx) => {
-                                if (cell === null) return <td key={cIdx} className="muted">—</td>;
-                                if (isHrIri(cell)) {
-                                  const local = cell.split("#").pop() ?? cell;
-                                  return (
-                                    <td key={cIdx} className="mono">
-                                      <a href={`#/entity?iri=${encodeURIComponent(cell)}`} title={cell}>
-                                        hr:{local}
-                                      </a>
-                                    </td>
-                                  );
-                                }
-                                return <td key={cIdx}>{cell}</td>;
-                              })}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    <ul className="project-list">
+                      {comparison.sharedProjects.map((project) => (
+                        <li key={project.iri}>
+                          <a
+                            className="project-card-link"
+                            href={`#/entity?iri=${encodeURIComponent(project.iri)}`}
+                          >
+                            <EntityAvatar label={displayName(project)} type="Project" />
+                            <span className="project-card-name">{displayName(project)}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </section>
               </div>
+            </section>
 
-              <div className="entity-col">
+            <section className="compare-topic" aria-labelledby="compare-employers-title">
+              <h4 id="compare-employers-title" className="compare-topic-title">
+                Employers
+              </h4>
+              <div className="compare-topic-grid">
                 <section className="card">
-                  <h3 className="card-title">Overlapping Employment (CQ4)</h3>
-                  {!overlapEmp || overlapEmp.rows.length === 0 ? (
-                    <p className="empty">No overlapping employment dates at the same company.</p>
+                  <h5 className="card-title">
+                    Shared Employers ({comparison.sharedCompanies.length})
+                  </h5>
+                  {comparison.sharedCompanies.length === 0 ? (
+                    <p className="empty">No shared employers recorded.</p>
                   ) : (
-                    <div className="results-table">
-                      <table>
-                        <thead>
-                          <tr>
-                            {overlapEmp.columns.map((col) => (
-                              <th key={col} scope="col">
-                                {col}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {overlapEmp.rows.map((row, idx) => (
-                            <tr key={idx}>
-                              {row.map((cell, cIdx) => {
-                                if (cell === null) return <td key={cIdx} className="muted">—</td>;
-                                if (isHrIri(cell)) {
-                                  const local = cell.split("#").pop() ?? cell;
-                                  return (
-                                    <td key={cIdx} className="mono">
-                                      <a href={`#/entity?iri=${encodeURIComponent(cell)}`} title={cell}>
-                                        hr:{local}
-                                      </a>
-                                    </td>
-                                  );
-                                }
-                                return <td key={cIdx}>{cell}</td>;
-                              })}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    <ul className="project-list">
+                      {comparison.sharedCompanies.map((company) => (
+                        <li key={company.iri}>
+                          <a
+                            className="project-card-link"
+                            href={`#/entity?iri=${encodeURIComponent(company.iri)}`}
+                          >
+                            <EntityAvatar label={displayName(company)} type="Company" />
+                            <span className="project-card-name">{displayName(company)}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </section>
               </div>
-            </div>
-          )}
+            </section>
+
+            <section className="compare-topic" aria-labelledby="compare-context-title">
+              <h4 id="compare-context-title" className="compare-topic-title">
+                Organisational Context
+              </h4>
+              <div className="compare-topic-grid">
+                <section className="card">
+                  <h5 className="card-title">Units and Managers</h5>
+                  <dl className="reporting-dl">
+                    <div className="reporting-row">
+                      <dt>{dataA.label ?? "Entity A"}</dt>
+                      <dd>
+                        Unit:{" "}
+                        {dataA.belongsTo ? (
+                          <a href={`#/entity?iri=${encodeURIComponent(dataA.belongsTo.iri)}`}>
+                            {displayName(dataA.belongsTo)}
+                          </a>
+                        ) : (
+                          <span className="muted">None</span>
+                        )}
+                        {" · "}
+                        Manager:{" "}
+                        {dataA.manager ? (
+                          <a href={`#/entity?iri=${encodeURIComponent(dataA.manager.iri)}`}>
+                            {displayName(dataA.manager)}
+                          </a>
+                        ) : (
+                          <span className="muted">None</span>
+                        )}
+                      </dd>
+                    </div>
+                    <div className="reporting-row">
+                      <dt>{dataB.label ?? "Entity B"}</dt>
+                      <dd>
+                        Unit:{" "}
+                        {dataB.belongsTo ? (
+                          <a href={`#/entity?iri=${encodeURIComponent(dataB.belongsTo.iri)}`}>
+                            {displayName(dataB.belongsTo)}
+                          </a>
+                        ) : (
+                          <span className="muted">None</span>
+                        )}
+                        {" · "}
+                        Manager:{" "}
+                        {dataB.manager ? (
+                          <a href={`#/entity?iri=${encodeURIComponent(dataB.manager.iri)}`}>
+                            {displayName(dataB.manager)}
+                          </a>
+                        ) : (
+                          <span className="muted">None</span>
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+              </div>
+            </section>
+
+            {dataA.types.includes("Employee") && dataB.types.includes("Employee") && (
+              <section className="compare-topic" aria-labelledby="compare-reporting-title">
+                <h4 id="compare-reporting-title" className="compare-topic-title">
+                  Reporting &amp; Employment
+                </h4>
+                <div className="compare-topic-grid">
+                  <section className="card">
+                    <h5 className="card-title">Reporting Path (CQ3)</h5>
+                    {!reportingPath || reportingPath.rows.length === 0 ? (
+                      <p className="empty">
+                        No direct or indirect reporting path recorded between them.
+                      </p>
+                    ) : (
+                      <div className="results-table">
+                        <table>
+                          <thead>
+                            <tr>
+                              {reportingPath.columns.map((col) => (
+                                <th key={col} scope="col">
+                                  {col}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {reportingPath.rows.map((row, idx) => (
+                              <tr key={idx}>
+                                {row.map((cell, cIdx) => {
+                                  if (cell === null)
+                                    return (
+                                      <td key={cIdx} className="muted">
+                                        —
+                                      </td>
+                                    );
+                                  if (isHrIri(cell)) {
+                                    const local = cell.split("#").pop() ?? cell;
+                                    return (
+                                      <td key={cIdx} className="mono">
+                                        <a
+                                          href={`#/entity?iri=${encodeURIComponent(cell)}`}
+                                          title={cell}
+                                        >
+                                          hr:{local}
+                                        </a>
+                                      </td>
+                                    );
+                                  }
+                                  return <td key={cIdx}>{cell}</td>;
+                                })}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </section>
+
+                  <section className="card">
+                    <h5 className="card-title">Overlapping Employment (CQ4)</h5>
+                    {!overlapEmp || overlapEmp.rows.length === 0 ? (
+                      <p className="empty">No overlapping employment dates at the same company.</p>
+                    ) : (
+                      <div className="results-table">
+                        <table>
+                          <thead>
+                            <tr>
+                              {overlapEmp.columns.map((col) => (
+                                <th key={col} scope="col">
+                                  {col}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {overlapEmp.rows.map((row, idx) => (
+                              <tr key={idx}>
+                                {row.map((cell, cIdx) => {
+                                  if (cell === null)
+                                    return (
+                                      <td key={cIdx} className="muted">
+                                        —
+                                      </td>
+                                    );
+                                  if (isHrIri(cell)) {
+                                    const local = cell.split("#").pop() ?? cell;
+                                    return (
+                                      <td key={cIdx} className="mono">
+                                        <a
+                                          href={`#/entity?iri=${encodeURIComponent(cell)}`}
+                                          title={cell}
+                                        >
+                                          hr:{local}
+                                        </a>
+                                      </td>
+                                    );
+                                  }
+                                  return <td key={cIdx}>{cell}</td>;
+                                })}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </section>
+                </div>
+              </section>
+            )}
+          </section>
         </div>
       )}
     </article>

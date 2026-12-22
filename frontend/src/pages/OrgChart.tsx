@@ -273,24 +273,24 @@ export function OrgChart() {
 
       {!loading && !error && forest && edges && (
         <div className="panel-enter">
-          <div className="stat-strip stagger-list" style={{ marginBottom: "1.25rem" }}>
-            <div className="stat-card">
-              <span className="stat-label">People in Hierarchy</span>
-              <span className="stat-value tabular">{forest.nodeCount}</span>
+          <dl className="org-metrics-summary">
+            <div className="org-metric">
+              <dt>People in Hierarchy</dt>
+              <dd className="tabular">{forest.nodeCount}</dd>
             </div>
-            <div className="stat-card">
-              <span className="stat-label">Top-Level Managers</span>
-              <span className="stat-value tabular">{forest.roots.length}</span>
+            <div className="org-metric">
+              <dt>Top-Level Managers</dt>
+              <dd className="tabular">{forest.roots.length}</dd>
             </div>
-            <div className="stat-card">
-              <span className="stat-label">Reporting Links</span>
-              <span className="stat-value tabular">{edges.length}</span>
+            <div className="org-metric">
+              <dt>Reporting Links</dt>
+              <dd className="tabular">{edges.length}</dd>
             </div>
-            <div className="stat-card">
-              <span className="stat-label">Max Chain Depth</span>
-              <span className="stat-value tabular">{forest.maxDepth}</span>
+            <div className="org-metric">
+              <dt>Max Chain Depth</dt>
+              <dd className="tabular">{forest.maxDepth}</dd>
             </div>
-          </div>
+          </dl>
 
           <div className="quality-controls">
             <div className="topbar-right">

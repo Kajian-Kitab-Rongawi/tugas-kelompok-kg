@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, displayName, search, type SearchResult } from "../api";
 import { readPinnedEntities, readRecentEntities, type RecentEntity } from "../storage";
 import { ErrorState } from "./ErrorState";
+import { useModalFocus } from "./useModalFocus";
 
 function typeClass(type: string): string {
   return `type-badge type-${type.toLowerCase()}`;
@@ -16,6 +17,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useModalFocus(open, onClose, dialogRef, inputRef);
 
   useEffect(() => {
     if (!open) return;
@@ -85,11 +89,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-      return;
-    }
     if (items.length === 0) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -116,9 +115,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     >
       <div
         className="modal-dialog"
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Quick entity jump"
+        tabIndex={-1}
       >
         <div className="modal-head">
           <label htmlFor="quick-jump-input" className="sr-only">

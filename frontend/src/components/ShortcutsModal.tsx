@@ -1,11 +1,12 @@
-import { useEffect } from "react";
+import { useRef } from "react";
+import { useModalFocus } from "./useModalFocus";
 
 const SHORTCUTS: { keys: string[]; description: string }[] = [
   { keys: ["Ctrl", "K"], description: "Open quick-jump entity palette from any page" },
   { keys: ["/"], description: "Focus the main search input" },
   { keys: ["↑", "↓", "Enter"], description: "Move through search or quick-jump results and open" },
   { keys: ["Ctrl", "Enter"], description: "Execute free-form SPARQL query in Console" },
-  { keys: ["g", "s"], description: "Go to Directory & Search" },
+  { keys: ["g", "s"], description: "Go to Search" },
   { keys: ["g", "o"], description: "Go to Organisation Reporting Explorer" },
   { keys: ["g", "c"], description: "Go to SPARQL Console" },
   { keys: ["g", "q"], description: "Go to Data Quality & SHACL" },
@@ -14,17 +15,8 @@ const SHORTCUTS: { keys: string[]; description: string }[] = [
 ];
 
 export function ShortcutsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(open, onClose, dialogRef);
 
   if (!open) return null;
 
@@ -38,9 +30,11 @@ export function ShortcutsModal({ open, onClose }: { open: boolean; onClose: () =
     >
       <div
         className="modal-dialog shortcuts-dialog"
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Keyboard shortcuts"
+        tabIndex={-1}
       >
         <div className="modal-head">
           <strong className="shortcuts-title">Keyboard Shortcuts</strong>

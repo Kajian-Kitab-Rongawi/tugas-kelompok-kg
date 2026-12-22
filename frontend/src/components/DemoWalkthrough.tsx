@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
+import { useModalFocus } from "./useModalFocus";
 
 type DemoStep = {
   id: string;
@@ -53,18 +54,8 @@ const STEPS: DemoStep[] = [
 
 export function DemoWalkthrough({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [done, setDone] = useState<Set<string>>(() => new Set());
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(open, onClose, dialogRef);
 
   if (!open) return null;
 
@@ -84,9 +75,11 @@ export function DemoWalkthrough({ open, onClose }: { open: boolean; onClose: () 
     >
       <div
         className="modal-dialog demo-dialog"
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Presentation demo walkthrough"
+        tabIndex={-1}
       >
         <div className="modal-head">
           <div>

@@ -32,6 +32,20 @@ function typeClass(type: string): string {
   return `type-badge type-${type.toLowerCase()}`;
 }
 
+function openEntitySection(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (target instanceof HTMLDetailsElement) target.open = true;
+  requestAnimationFrame(() => {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    const focusTarget =
+      target.querySelector<HTMLElement>("summary") ??
+      target.querySelector<HTMLElement>("h3") ??
+      target;
+    focusTarget?.focus({ preventScroll: true });
+  });
+}
+
 function ContextualCqSection({ data }: { data: EntityResponse }) {
   const isPosition = data.types.includes("Position");
   const isCompany = data.types.includes("Company");
@@ -97,15 +111,16 @@ function ContextualCqSection({ data }: { data: EntityResponse }) {
   const rows = result?.rows.slice(0, 25) ?? [];
 
   return (
-    <section className="card" style={{ marginTop: "2rem" }}>
-      <div className="card-head-row">
-        <div className="card-head-title">
+    <details id="entity-cq" className="entity-disclosure card">
+      <summary className="entity-disclosure-summary card-head-row">
+        <span className="card-head-title">
           <TerminalIcon className="card-head-icon" />
-          <h3 className="card-title" style={{ margin: 0 }}>
-            {cqMeta.title}
-          </h3>
-        </div>
-        <div className="topbar-right">
+          <span className="card-title">{cqMeta.title}</span>
+        </span>
+        <span className="entity-disclosure-count">CQ insights</span>
+      </summary>
+      <div className="entity-disclosure-body">
+        <div className="entity-cq-actions">
           {isCompany && (
             <>
               <label htmlFor="cq2-min-years" style={{ margin: 0, fontSize: "0.78rem" }}>
@@ -131,48 +146,47 @@ function ContextualCqSection({ data }: { data: EntityResponse }) {
             Open in Console →
           </a>
         </div>
-      </div>
-
-      {loading ? (
-        <p className="status">Running {cqMeta.name}…</p>
-      ) : rows.length === 0 ? (
-        <p className="empty">{cqMeta.emptyText}</p>
-      ) : (
-        <div className="results-table">
-          <table>
-            <thead>
-              <tr>
-                {result?.columns.map((col) => (
-                  <th key={col} scope="col">
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, idx) => (
-                <tr key={idx}>
-                  {row.map((cell, cIdx) => {
-                    if (cell === null) return <td key={cIdx} className="muted">—</td>;
-                    if (isHrIri(cell)) {
-                      const local = cell.split("#").pop() ?? cell;
-                      return (
-                        <td key={cIdx} className="mono">
-                          <a href={`#/entity?iri=${encodeURIComponent(cell)}`} title={cell}>
-                            hr:{local}
-                          </a>
-                        </td>
-                      );
-                    }
-                    return <td key={cIdx}>{cell}</td>;
-                  })}
+        {loading ? (
+          <p className="status">Running {cqMeta.name}…</p>
+        ) : rows.length === 0 ? (
+          <p className="empty">{cqMeta.emptyText}</p>
+        ) : (
+          <div className="results-table">
+            <table>
+              <thead>
+                <tr>
+                  {result?.columns.map((col) => (
+                    <th key={col} scope="col">
+                      {col}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+              </thead>
+              <tbody>
+                {rows.map((row, idx) => (
+                  <tr key={idx}>
+                    {row.map((cell, cIdx) => {
+                      if (cell === null) return <td key={cIdx} className="muted">—</td>;
+                      if (isHrIri(cell)) {
+                        const local = cell.split("#").pop() ?? cell;
+                        return (
+                          <td key={cIdx} className="mono">
+                            <a href={`#/entity?iri=${encodeURIComponent(cell)}`} title={cell}>
+                              hr:{local}
+                            </a>
+                          </td>
+                        );
+                      }
+                      return <td key={cIdx}>{cell}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -249,15 +263,11 @@ export function Entity({ iri }: { iri: string }) {
           : undefined;
     return (
       <article>
-        <p className="entity-breadcrumb">
-          <a href="#/">← Back to Directory &amp; Search</a>
-        </p>
         <ErrorState
           status={error.status}
           title={heading}
           message={error.message}
           onRetry={error.status !== 400 && error.status !== 404 ? () => setReloadTick((n) => n + 1) : undefined}
-          showHomeLink
         />
       </article>
     );
@@ -266,9 +276,6 @@ export function Entity({ iri }: { iri: string }) {
   if (data === null) {
     return (
       <article>
-        <p className="entity-breadcrumb">
-          <a href="#/">← Back to Search</a>
-        </p>
         <p className="status" role="status">
           Loading entity…
         </p>
@@ -284,21 +291,17 @@ export function Entity({ iri }: { iri: string }) {
   ];
 
   const facets = [
-    { label: "Org unit", present: data.belongsTo !== null },
-    { label: "Career", present: data.employments.length > 0 },
-    { label: "Skills", present: data.skills.length > 0 },
-    { label: "Reporting", present: data.manager !== null || data.reports.length > 0 },
-    { label: "Projects", present: data.projects.length > 0 },
-    { label: "Wikidata", present: data.wikidataId !== null },
+    { label: "Org unit", present: data.belongsTo !== null, target: "entity-organization" },
+    { label: "Career", present: data.employments.length > 0, target: "entity-career" },
+    { label: "Skills", present: data.skills.length > 0, target: "entity-skills" },
+    { label: "Reporting", present: data.manager !== null || data.reports.length > 0, target: "entity-organization" },
+    { label: "Projects", present: data.projects.length > 0, target: "entity-projects" },
+    { label: "Wikidata", present: data.wikidataId !== null, target: "entity-wikidata" },
   ];
   const populatedCount = facets.filter((f) => f.present).length;
 
   return (
     <article>
-      <p className="entity-breadcrumb">
-        <a href="#/">← Back to Directory &amp; Search</a>
-      </p>
-
       <header className="section-banner entity-banner">
         <div className="entity-banner-left">
           <div className="entity-hero-id">
@@ -329,6 +332,7 @@ export function Entity({ iri }: { iri: string }) {
           <div className="entity-hero-actions">
             {data.wikidataId !== null && (
               <a
+                id="entity-wikidata"
                 className="entity-banner-btn"
                 href={`https://www.wikidata.org/wiki/${data.wikidataId}`}
                 target="_blank"
@@ -379,15 +383,47 @@ export function Entity({ iri }: { iri: string }) {
               </span>
             </div>
             <div className="entity-facet-bars" aria-label={`${populatedCount} of ${facets.length} profile facets populated`}>
-              {facets.map((facet) => (
-                <div
-                  key={facet.label}
-                  className={`entity-facet-cell${facet.present ? " entity-facet-cell-on" : ""}`}
-                  title={`${facet.label}: ${facet.present ? "recorded" : "not recorded"}`}
-                >
-                  <span>{facet.label}</span>
-                </div>
-              ))}
+              {facets.map((facet) => {
+                const className = `entity-facet-cell${facet.present ? " entity-facet-cell-on" : ""}`;
+                const title = `${facet.label}: ${facet.present ? "recorded" : "not recorded"}`;
+                if (facet.target === "entity-wikidata") {
+                  if (!data.wikidataId) {
+                    return (
+                      <span key={facet.label} className={className} title={title}>
+                        {facet.label}
+                      </span>
+                    );
+                  }
+                  return (
+                    <a
+                      key={facet.label}
+                      className={className}
+                      href={`https://www.wikidata.org/wiki/${data.wikidataId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={title}
+                      aria-label={`Open Wikidata ${data.wikidataId}`}
+                    >
+                      <span>{facet.label}</span>
+                    </a>
+                  );
+                }
+                return (
+                  <a
+                    key={facet.label}
+                    className={className}
+                    href={`#${facet.target}`}
+                    title={title}
+                    aria-label={`Open ${facet.label} section`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      openEntitySection(facet.target);
+                    }}
+                  >
+                    <span>{facet.label}</span>
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -395,11 +431,11 @@ export function Entity({ iri }: { iri: string }) {
 
       <div className="entity-grid">
         <div className="entity-col">
-          <section className="card">
+          <section id="entity-career" className="card">
             <div className="card-head-row">
               <div className="card-head-title">
                 <BriefcaseIcon className="card-head-icon" />
-                <h3 className="card-title" style={{ margin: 0 }}>
+                <h3 className="card-title" style={{ margin: 0 }} tabIndex={-1}>
                   Career
                 </h3>
               </div>
@@ -408,11 +444,11 @@ export function Entity({ iri }: { iri: string }) {
             <Timeline employments={data.employments} />
           </section>
 
-          <section className="card">
+          <section id="entity-skills" className="card">
             <div className="card-head-row">
               <div className="card-head-title">
                 <TagIcon className="card-head-icon" />
-                <h3 className="card-title" style={{ margin: 0 }}>
+                <h3 className="card-title" style={{ margin: 0 }} tabIndex={-1}>
                   Skills
                 </h3>
               </div>
@@ -440,193 +476,195 @@ export function Entity({ iri }: { iri: string }) {
             )}
           </section>
 
-          <section className="card">
-            <div className="card-head-row">
-              <div className="card-head-title">
+          <details id="entity-projects" className="entity-disclosure card">
+            <summary className="entity-disclosure-summary card-head-row">
+              <span className="card-head-title">
                 <FolderIcon className="card-head-icon" />
-                <h3 className="card-title" style={{ margin: 0 }}>
-                  Projects
-                </h3>
-              </div>
+                <span className="card-title">Projects</span>
+              </span>
               <span className="count-pill">{data.projects.length}</span>
+            </summary>
+            <div className="entity-disclosure-body">
+              {data.projects.length === 0 ? (
+                <div className="empty-well">
+                  <FolderIcon width={18} height={18} className="empty-well-icon" />
+                  <p className="empty">No project collaboration recorded.</p>
+                </div>
+              ) : (
+                <ul className="project-list">
+                  {data.projects.map((project) => (
+                    <li key={project.iri}>
+                      <a
+                        className="project-card-link"
+                        href={`#/entity?iri=${encodeURIComponent(project.iri)}`}
+                      >
+                        <EntityAvatar label={displayName(project)} type="Project" />
+                        <div className="project-card-body">
+                          <span className="project-card-name">{displayName(project)}</span>
+                          <span className="muted" style={{ fontSize: "0.76rem" }}>
+                            {project.isLead ? "Project lead" : "Collaborator"}
+                          </span>
+                        </div>
+                        {project.isLead && <span className="tag tag-accent">Lead</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            {data.projects.length === 0 ? (
-              <div className="empty-well">
-                <FolderIcon width={18} height={18} className="empty-well-icon" />
-                <p className="empty">No project collaboration recorded.</p>
-              </div>
-            ) : (
-              <ul className="project-list">
-                {data.projects.map((project) => (
-                  <li key={project.iri}>
-                    <a
-                      className="project-card-link"
-                      href={`#/entity?iri=${encodeURIComponent(project.iri)}`}
-                    >
-                      <EntityAvatar label={displayName(project)} type="Project" />
-                      <div className="project-card-body">
-                        <span className="project-card-name">{displayName(project)}</span>
-                        <span className="muted" style={{ fontSize: "0.76rem" }}>
-                          {project.isLead ? "Project lead" : "Collaborator"}
-                        </span>
-                      </div>
-                      {project.isLead && <span className="tag tag-accent">Lead</span>}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          </details>
         </div>
 
         <div className="entity-col">
-          <section className="card">
-            <div className="card-head-row">
-              <div className="card-head-title">
+          <details id="entity-organization" className="entity-disclosure card">
+            <summary className="entity-disclosure-summary card-head-row">
+              <span className="card-head-title">
                 <LayersIcon className="card-head-icon" />
-                <h3 className="card-title" style={{ margin: 0 }}>
-                  Organisational unit
-                </h3>
-              </div>
-            </div>
-            {data.belongsTo === null ? (
-              <div className="empty-well">
-                <LayersIcon width={18} height={18} className="empty-well-icon" />
-                <p className="empty">No organisational unit recorded.</p>
-              </div>
-            ) : (
-              <a
-                className="unit-feature-card"
-                href={`#/entity?iri=${encodeURIComponent(data.belongsTo.iri)}`}
-              >
-                <EntityAvatar label={displayName(data.belongsTo)} type="OrgUnit" />
-                <div className="unit-feature-body">
-                  <span className="unit-feature-name">{displayName(data.belongsTo)}</span>
-                  <span className="mono muted" style={{ fontSize: "0.74rem" }}>
-                    hr:{data.belongsTo.iri.split("#").pop() ?? data.belongsTo.iri}
-                  </span>
-                </div>
-                <span className="cq-shortcut-arrow" aria-hidden="true">
-                  →
-                </span>
-              </a>
-            )}
-          </section>
-
-          <section className="card">
-            <div className="card-head-row">
-              <div className="card-head-title">
-                <UsersIcon className="card-head-icon" />
-                <h3 className="card-title" style={{ margin: 0 }}>
-                  Reporting Hierarchy
-                </h3>
-              </div>
-              <span className="count-pill">{data.reports.length} reports</span>
-            </div>
-            <div className="org-tree">
-              {/* Manager level */}
-              <div className="org-level">
-                <span className="org-level-label">Direct manager</span>
-                {data.manager === null ? (
+                <span className="card-title">Organization</span>
+              </span>
+              <span className="entity-disclosure-count">Unit + reporting</span>
+            </summary>
+            <div className="entity-disclosure-body">
+              <section className="entity-subsection">
+                <h4 className="entity-subsection-title">Organisational unit</h4>
+                {data.belongsTo === null ? (
                   <div className="empty-well">
-                    <UsersIcon width={16} height={16} className="empty-well-icon" />
-                    <p className="empty">No manager recorded.</p>
+                    <LayersIcon width={18} height={18} className="empty-well-icon" />
+                    <p className="empty">No organisational unit recorded.</p>
                   </div>
                 ) : (
                   <a
-                    className="org-node"
-                    href={`#/entity?iri=${encodeURIComponent(data.manager.iri)}`}
+                    className="unit-feature-card"
+                    href={`#/entity?iri=${encodeURIComponent(data.belongsTo.iri)}`}
                   >
-                    <EntityAvatar label={displayName(data.manager)} type="Employee" />
-                    <span className="org-node-name">{displayName(data.manager)}</span>
-                    <span className="tag">Manager</span>
+                    <EntityAvatar label={displayName(data.belongsTo)} type="OrgUnit" />
+                    <div className="unit-feature-body">
+                      <span className="unit-feature-name">{displayName(data.belongsTo)}</span>
+                      <span className="mono muted" style={{ fontSize: "0.74rem" }}>
+                        hr:{data.belongsTo.iri.split("#").pop() ?? data.belongsTo.iri}
+                      </span>
+                    </div>
+                    <span className="cq-shortcut-arrow" aria-hidden="true">
+                      →
+                    </span>
                   </a>
                 )}
-              </div>
+              </section>
 
-              {(data.manager !== null || data.reports.length > 0) && (
-                <div className="org-connector-arrow" aria-hidden="true">
-                  <span className="org-connector-stem" />
-                  <span className="org-connector-tip" />
-                </div>
-              )}
-
-              {/* Focused entity node */}
-              {(data.manager !== null || data.reports.length > 0) && (
-                <div className="org-node org-node-current">
-                  <EntityAvatar
-                    label={data.label ?? data.iri}
-                    type={data.types[0] ?? "Employee"}
-                  />
-                  <span className="org-node-name">{data.label ?? data.iri}</span>
-                  <span className="tag tag-accent">Current</span>
-                </div>
-              )}
-
-              {data.reports.length > 0 && (
-                <div className="org-connector-arrow" aria-hidden="true">
-                  <span className="org-connector-stem" />
-                  <span className="org-connector-tip" />
-                </div>
-              )}
-
-              {/* Direct reports level */}
-              <div className="org-level">
-                <span className="org-level-label">
-                  Direct reports {data.reports.length > 0 ? `(${data.reports.length})` : ""}
-                </span>
-                {data.reports.length === 0 ? (
-                  <div className="empty-well">
-                    <UsersIcon width={16} height={16} className="empty-well-icon" />
-                    <p className="empty">No direct reports recorded.</p>
+              <section className="entity-subsection">
+                <div className="card-head-row">
+                  <div className="card-head-title">
+                    <UsersIcon className="card-head-icon" />
+                    <h4 className="card-title" style={{ margin: 0 }}>Reporting Hierarchy</h4>
                   </div>
-                ) : (
-                  <ul className="org-reports-grid">
-                    {data.reports.map((person) => (
-                      <li key={person.iri}>
-                        <a
-                          className="org-node"
-                          href={`#/entity?iri=${encodeURIComponent(person.iri)}`}
-                        >
-                          <EntityAvatar label={displayName(person)} type="Employee" />
-                          <span className="org-node-name">{displayName(person)}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+                  <span className="count-pill">{data.reports.length} reports</span>
+                </div>
+                <div className="org-tree">
+                  {/* Manager level */}
+                  <div className="org-level">
+                    <span className="org-level-label">Direct manager</span>
+                    {data.manager === null ? (
+                      <div className="empty-well">
+                        <UsersIcon width={16} height={16} className="empty-well-icon" />
+                        <p className="empty">No manager recorded.</p>
+                      </div>
+                    ) : (
+                      <a
+                        className="org-node"
+                        href={`#/entity?iri=${encodeURIComponent(data.manager.iri)}`}
+                      >
+                        <EntityAvatar label={displayName(data.manager)} type="Employee" />
+                        <span className="org-node-name">{displayName(data.manager)}</span>
+                        <span className="tag">Manager</span>
+                      </a>
+                    )}
+                  </div>
 
-              {/* Full upward chain */}
-              <div className="org-chain-box">
-                <span className="org-level-label">Reporting chain</span>
-                <p className="org-chain-text">
-                  {data.reportingChain.length === 0 ? (
-                    <span className="empty">None recorded.</span>
-                  ) : (
-                    data.reportingChain.map((person, index) => (
-                      <span key={person.iri}>
-                        {index > 0 && <span className="chain-sep">→</span>}
-                        <Link {...person} />
-                      </span>
-                    ))
+                  {(data.manager !== null || data.reports.length > 0) && (
+                    <div className="org-connector-arrow" aria-hidden="true">
+                      <span className="org-connector-stem" />
+                      <span className="org-connector-tip" />
+                    </div>
                   )}
-                </p>
-              </div>
-            </div>
-          </section>
 
-          <section className="card">
-            <div className="card-head-row">
-              <div className="card-head-title">
-                <NetworkIcon className="card-head-icon" />
-                <h3 className="card-title" style={{ margin: 0 }}>
-                  Neighbourhood
-                </h3>
-              </div>
+                  {/* Focused entity node */}
+                  {(data.manager !== null || data.reports.length > 0) && (
+                    <div className="org-node org-node-current">
+                      <EntityAvatar
+                        label={data.label ?? data.iri}
+                        type={data.types[0] ?? "Employee"}
+                      />
+                      <span className="org-node-name">{data.label ?? data.iri}</span>
+                      <span className="tag tag-accent">Current</span>
+                    </div>
+                  )}
+
+                  {data.reports.length > 0 && (
+                    <div className="org-connector-arrow" aria-hidden="true">
+                      <span className="org-connector-stem" />
+                      <span className="org-connector-tip" />
+                    </div>
+                  )}
+
+                  {/* Direct reports level */}
+                  <div className="org-level">
+                    <span className="org-level-label">
+                      Direct reports {data.reports.length > 0 ? `(${data.reports.length})` : ""}
+                    </span>
+                    {data.reports.length === 0 ? (
+                      <div className="empty-well">
+                        <UsersIcon width={16} height={16} className="empty-well-icon" />
+                        <p className="empty">No direct reports recorded.</p>
+                      </div>
+                    ) : (
+                      <ul className="org-reports-grid">
+                        {data.reports.map((person) => (
+                          <li key={person.iri}>
+                            <a
+                              className="org-node"
+                              href={`#/entity?iri=${encodeURIComponent(person.iri)}`}
+                            >
+                              <EntityAvatar label={displayName(person)} type="Employee" />
+                              <span className="org-node-name">{displayName(person)}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {/* Full upward chain */}
+                  <div className="org-chain-box">
+                    <span className="org-level-label">Reporting chain</span>
+                    <p className="org-chain-text">
+                      {data.reportingChain.length === 0 ? (
+                        <span className="empty">None recorded.</span>
+                      ) : (
+                        data.reportingChain.map((person, index) => (
+                          <span key={person.iri}>
+                            {index > 0 && <span className="chain-sep">→</span>}
+                            <Link {...person} />
+                          </span>
+                        ))
+                      )}
+                    </p>
+                  </div>
+                </div>
+              </section>
             </div>
-            <Neighbourhood iri={data.iri} />
-          </section>
+          </details>
+
+          <details id="entity-neighbourhood" className="entity-disclosure card">
+            <summary className="entity-disclosure-summary card-head-row">
+              <span className="card-head-title">
+                <NetworkIcon className="card-head-icon" />
+                <span className="card-title">Neighbourhood</span>
+              </span>
+            </summary>
+            <div className="entity-disclosure-body">
+              <Neighbourhood iri={data.iri} />
+            </div>
+          </details>
         </div>
       </div>
 

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   adHocQuery,
-  ApiError,
   displayName,
   isHrIri,
   queries,
   savedQuery,
   search,
+  toApiError,
   type ParamInfo,
   type QueryInfo,
   type QueryResult,
@@ -100,12 +100,6 @@ function inputType(param: ParamInfo): string {
   if (param.type === "int") return "number";
   if (param.type === "date") return "date";
   return "text";
-}
-
-function toApiError(exc: unknown): { status: number; message: string } {
-  return exc instanceof ApiError
-    ? { status: exc.status, message: exc.message }
-    : { status: 0, message: String(exc) };
 }
 
 function escapeCsv(value: string | null): string {
@@ -689,7 +683,7 @@ export function Console({
           aria-selected={mode === "saved"}
           onClick={() => setMode("saved")}
         >
-          Saved queries (CQ1–CQ5)
+          Saved queries
         </button>
         <button
           type="button"
@@ -703,30 +697,16 @@ export function Console({
       </div>
 
       {mode === "saved" ? (
-        <section key="mode-saved" className="card panel-enter">
-          <h3 className="card-title">Saved competency queries</h3>
-          <div className="cq-picker-grid stagger-list" role="group" aria-label="Select a saved competency query">
-            {options.map((query) => (
-              <button
-                key={query.name}
-                type="button"
-                className={`cq-picker-card${query.name === selected ? " cq-picker-card-active" : ""}`}
-                onClick={() => choose(query.name)}
-              >
-                <span className="cq-picker-title">{query.label}</span>
-                <span className="cq-picker-meta">
-                  {query.params.length === 0
-                    ? "No parameters"
-                    : `${query.params.length} parameter${query.params.length === 1 ? "" : "s"}`}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <label htmlFor="cq" style={{ marginTop: "0.9rem" }}>
-            Selected query
+        <section key="mode-saved" className="card panel-enter console-query-panel">
+          <label htmlFor="cq" className="console-query-label">
+            Saved query
           </label>
-          <select id="cq" value={selected} onChange={(event) => choose(event.target.value)}>
+          <select
+            id="cq"
+            className="console-query-select"
+            value={selected}
+            onChange={(event) => choose(event.target.value)}
+          >
             {options.map((query) => (
               <option key={query.name} value={query.name}>
                 {query.label}
@@ -778,21 +758,8 @@ export function Console({
           </div>
         </section>
       ) : (
-        <section key="mode-adhoc" className="card panel-enter">
+        <section key="mode-adhoc" className="card panel-enter console-query-panel">
           <h3 className="card-title">Free-form SPARQL</h3>
-          <div className="quick-chips" style={{ marginBottom: "0.75rem" }}>
-            <span>Snippets:</span>
-            {SNIPPETS.map((snippet) => (
-              <button
-                key={snippet.label}
-                type="button"
-                className="chip-btn"
-                onClick={() => setSparql(snippet.query)}
-              >
-                {snippet.label}
-              </button>
-            ))}
-          </div>
           <label htmlFor="sparql" className="sr-only">
             SPARQL query
           </label>
@@ -818,14 +785,6 @@ export function Console({
                 <span className="mono muted tabular" style={{ fontSize: "0.75rem" }}>
                   {sparql.split("\n").length} lines · {sparql.length} chars
                 </span>
-                <button
-                  type="button"
-                  className="btn-sm"
-                  onClick={() => setSparql(PREFIXES)}
-                  title="Reset editor to default prefixes"
-                >
-                  Reset
-                </button>
               </div>
             </div>
 
@@ -855,76 +814,106 @@ export function Console({
                 }}
               />
             </div>
-
-            <div className="sparql-editor-foot">
-              <span className="muted" style={{ fontSize: "0.75rem" }}>
-                Prefixes:
-              </span>
-              {PREFIX_DEFS.map((item) => {
-                const present = new RegExp(`PREFIX\\s+${item.prefix}`, "i").test(sparql);
-                return (
-                  <button
-                    key={item.prefix}
-                    type="button"
-                    className={`prefix-chip mono${present ? " prefix-chip-on" : ""}`}
-                    disabled={present}
-                    onClick={() => insertPrefix(item.line)}
-                    title={present ? `${item.prefix} declared` : `Insert ${item.line}`}
-                  >
-                    {present ? `✓ ${item.prefix}` : `+ ${item.prefix}`}
-                  </button>
-                );
-              })}
-            </div>
           </div>
           <div className="action-row">
             <button type="button" className="btn-primary" onClick={runAdHoc} disabled={loading}>
               {loading ? "Running…" : "Run query"}
             </button>
-            <button
-              type="button"
-              className={`btn-sm${copied ? " btn-copied" : ""}`}
-              onClick={copySparql}
-            >
-              {copied ? "Copied" : "Copy query"}
-            </button>
-            <button
-              type="button"
-              className="btn-sm"
-              onClick={shareSparqlLink}
-              title="Copy a link that opens this query in Console"
-            >
-              Share link
-            </button>
             <span className="shortcut-hint">Press Ctrl+Enter to run</span>
           </div>
 
-          {history.length > 0 && (
-            <div style={{ marginTop: "1rem", paddingTop: "0.85rem", borderTop: "1px solid var(--border-subtle)" }}>
-              <div className="section-bar" style={{ marginBottom: "0.35rem" }}>
-                <span className="card-title" style={{ margin: 0 }}>
-                  Recent queries
-                </span>
-                <button type="button" className="btn-sm" onClick={handleClearHistory}>
-                  Clear
+          <details className="console-tools">
+            <summary>
+              Editor tools, sharing &amp; history
+              {history.length > 0 ? ` (${history.length})` : ""}
+            </summary>
+            <div className="console-tools-body">
+              <div>
+                <p className="console-tool-label">Query snippets</p>
+                <div className="quick-chips">
+                  {SNIPPETS.map((snippet) => (
+                    <button
+                      key={snippet.label}
+                      type="button"
+                      className="chip-btn"
+                      onClick={() => setSparql(snippet.query)}
+                    >
+                      {snippet.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="console-tool-actions">
+                <button
+                  type="button"
+                  className="btn-sm"
+                  onClick={() => setSparql(PREFIXES)}
+                  title="Reset editor to default prefixes"
+                >
+                  Reset prefixes
+                </button>
+                <button
+                  type="button"
+                  className={`btn-sm${copied ? " btn-copied" : ""}`}
+                  onClick={copySparql}
+                >
+                  {copied ? "Copied" : "Copy query"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-sm"
+                  onClick={shareSparqlLink}
+                  title="Copy a link that opens this query in Console"
+                >
+                  Share link
                 </button>
               </div>
-              <ul className="history-list">
-                {history.map((item, idx) => (
-                  <li key={idx}>
-                    <button
-                      type="button"
-                      className="history-item"
-                      onClick={() => setSparql(item)}
-                      title={item}
-                    >
-                      {item.replace(/\s+/g, " ")}
+              <div>
+                <p className="console-tool-label">Prefixes</p>
+                <div className="quick-chips">
+                  {PREFIX_DEFS.map((item) => {
+                    const present = new RegExp(`PREFIX\\s+${item.prefix}`, "i").test(sparql);
+                    return (
+                      <button
+                        key={item.prefix}
+                        type="button"
+                        className={`prefix-chip mono${present ? " prefix-chip-on" : ""}`}
+                        disabled={present}
+                        onClick={() => insertPrefix(item.line)}
+                        title={present ? `${item.prefix} declared` : `Insert ${item.line}`}
+                      >
+                        {present ? `✓ ${item.prefix}` : `+ ${item.prefix}`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              {history.length > 0 && (
+                <div>
+                  <div className="section-bar" style={{ marginBottom: "0.35rem" }}>
+                    <span className="console-tool-label">Recent queries</span>
+                    <button type="button" className="btn-sm" onClick={handleClearHistory}>
+                      Clear
                     </button>
-                  </li>
-                ))}
-              </ul>
+                  </div>
+                  <ul className="history-list">
+                    {history.map((item, idx) => (
+                      <li key={idx}>
+                        <button
+                          type="button"
+                          className="history-item"
+                          onClick={() => setSparql(item)}
+                          title={item}
+                        >
+                          {item.replace(/\s+/g, " ")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
-          )}
+          </details>
         </section>
       )}
 
@@ -941,7 +930,7 @@ export function Console({
       )}
 
       {result !== null && (
-        <section className="card result-card-panel panel-enter">
+        <section className="card result-card-panel panel-enter console-results">
           <div className="result-header">
             <h3 className="card-title" style={{ margin: 0 }}>
               Result

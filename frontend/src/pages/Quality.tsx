@@ -168,34 +168,6 @@ export function Quality() {
           <span>Include demo violations</span>
         </label>
 
-        {report !== null && report.results.length > 0 && (
-          <div className="topbar-right">
-            <label htmlFor="quality-filter" style={{ margin: 0, fontWeight: 500, fontSize: "0.8rem" }}>
-              Filter
-            </label>
-            <input
-              id="quality-filter"
-              type="search"
-              className="quality-filter-input"
-              value={textFilter}
-              onChange={(event) => setTextFilter(event.target.value)}
-              placeholder="Shape, node, message…"
-            />
-            <div className="filter-bar" style={{ margin: 0 }} role="group" aria-label="Filter by severity">
-              {(["All", "Violation", "Warning"] as SeverityFilter[]).map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  className="filter-pill"
-                  aria-pressed={severityFilter === level}
-                  onClick={() => setSeverityFilter(level)}
-                >
-                  {level}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {loading && (
@@ -299,15 +271,11 @@ export function Quality() {
           </div>
 
           {shapeBreakdown.length > 0 && (
-            <section className="card" style={{ marginBottom: "1.15rem" }}>
-              <div className="section-bar">
-                <h3 className="card-title" style={{ margin: 0 }}>
-                  Findings by SHACL Shape
-                </h3>
-                <span className="muted" style={{ fontSize: "0.78rem" }}>
-                  Click a shape to filter the table
-                </span>
-              </div>
+            <details className="card quality-shape-disclosure">
+              <summary className="quality-shape-summary">
+                <span className="card-title">Findings by SHACL Shape</span>
+                <span className="muted">Click a shape to filter findings</span>
+              </summary>
               <ul className="bar-chart">
                 {shapeBreakdown.map((item) => {
                   const pct = Math.max(8, Math.round((item.count / maxShapeCount) * 100));
@@ -335,11 +303,39 @@ export function Quality() {
                   );
                 })}
               </ul>
-            </section>
+            </details>
           )}
 
           <section className="card">
-            <h3 className="card-title">Validation results</h3>
+            <div className="quality-results-header">
+              <h3 className="card-title">Validation results</h3>
+              {report.results.length > 0 && (
+                <div className="quality-results-filters">
+                  <label htmlFor="quality-filter">Filter findings</label>
+                  <input
+                    id="quality-filter"
+                    type="search"
+                    className="quality-filter-input"
+                    value={textFilter}
+                    onChange={(event) => setTextFilter(event.target.value)}
+                    placeholder="Shape, node, message…"
+                  />
+                  <div className="filter-bar" role="group" aria-label="Filter by severity">
+                    {(["All", "Violation", "Warning"] as SeverityFilter[]).map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        className="filter-pill"
+                        aria-pressed={severityFilter === level}
+                        onClick={() => setSeverityFilter(level)}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             {report.results.length === 0 ? (
               <div className="clean-state-box">
                 <ShieldIcon width={28} height={28} className="clean-state-icon" />

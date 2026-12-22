@@ -185,7 +185,7 @@ export function ErrorState({
             )}
             {showHomeLink && (
               <a className="btn btn-sm" href="#/">
-                Back to Directory &amp; Search
+                Back to Search
               </a>
             )}
           </div>
