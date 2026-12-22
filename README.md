@@ -23,9 +23,9 @@ All six modules are implemented and all six module specs are approved. The capab
 
 The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with a focused Search landing page, separate Directory and Graph overview pages, an interactive org-chart explorer, entity profiles, side-by-side comparisons, a read-only SPARQL console with the six saved queries, and a data-quality page.
 
-## Quick start
+## Get started
 
-Everything below runs offline against the committed fixtures. Only the fetch step, `pnpm install`, and the Oxigraph smoke tests need network or Docker. The web app also requires Node 22.12+ and `pnpm` (10+). The environment is managed with [uv](docs/packaging.md); without it, `pip install -r requirements.txt` still works.
+Everything below runs offline against the committed fixtures. Environment setup (`uv sync`, `pnpm install`), the fetch step, and the Oxigraph smoke tests are the only steps that can need network or Docker. Python 3.11+ is required; the web app also needs Node 22.12+ and `pnpm` (10+). The environment is managed with [uv](docs/packaging.md); without it, `pip install -r requirements.txt` still works.
 
 ```sh
 # 1. Environment (uv; see docs/packaging.md)
@@ -96,6 +96,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [SHACL validation spec](specs/SPEC-shacl-validation.md) | Approved data-quality shapes and validation report |
 | [Web-app spec](specs/SPEC-web-app.md) | Approved browser UI and FastAPI backend specification |
 | [Focused search home spec](specs/SPEC-search-home-focus.md) | Approved focused-home information architecture and CQ suggestion flow |
+| [Non-landing UI hierarchy spec](specs/SPEC-non-landing-ui-hierarchy.md) | Approved presentation-hierarchy delta for the seven non-landing destinations |
 | [Enrichment spec](specs/SPEC-enrichment.md) | Approved Skill-to-Wikidata linking |
 | [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |
@@ -108,6 +109,9 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
 | [Task backlog](docs/backlog.md) | Open decisions, deferred tasks, and their triggers |
 | [Spec decisions intent](docs/intent/spec-decisions.md) | Confirmed 2026-12-15 decisions for specs and deferred improvements |
+| [Wikidata revision handoff](docs/data-pipeline-wikidata-revision.md) | Historical 2026-12-07 record of the Kaggle-to-Wikidata source revision |
+| [Data-pipeline plan and governance update](docs/data-pipeline-plan-approval.md) | Historical 2026-12-07 plan and governance record |
+| [Wikidata mapping input summary](docs/wikidata-mapping-input-summary.md) | Historical 2026-12-07 pre-revision model inventory |
 | [Completed ontology plan](docs/archive/tasks/plan-ontology.md) | Archived ontology implementation notes |
 | [Completed data-pipeline plan](docs/archive/tasks/plan-data-pipeline.md) | Archived data-pipeline implementation notes |
 | [Completed pnpm workspace plan](docs/archive/tasks/plan-pnpm-workspace.md) | Archived pnpm workspace implementation notes |
@@ -117,4 +121,4 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 
 The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/).
 
-Generative AI assisted in drafting the quick-start commands and this revision of the README.
+Generative AI assisted in drafting the startup commands and this revision of the README.

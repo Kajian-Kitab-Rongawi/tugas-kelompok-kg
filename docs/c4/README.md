@@ -17,7 +17,7 @@ graph LR
     style 1 fill:#08427b,stroke:#052e56,color:#ffffff
     2["<div style='font-weight: bold'>HR Data Steward</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Checks the graph for<br />data-quality problems and<br />decides how to resolve them.</div>"]
     style 2 fill:#08427b,stroke:#052e56,color:#ffffff
-    3["<div style='font-weight: bold'>Developer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Builds and runs the pipeline,<br />the query library, and the<br />validation module.</div>"]
+    3["<div style='font-weight: bold'>Developer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Builds and runs the pipeline,<br />the query library, the<br />validation module, and the<br />web app.</div>"]
     style 3 fill:#08427b,stroke:#052e56,color:#ffffff
     4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment<br />uses a committed offline<br />cache refreshed on demand.</div>"]
     style 4 fill:#8c8c8c,stroke:#626262,color:#ffffff
@@ -47,7 +47,7 @@ graph LR
     style 1 fill:#08427b,stroke:#052e56,color:#ffffff
     2["<div style='font-weight: bold'>HR Data Steward</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Checks the graph for<br />data-quality problems and<br />decides how to resolve them.</div>"]
     style 2 fill:#08427b,stroke:#052e56,color:#ffffff
-    3["<div style='font-weight: bold'>Developer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Builds and runs the pipeline,<br />the query library, and the<br />validation module.</div>"]
+    3["<div style='font-weight: bold'>Developer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Builds and runs the pipeline,<br />the query library, the<br />validation module, and the<br />web app.</div>"]
     style 3 fill:#08427b,stroke:#052e56,color:#ffffff
     4["<div style='font-weight: bold'>Wikidata</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Open public knowledge graph,<br />CC0 1.0. The employment<br />snapshot is queried on demand<br />through the Wikidata Query<br />Service; Skill enrichment<br />uses a committed offline<br />cache refreshed on demand.</div>"]
     style 4 fill:#8c8c8c,stroke:#626262,color:#ffffff
@@ -61,7 +61,7 @@ graph LR
       style 29 fill:#438dd5,stroke:#2e6295,color:#ffffff
       37["<div style='font-weight: bold'>Skill Enrichment</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>Links the hr:Skill instances<br />to Wikidata items with<br />owl:sameAs and copies<br />rdfs:comment descriptions;<br />reads a committed offline<br />cache and writes a second<br />Turtle file, so the<br />pipeline's byte-identical<br />output stays intact. The<br />network is used only by an<br />explicit refresh command.</div>"]
       style 37 fill:#438dd5,stroke:#2e6295,color:#ffffff
-      40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
+      40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Eight browser views: focused<br />Search landing page,<br />Directory, Graph overview,<br />Org Chart, Entity profile<br />(timeline, skills, reporting<br />chain, neighbourhood graph,<br />Wikidata badge), Compare, a<br />read-only SPARQL console with<br />the six CQ queries, and a<br />Data quality page.</div>"]
       style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
       6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
       style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
@@ -121,7 +121,7 @@ graph LR
         style 9 fill:#85bbf0,stroke:#5d82a8,color:#000000
       end
 
-      40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
+      40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Eight browser views: focused<br />Search landing page,<br />Directory, Graph overview,<br />Org Chart, Entity profile<br />(timeline, skills, reporting<br />chain, neighbourhood graph,<br />Wikidata badge), Compare, a<br />read-only SPARQL console with<br />the six CQ queries, and a<br />Data quality page.</div>"]
       style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
       6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
       style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
@@ -158,7 +158,7 @@ graph LR
       subgraph 40 ["HR Web Application"]
         style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, and mounts the built UI<br />last so it cannot shadow an<br />API route.</div>"]
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, serializes SHACL<br />validation, and mounts the<br />built UI last so it cannot<br />shadow an API route.</div>"]
         style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
         42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
         style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
@@ -168,7 +168,7 @@ graph LR
         style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
         45["<div style='font-weight: bold'>Dev Store Helper</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Waits for Oxigraph and loads<br />the HR graph, preferring<br />hr-enriched.ttl when current,<br />when the default graph is<br />empty or with --replace. Used<br />by pnpm dev and pnpm<br />store:load.</div>"]
         style 45 fill:#85bbf0,stroke:#5d82a8,color:#000000
-        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
+        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />eight views, a deterministic<br />SVG neighbourhood graph,<br />pinned entities, and<br />shareable console links; no<br />router, no force layout, no<br />CDN.</div>"]
         style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
       end
 
@@ -221,7 +221,7 @@ graph LR
         style 25 fill:#85bbf0,stroke:#5d82a8,color:#000000
       end
 
-      40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
+      40["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Eight browser views: focused<br />Search landing page,<br />Directory, Graph overview,<br />Org Chart, Entity profile<br />(timeline, skills, reporting<br />chain, neighbourhood graph,<br />Wikidata badge), Compare, a<br />read-only SPARQL console with<br />the six CQ queries, and a<br />Data quality page.</div>"]
       style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
       6["<div style='font-weight: bold'>HR Ontology</div><div style='font-size: 70%; margin-top: 0px'>[Container: RDF 1.1 Turtle (RDFS + OWL)]</div><div style='font-size: 80%; margin-top:10px'>Defines the seven classes and<br />fourteen properties every<br />module shares; the single<br />source of truth for the<br />schema, with a fictional<br />sample fixture.</div>"]
       style 6 fill:#5a8f7b,stroke:#3e6456,color:#ffffff
@@ -255,7 +255,7 @@ graph LR
         style 30 fill:#85bbf0,stroke:#5d82a8,color:#000000
         31["<div style='font-weight: bold'>Demo Violations</div><div style='font-size: 70%; margin-top: 0px'>[Component: Turtle]</div><div style='font-size: 80%; margin-top:10px'>Fictional data with exactly<br />one problem per shape, added<br />in memory only when a report<br />is requested with demo=True.<br />Never written to a file or to<br />the store.</div>"]
         style 31 fill:#85bbf0,stroke:#5d82a8,color:#000000
-        32["<div style='font-weight: bold'>Validation Engine</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, pySHACL]</div><div style='font-size: 80%; margin-top:10px'>Runs pySHACL with<br />inference=none, maps results<br />to catalogue shapes, sorts<br />them, and exposes<br />validate_graph plus a CLI.</div>"]
+        32["<div style='font-weight: bold'>Validation Engine</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, pySHACL]</div><div style='font-size: 80%; margin-top:10px'>Runs pySHACL with<br />inference=none, serializes<br />calls for rdflib's<br />non-thread-safe parser, maps<br />results to catalogue shapes,<br />sorts them, and exposes<br />validate_graph plus a CLI.</div>"]
         style 32 fill:#85bbf0,stroke:#5d82a8,color:#000000
       end
 
@@ -272,7 +272,7 @@ graph LR
 
 ## Request flow: entity page
 
-The two requests one entity page sends.
+The requests one entity page sends: entity detail, neighbourhood graph, and the contextual CQ insight.
 
 ```mermaid
 graph LR
@@ -287,13 +287,15 @@ graph LR
       subgraph 40 ["HR Web Application"]
         style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, and mounts the built UI<br />last so it cannot shadow an<br />API route.</div>"]
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, serializes SHACL<br />validation, and mounts the<br />built UI last so it cannot<br />shadow an API route.</div>"]
         style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
         42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
         style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
+        43["<div style='font-weight: bold'>Query Console Service</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Typed parameter metadata for<br />the six saved queries, the<br />update-keyword guard, and<br />classification of the store's<br />answer by Content-Type.</div>"]
+        style 43 fill:#85bbf0,stroke:#5d82a8,color:#000000
         44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
         style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
-        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
+        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />eight views, a deterministic<br />SVG neighbourhood graph,<br />pinned entities, and<br />shareable console links; no<br />router, no force layout, no<br />CDN.</div>"]
         style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
       end
 
@@ -312,6 +314,10 @@ graph LR
     41-. "<div>6. neighbourhood(store, iri)</div><div style='font-size: 70%'></div>" .->42
     42-. "<div>7. select() twice: node<br />check, neighbours</div><div style='font-size: 70%'></div>" .->44
     44-. "<div>8. POST /query</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    46-. "<div>9. GET<br />/api/cq/{name}?<params> (CQ2,<br />CQ4, or CQ5 insight)</div><div style='font-size: 70%'>[JSON over HTTP]</div>" .->41
+    41-. "<div>10. catalogue.run(store,<br />name, params)</div><div style='font-size: 70%'></div>" .->43
+    43-. "<div>11. select() with the bound<br />query</div><div style='font-size: 70%'></div>" .->44
+    44-. "<div>12. POST /query</div><div style='font-size: 70%'>[HTTP]</div>" .->7
 
   end
 ```
@@ -333,11 +339,11 @@ graph LR
       subgraph 40 ["HR Web Application"]
         style 40 fill:#ffffff,stroke:#2e6295,color:#2e6295
 
-        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, and mounts the built UI<br />last so it cannot shadow an<br />API route.</div>"]
+        41["<div style='font-weight: bold'>API Routes</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, FastAPI, uvicorn]</div><div style='font-size: 80%; margin-top:10px'>Exposes eight endpoints under<br />/api, maps store failures to<br />503, 504, and 502, rejects<br />update keywords in ad-hoc<br />queries, caches quality<br />reports for 60 s per demo<br />flag, serializes SHACL<br />validation, and mounts the<br />built UI last so it cannot<br />shadow an API route.</div>"]
         style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
         44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
         style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
-        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />four pages and a<br />deterministic SVG<br />neighbourhood graph; no<br />router, no force layout, no<br />CDN.</div>"]
+        46["<div style='font-weight: bold'>React Application</div><div style='font-size: 70%; margin-top: 0px'>[Component: React 19, TypeScript, Vite]</div><div style='font-size: 80%; margin-top:10px'>Hash-routed single page with<br />eight views, a deterministic<br />SVG neighbourhood graph,<br />pinned entities, and<br />shareable console links; no<br />router, no force layout, no<br />CDN.</div>"]
         style 46 fill:#85bbf0,stroke:#5d82a8,color:#000000
       end
 
@@ -386,7 +392,7 @@ graph LR
       subgraph 79 ["Python environment"]
         style 79 fill:#ffffff,stroke:#444444,color:#444444
 
-        80["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Entity search and entity view<br />with career timeline, skills,<br />reporting chain, and<br />neighbourhood graph; a<br />read-only SPARQL console with<br />the six CQ queries; and a<br />data-quality page.</div>"]
+        80["<div style='font-weight: bold'>HR Web Application</div><div style='font-size: 70%; margin-top: 0px'>[Container: FastAPI, React 19, Vite 8, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Eight browser views: focused<br />Search landing page,<br />Directory, Graph overview,<br />Org Chart, Entity profile<br />(timeline, skills, reporting<br />chain, neighbourhood graph,<br />Wikidata badge), Compare, a<br />read-only SPARQL console with<br />the six CQ queries, and a<br />Data quality page.</div>"]
         style 80 fill:#438dd5,stroke:#2e6295,color:#ffffff
       end
 

@@ -143,7 +143,7 @@ An explicit `--input` always wins and skips the selection. The stale check compa
 
 **Tests (offline, in `tests/webapp/test_dev_store.py`):** each row of the selection table, including the stale case and its warning; `--input` overriding the selection; `--replace` loading into a populated store and exiting `1` when no graph file exists; without `--replace`, a populated store still skipping the load; and `package.json`'s `store:load` script matching the command above.
 
-**Docs:** README quick start, `docs/web-app.md`, and `docs/enrichment.md` say that `pnpm store:load` and `pnpm dev` pick up the enriched graph.
+**Docs:** README startup commands, `docs/web-app.md`, and `docs/enrichment.md` say that `pnpm store:load` and `pnpm dev` pick up the enriched graph.
 
 ## Open Questions
 

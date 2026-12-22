@@ -25,7 +25,7 @@ section() { # key, heading, caption
   section web-components "Web application components" "The FastAPI modules, the React app, and everything they call."
   section queries-components "Query library components" "The saved queries and the parameter binder."
   section validation-components "Validation components" "The shape catalogue, the demo violations, and the engine."
-  section entity-request "Request flow: entity page" "The two requests one entity page sends."
+  section entity-request "Request flow: entity page" "The requests one entity page sends: entity detail, neighbourhood graph, and the contextual CQ insight."
   section quality-request "Request flow: data-quality page" "Successful reports are cached for 60 s per demo flag; a cache miss fetches and re-validates the whole graph, which takes about 12 s on the 19k-triple graph."
   section local-development "Local development deployment" "Three processes on loopback. The Vite dev server is absent in the single-origin build."
 } > docs/c4/README.md

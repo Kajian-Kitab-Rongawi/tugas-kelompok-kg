@@ -9,7 +9,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
     model {
         hrAnalyst = person "HR Analyst" "Asks competency questions about reporting lines, experience, shared history, and succession candidates."
         dataSteward = person "HR Data Steward" "Checks the graph for data-quality problems and decides how to resolve them."
-        developer = person "Developer" "Builds and runs the pipeline, the query library, and the validation module."
+        developer = person "Developer" "Builds and runs the pipeline, the query library, the validation module, and the web app."
 
         wikidata = softwareSystem "Wikidata" "Open public knowledge graph, CC0 1.0. The employment snapshot is queried on demand through the Wikidata Query Service; Skill enrichment uses a committed offline cache refreshed on demand." {
             tags "External System" "Data Source"
@@ -49,7 +49,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
             validation = container "SHACL Validation" "Checks the graph against ten data-quality shapes and returns a stable JSON report for the UI." "Python, pySHACL 0.40.2" {
                 shapes = component "Shape Catalogue" "Ten SHACL node shapes covering dates, company and ownership, reporting, project leads, key positions, labels, and a single current position." "SHACL, Turtle"
                 demo = component "Demo Violations" "Fictional data with exactly one problem per shape, added in memory only when a report is requested with demo=True. Never written to a file or to the store." "Turtle"
-                engine = component "Validation Engine" "Runs pySHACL with inference=none, maps results to catalogue shapes, sorts them, and exposes validate_graph plus a CLI." "Python, pySHACL"
+                engine = component "Validation Engine" "Runs pySHACL with inference=none, serializes calls for rdflib's non-thread-safe parser, maps results to catalogue shapes, sorts them, and exposes validate_graph plus a CLI." "Python, pySHACL"
 
                 engine -> shapes "Validates graph data against"
                 engine -> demo "Adds in memory when requested"
@@ -61,13 +61,13 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
                 enrichment -> wikidata "Refreshes cached skill attributes from" "explicit refresh only"
             }
 
-            web = container "HR Web Application" "Entity search and entity view with career timeline, skills, reporting chain, and neighbourhood graph; a read-only SPARQL console with the six CQ queries; and a data-quality page." "FastAPI, React 19, Vite 8, TypeScript" {
-                api = component "API Routes" "Exposes eight endpoints under /api, maps store failures to 503, 504, and 502, rejects update keywords in ad-hoc queries, caches quality reports for 60 s per demo flag, and mounts the built UI last so it cannot shadow an API route." "Python, FastAPI, uvicorn"
+            web = container "HR Web Application" "Eight browser views: focused Search landing page, Directory, Graph overview, Org Chart, Entity profile (timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), Compare, a read-only SPARQL console with the six CQ queries, and a Data quality page." "FastAPI, React 19, Vite 8, TypeScript" {
+                api = component "API Routes" "Exposes eight endpoints under /api, maps store failures to 503, 504, and 502, rejects update keywords in ad-hoc queries, caches quality reports for 60 s per demo flag, serializes SHACL validation, and mounts the built UI last so it cannot shadow an API route." "Python, FastAPI, uvicorn"
                 entityReads = component "Entity Reads" "Label search, entity detail, and the depth-1 neighbourhood. Every IRI is checked against the HR namespace before it reaches a query." "Python, SPARQL"
                 console = component "Query Console Service" "Typed parameter metadata for the six saved queries, the update-keyword guard, and classification of the store's answer by Content-Type." "Python"
                 storeClient = component "Store Client" "The only code that opens a connection to Oxigraph: SPARQL over POST /query and a Graph Store GET. It never calls /update." "Python, urllib"
                 devStore = component "Dev Store Helper" "Waits for Oxigraph and loads the HR graph, preferring hr-enriched.ttl when current, when the default graph is empty or with --replace. Used by pnpm dev and pnpm store:load." "Python"
-                frontend = component "React Application" "Hash-routed single page with four pages and a deterministic SVG neighbourhood graph; no router, no force layout, no CDN." "React 19, TypeScript, Vite"
+                frontend = component "React Application" "Hash-routed single page with eight views, a deterministic SVG neighbourhood graph, pinned entities, and shareable console links; no router, no force layout, no CDN." "React 19, TypeScript, Vite"
 
                 frontend -> api "Calls /api through" "JSON over HTTP"
                 api -> entityReads "Delegates search, entity, and neighbourhood reads to"
@@ -138,7 +138,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
             autolayout lr
         }
 
-        dynamic hrkg.web "entity-request" "Entity page: the two requests behind one entity." {
+        dynamic hrkg.web "entity-request" "Entity page: entity detail, neighbourhood graph, and contextual CQ insight." {
             hrkg.web.frontend -> hrkg.web.api "GET /api/entity?iri=..."
             hrkg.web.api -> hrkg.web.entityReads "entity_detail(store, iri)"
             hrkg.web.entityReads -> hrkg.web.storeClient "select() six times: node, unit, reporting, employments, skills, projects"
@@ -146,6 +146,10 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
             hrkg.web.frontend -> hrkg.web.api "GET /api/neighbourhood?iri=... (sent by the graph component)"
             hrkg.web.api -> hrkg.web.entityReads "neighbourhood(store, iri)"
             hrkg.web.entityReads -> hrkg.web.storeClient "select() twice: node check, neighbours"
+            hrkg.web.storeClient -> hrkg.store "POST /query"
+            hrkg.web.frontend -> hrkg.web.api "GET /api/cq/{name}?<params> (CQ2, CQ4, or CQ5 insight)"
+            hrkg.web.api -> hrkg.web.console "catalogue.run(store, name, params)"
+            hrkg.web.console -> hrkg.web.storeClient "select() with the bound query"
             hrkg.web.storeClient -> hrkg.store "POST /query"
             autolayout lr
         }

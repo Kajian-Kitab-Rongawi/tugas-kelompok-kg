@@ -1,4 +1,4 @@
-# Data Pipeline Guide
+# Data pipeline guide
 
 Two-step, local pipeline that freezes a small Wikidata employment snapshot and turns it into an ontology-conformant RDF graph loaded into local Oxigraph.
 
@@ -15,8 +15,8 @@ Spec: [`specs/SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md) · Plan: [
 
 | Property | Meaning |
 |---|---|
-| `wdt:P6634` | LinkedIn personal profile ID — selects `hr:Employee` |
-| `wdt:P4264` | LinkedIn company ID — selects `hr:Company` |
+| `wdt:P6634` | LinkedIn personal profile ID; selects `hr:Employee` |
+| `wdt:P4264` | LinkedIn company ID; selects `hr:Company` |
 | `p:P108` / `ps:P108` | Employer statement / employer value |
 | `pq:P580` | Start-time qualifier (required) |
 | `pq:P582` | End-time qualifier (optional; absent means ongoing) |
@@ -47,7 +47,7 @@ LIMIT 2000
 
 The query is deliberately unordered: WDQS sorts the whole employer join for an `ORDER BY`, exceeds its query timeout, and returns HTTP 504. The fetcher sorts the downloaded rows by `person`, `company`, `startDate`, `endDate` before writing, so snapshots stay deterministic without putting the sort on the endpoint.
 
-The fetcher must send `Accept: text/csv` and must **not** add a `format` parameter — with `format=csv` WDQS returns SPARQL XML instead, which the reader rejects.
+The fetcher must send `Accept: text/csv` and must **not** add a `format` parameter: with `format=csv` WDQS returns SPARQL XML instead, which the reader rejects.
 
 ### Positions when `P39` is sparse
 
@@ -63,7 +63,7 @@ The query also drops employer statements whose `P580`/`P582` is an unknown-value
 
 One row per employer statement, exactly these nine columns:
 
-```
+```text
 person,personLabel,personLinkedIn,company,companyLabel,companyLinkedIn,startDate,endDate,roleLabel
 ```
 
@@ -81,10 +81,10 @@ person,personLabel,personLinkedIn,company,companyLabel,companyLinkedIn,startDate
 # Setup
 uv sync && source .venv/bin/activate   # or: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 
-# Step 1 — fetch the snapshot on demand (network; never in tests or CI)
+# Step 1: fetch the snapshot on demand (network; never in tests or CI)
 python -m pipeline.fetch_wikidata --limit 2000 --output data/raw/wikidata_linkedin.csv
 
-# Step 2 — build deterministic Turtle from the local snapshot (offline)
+# Step 2: build deterministic Turtle from the local snapshot (offline)
 python -m pipeline.build_graph --input data/raw/wikidata_linkedin.csv \
     --output data/generated/hr.ttl --seed 42
 
@@ -107,7 +107,7 @@ When `--endpoint` is omitted, the loader reads `HR_OXIGRAPH_ENDPOINT`, the same 
 
 1. **Validate** the header and every row (required fields, Q-IDs, ISO dates, `startDate <= endDate`), failing with `row N, field 'x': ...`.
 2. **Normalize**: reduce date-times to `xsd:date`, derive Q-ID fields, deduplicate on `(person, company, startDate, endDate)`, and elect at most one ongoing `hr:hasPosition` per Employee.
-3. **Build**: source-backed Employee/Company/Employment triples, then a deterministic synthetic layer — reporting forest with a three-level chain, Projects (lead also collaborates), Skills, `isManagerial`, `isKeyPosition`, and OrgUnits.
+3. **Build**: source-backed Employee/Company/Employment triples, then a deterministic synthetic layer: reporting forest with a three-level chain, Projects (lead also collaborates), Skills, `isManagerial`, `isKeyPosition`, and OrgUnits.
 4. **Serialize** sorted Turtle so identical input and seed are byte-identical; output is only written after the build succeeds.
 5. **Conform**: `tests/pipeline/test_shacl_conformance.py` validates the graph against `shapes/hr-shapes.ttl` with zero violations and zero warnings.
 
@@ -129,7 +129,7 @@ Fixture snapshot, local Oxigraph (`oxigraph:0.5.13`):
 | `pytest tests/pipeline` | 100 passed on 2026-12-08; 107 passed on 2026-12-19 (after the LF line-ending fix), offline |
 | pySHACL conformance | 0 violations, 0 warnings |
 | Byte stability | identical Turtle across `PYTHONHASHSEED=1/2/3` |
-| Load twice | 92 triples after each load — replaced, not appended |
+| Load twice | 92 triples after each load; replaced, not appended |
 | CQ1 (manager Alice) | Bob Example, Carol Example |
 | CQ2 (Acme Analytics) | Alice 104, Bob 94, Carol 27 months |
 | CQ3 (Alice + Bob) | Cobalt Migration |

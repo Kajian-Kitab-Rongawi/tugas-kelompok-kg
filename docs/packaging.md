@@ -36,13 +36,13 @@ The project is a **virtual project**. `pyproject.toml` declares no build system,
 
 `[tool.pytest.ini_options] pythonpath = ["."]` is load-bearing. The five modules are importable only from the repository root. Before this setting, `python -m pytest` passed and bare `pytest` failed with `ModuleNotFoundError: No module named 'pipeline'` (and the same error for `queries`, `validation`, `webapp`, and `enrichment`). `uv run pytest` runs the console script, so it failed the same way. Seven documented commands use bare `pytest` and were already broken:
 
-- `docs/data-pipeline.md` — `pytest tests/pipeline -v`
-- `specs/SPEC-ontology.md` — `pytest tests/ontology -v`
-- `specs/SPEC-data-pipeline.md` — `pytest tests/pipeline -v`
-- `specs/SPEC-queries.md` — `pytest tests/queries -v`
-- `specs/SPEC-shacl-validation.md` — `pytest tests/validation -v`
-- `specs/SPEC-web-app.md` — `pytest tests/webapp -v`
-- `specs/SPEC-enrichment.md` — `pytest tests/enrichment -v`
+- `docs/data-pipeline.md`: `pytest tests/pipeline -v`
+- `specs/SPEC-ontology.md`: `pytest tests/ontology -v`
+- `specs/SPEC-data-pipeline.md`: `pytest tests/pipeline -v`
+- `specs/SPEC-queries.md`: `pytest tests/queries -v`
+- `specs/SPEC-shacl-validation.md`: `pytest tests/validation -v`
+- `specs/SPEC-web-app.md`: `pytest tests/webapp -v`
+- `specs/SPEC-enrichment.md`: `pytest tests/enrichment -v`
 
 All seven pass now, with no edit to the commands and no file moved.
 
@@ -61,11 +61,11 @@ Do not start this move without a spec revision first; [AGENTS.md](../AGENTS.md) 
 
 ### What it costs
 
-The counts below were refreshed on 2026-12-19 and drift as the code changes.
+The counts below were refreshed on 2026-12-22 and drift as the code changes.
 
-1. **38 import lines in `tests/`** become `from tk_kg.pipeline import …` and similar.
-2. **58 `python -m` commands** (8 in the README, the rest in the guides and specs) change their module path. The command name follows the directory path.
-3. **87 module-path references** across the six module specs and eight guides change.
+1. **40 import lines in `tests/`** become `from tk_kg.pipeline import …` and similar.
+2. **54 `python -m` commands** (8 in the README, 15 in the guides, 31 in the specs) change their module path. The command name follows the directory path.
+3. **57 module-path references** (for example `pipeline/` or `webapp/entity.py`) across the six module specs and eight guides change.
 4. **A spec revision**, because each spec names the module paths in its project-structure section.
 5. **`validation/__init__.py` line 10** uses `parents[1]` to find `shapes/`. Under `src/tk_kg/validation/`, `parents[1]` is `src/`, so the path is wrong. Use `parents[2]`, or better `importlib.resources`. This one fails only at validation time, not at import.
 6. **`.gitignore` rule `/webapp/static/` stops matching.** After the move the build output is under `src/tk_kg/webapp/static/` and becomes committable. Update the rule.
@@ -83,7 +83,7 @@ CI runs Python 3.11 through the `python-version` input of `setup-uv`. A local `.
 
 ## Verification
 
-On 2026-12-15: `uv run --frozen pytest tests -q` reported 410 passed and 20 skipped on Python 3.13 and Python 3.11; `pnpm typecheck`, `pnpm build`, and `actionlint .github/workflows/ci.yml` passed.
+On 2026-12-22: `python -m pytest tests -q` reported 439 passed and 20 skipped on Python 3.13; `pnpm typecheck` and `pnpm build` passed. On 2026-12-15 the same suite reported 410 passed and 20 skipped on Python 3.13 and Python 3.11, and `actionlint .github/workflows/ci.yml` passed.
 
 ## AI usage
 

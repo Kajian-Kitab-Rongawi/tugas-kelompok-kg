@@ -4,7 +4,7 @@ Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
-Related: [project guide](../README.md) · [query guide](../docs/queries.md) · [validation guide](../docs/validation.md) · [pnpm workspace spec](SPEC-pnpm-workspace.md).
+Related: [project guide](../README.md) · [query guide](../docs/queries.md) · [validation guide](../docs/validation.md) · [pnpm workspace spec](SPEC-pnpm-workspace.md) · [focused search home spec](SPEC-search-home-focus.md) · [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md).
 
 ## Objective
 
@@ -198,7 +198,7 @@ Rules that the contract depends on:
 3. **Console (`#/console`)** — a prefix-preset textarea, a saved-query picker that renders typed inputs from `/api/queries`, a Run button, and a results table or Turtle block. Errors from the store are shown verbatim, with the HTTP status.
 4. **Quality (`#/quality`)** — conformance summary (`conforms`, violation and warning counts), a results table with shape, severity, focus node, path, value, and message, and a "Include demo violations" toggle that re-requests with `demo=true`.
 
-All four pages render at 320 px width and up; focus styles use the browser default ring; every input has a label; tables use `<th scope="col">`.
+The current application has eight views. The 2026-12-20 delta adds Org Chart and Compare; the approved [focused search home spec](SPEC-search-home-focus.md) adds Directory and Graph overview as separate destinations; the [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md) refines the seven non-landing views. All pages render at 320 px width and up; focus styles use the browser default ring; every input has a label; tables use `<th scope="col">`.
 
 ## Code Style
 

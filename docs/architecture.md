@@ -6,7 +6,7 @@ This page explains how the Enterprise HR Knowledge Graph fits together and why i
 
 ## The system in one paragraph
 
-The project models people, employment history, projects, and skills as RDF and answers five competency questions (CQ1 to CQ5) with SPARQL. Real employee, company, and employment records come from a Wikidata snapshot. Reporting lines, projects, skills, and flags are synthetic and generated from a fixed seed. An Oxigraph triple store holds the graph. A FastAPI backend reads the store and serves a React application with a directory/search portal, an org-chart explorer, an entity page, entity comparison, a read-only SPARQL console, and a data-quality page.
+The project models people, employment history, projects, and skills as RDF and answers five competency questions (CQ1 to CQ5) with SPARQL. Real employee, company, and employment records come from a Wikidata snapshot. Reporting lines, projects, skills, and flags are synthetic and generated from a fixed seed. An Oxigraph triple store holds the graph. A FastAPI backend reads the store and serves a React application with eight views: a focused Search landing page, Directory, Graph overview, Org Chart, an entity page, entity comparison, a read-only SPARQL console, and a data-quality page.
 
 ## Data flow
 
@@ -50,7 +50,7 @@ The decisions below are recorded in the specs and guides linked in the last colu
 | Real Wikidata data plus a synthetic layer | Wikidata has employment history but no reporting lines, projects, or skills. | [Data-pipeline guide](data-pipeline.md) |
 | Employment as its own node | Work history carries dates and a title, so an employee links to an Employment, and the Employment links to a Company. | [Ontology guide](ontology.md#modelling-conventions) |
 | The backend is the only code that talks to the store | One boundary means one place to enforce read-only access and IRI validation. | [Web-app spec](../specs/SPEC-web-app.md) |
-| React with Vite, no router, no graph library | The hash route and a deterministic SVG ring cover the four pages. Cytoscape.js and YASGUI were declined for the first version. | [Web-app spec](../specs/SPEC-web-app.md) |
+| React with Vite, no router, no graph library | The hash route covers all eight views, and a deterministic SVG ring covers the neighbourhood graph. Cytoscape.js and YASGUI were declined for the first version. | [Web-app spec](../specs/SPEC-web-app.md) |
 | A uv virtual project with the source at the repository root | The `pythonpath` setting fixes the failing `pytest` commands without moving any file. | [Packaging guide](packaging.md) |
 
 ## What runs where
@@ -73,7 +73,9 @@ The single-origin build drops Vite. `pnpm build` writes the bundle into `webapp/
 
 ## How a request travels
 
-The entity page sends two requests. The page itself calls `/api/entity`, and the neighbourhood graph component calls `/api/neighbourhood` on its own. Each route validates the IRI against the HR namespace, builds a query from a template, and sends it through the store client. The entity route runs six SELECT queries (seven for a skill, which also reads its `owl:sameAs` Wikidata link) and the neighbourhood route runs two; the neighbourhood keeps only HR-namespace nodes. The [request-flow diagram](c4/README.md#request-flow-entity-page) shows the steps.
+The entity page sends three kinds of request. The page calls `/api/entity` for the profile, the neighbourhood graph component calls `/api/neighbourhood` on its own, and the contextual CQ panel calls `/api/cq/{name}` (CQ4 for an employee, CQ2 for a company, CQ5 for a position). Each route validates the IRI against the HR namespace, binds or builds a query from a template, and sends it through the store client. The entity route runs six SELECT queries (seven for a skill, which also reads its `owl:sameAs` Wikidata link), the neighbourhood route runs two, and the saved CQ route hands parameters to the query binder. The neighbourhood keeps only HR-namespace nodes. The [request-flow diagram](c4/README.md#request-flow-entity-page) shows the steps.
+
+The Directory, Graph overview, and Org Chart views, plus Compare's position skill-gap lookup, send read-only ad-hoc SPARQL through `POST /api/query`. Search calls `/api/search` and `/api/queries`; Compare also runs CQ3 and CQ4 through `/api/cq/{name}`, and the Console uses the same query endpoints for the saved-query picker and the editor.
 
 The data-quality page is the expensive one. `/api/quality` fetches the whole default graph through the Graph Store Protocol and runs pySHACL over it on a cache miss, which takes about 12 seconds on the current 19,000-triple graph. Successful reports are cached in-process for 60 seconds per `demo` flag; errors are not cached.
 
@@ -87,8 +89,8 @@ The data-quality page is the expensive one. `/api/quality` fetches the whole def
 
 ## Where to go next
 
-- To run it, start with the [README quick start](../README.md#quick-start).
+- To run it, start with the [README get started section](../README.md#get-started).
 - To change a module, read its spec first, because the repository changes the spec before the code ([AGENTS.md](../AGENTS.md)).
 - To see every diagram, open the [C4 diagrams](c4/README.md). To change one, edit `architecture.dsl` and rerun `docs/c4/export.sh`.
 
-Generative AI assisted in drafting this document from the specs, the guides, and the source.
+Generative AI assisted in drafting this document from the specs, the guides, and the source, and in refreshing it for the current web-app views.

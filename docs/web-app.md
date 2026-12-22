@@ -2,7 +2,7 @@
 
 Project navigation: [README](../README.md) · [Agent instructions](../AGENTS.md) · [Capability map](../specs/CAPABILITY-MAP.md) · [Web-app spec](../specs/SPEC-web-app.md) · [Focused search home spec](../specs/SPEC-search-home-focus.md) · [Query guide](queries.md) · [Validation guide](validation.md)
 
-The web application makes the HR graph usable in a browser. A thin FastAPI backend owns every SPARQL and SHACL call; a React single-page application renders eight views over a cardless, theme-adaptive (Auto/Light/Dark) editorial layout. The [web-app spec](../specs/SPEC-web-app.md) is authoritative for the API contract; the [focused search home spec](../specs/SPEC-search-home-focus.md) records the current landing-page structure. This page explains how to run the app.
+The web application makes the HR graph usable in a browser. A thin FastAPI backend owns every SPARQL and SHACL call; a React single-page application renders eight views over a cardless, theme-adaptive (Auto/Light/Dark) editorial layout. The saved-query catalogue answers the five competency questions (CQ1–CQ5). The [web-app spec](../specs/SPEC-web-app.md) is authoritative for the API contract; the [focused search home spec](../specs/SPEC-search-home-focus.md) and [non-landing UI hierarchy spec](../specs/SPEC-non-landing-ui-hierarchy.md) record the current information architecture. This page explains how to run the app.
 
 ## Prerequisites
 
@@ -35,13 +35,13 @@ Routing is `window.location.hash`, so one origin serves every page with no serve
 
 ## Development
 
-Run `pnpm install` once from the repository root. Then start the whole stack in one command (Oxigraph via Docker Compose, auto-loading the graph if the store is empty — `hr-enriched.ttl` when current, else `hr.ttl` — FastAPI on `:8000`, and Vite on `:5173` proxying `/api` to `:8000`):
+Run `pnpm install` once from the repository root. Then start the whole stack in one command (Oxigraph via Docker Compose, auto-loading the graph if the store is empty (`hr-enriched.ttl` when current, else `hr.ttl`), FastAPI on `:8000`, and Vite on `:5173` proxying `/api` to `:8000`):
 
 ```sh
 pnpm dev
 ```
 
-Or run the services individually — for example, to spin up **only** the backend:
+Or run the services individually; for example, to spin up **only** the backend:
 
 ```sh
 # Backend only on 127.0.0.1:8000 (or: uv run uvicorn webapp.app:app --reload --port 8000)

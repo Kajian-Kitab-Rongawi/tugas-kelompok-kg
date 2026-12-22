@@ -1,4 +1,4 @@
-# Intent: Spec decisions and next-round scope
+# Intent: spec decisions and next-round scope
 
 Status: **Confirmed — 2026-12-15** (interview with the repo owner).
 
