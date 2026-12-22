@@ -229,53 +229,6 @@ function Cell({ value }: { value: string | null }) {
   return <td>{value}</td>;
 }
 
-function QueryPipelineVisual({ active = false }: { active?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 360 72"
-      className={`mini-flow-svg${active ? " mini-flow-active" : ""}`}
-      role="img"
-      aria-label="Read-only query flow: Browser to FastAPI read-only guard to Oxigraph /query"
-    >
-      <g className="flow-step" style={{ animationDelay: "0ms" }}>
-        <rect x="4" y="14" width="96" height="44" rx="4" className="flow-box" />
-        <text x="52" y="33" textAnchor="middle" className="flow-title">
-          Browser
-        </text>
-        <text x="52" y="48" textAnchor="middle" className="flow-sub">
-          SPARQL UI
-        </text>
-      </g>
-
-      <line x1="100" y1="36" x2="128" y2="36" className="flow-line flow-line-draw" />
-      <polygon points="128,32 135,36 128,40" className="flow-arrow" />
-
-      <g className="flow-step" style={{ animationDelay: "70ms" }}>
-        <rect x="135" y="14" width="102" height="44" rx="4" className="flow-box flow-box-accent" />
-        <text x="186" y="33" textAnchor="middle" className="flow-title">
-          FastAPI Guard
-        </text>
-        <text x="186" y="48" textAnchor="middle" className="flow-sub">
-          Read-only check
-        </text>
-      </g>
-
-      <line x1="237" y1="36" x2="262" y2="36" className="flow-line flow-line-draw" />
-      <polygon points="262,32 269,36 262,40" className="flow-arrow" />
-
-      <g className="flow-step" style={{ animationDelay: "140ms" }}>
-        <rect x="269" y="14" width="87" height="44" rx="4" className="flow-box" />
-        <text x="312" y="33" textAnchor="middle" className="flow-title">
-          Oxigraph
-        </text>
-        <text x="312" y="48" textAnchor="middle" className="flow-sub">
-          /query (30s)
-        </text>
-      </g>
-    </svg>
-  );
-}
-
 function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" }> }) {
   const [sort, setSort] = useState<SortState>(null);
   const [rowFilter, setRowFilter] = useState("");
@@ -563,17 +516,6 @@ export function Console({
   if (error !== null && catalogue === null) {
     return (
       <article className="console-panel">
-        <div className="section-banner">
-          <div className="section-banner-copy">
-            <h2 className="section-banner-title">SPARQL Console</h2>
-            <p className="section-banner-sub">
-              Could not load the saved competency queries from the backend.
-            </p>
-          </div>
-          <div className="section-banner-visual">
-            <QueryPipelineVisual />
-          </div>
-        </div>
         <ErrorState
           status={error.status}
           title="Could not load the saved queries"
@@ -662,19 +604,6 @@ export function Console({
 
   return (
     <article className="console-panel">
-      <div className="section-banner">
-        <div className="section-banner-copy">
-          <h2 className="section-banner-title">SPARQL Console</h2>
-          <p className="section-banner-sub">
-            Execute the six curated HR competency queries or run read-only SELECT, ASK, CONSTRUCT,
-            and DESCRIBE queries directly against local Oxigraph.
-          </p>
-        </div>
-        <div className="section-banner-visual">
-          <QueryPipelineVisual active={loading} />
-        </div>
-      </div>
-
       <div className="console-tabs" role="tablist" aria-label="Query mode">
         <button
           type="button"

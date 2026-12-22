@@ -237,26 +237,6 @@ export function OrgChart() {
 
   return (
     <article>
-      <div className="section-banner">
-        <div className="section-banner-copy">
-          <h2 className="section-banner-title">Organisation Reporting Explorer</h2>
-          <p className="section-banner-sub">
-            Interactive hierarchy derived from <span className="mono">hr:reportsTo</span> triples
-            in Oxigraph. Expand branches or filter by employee name and unit.
-          </p>
-        </div>
-        <div className="section-banner-visual">
-          <div className="topbar-right" style={{ justifyContent: "flex-end" }}>
-            <button type="button" className="entity-banner-btn" onClick={expandAll}>
-              Expand all
-            </button>
-            <button type="button" className="entity-banner-btn" onClick={collapseAll}>
-              Collapse all
-            </button>
-          </div>
-        </div>
-      </div>
-
       {loading && (
         <p className="status" role="status">
           Loading reporting hierarchy from Oxigraph…
@@ -312,6 +292,14 @@ export function OrgChart() {
             <span className="muted tabular" style={{ fontSize: "0.8rem" }}>
               {visibleRoots.length} top-level branch{visibleRoots.length === 1 ? "" : "es"} shown
             </span>
+            <div className="topbar-right" style={{ justifyContent: "flex-end" }}>
+              <button type="button" className="entity-banner-btn" onClick={expandAll}>
+                Expand all
+              </button>
+              <button type="button" className="entity-banner-btn" onClick={collapseAll}>
+                Collapse all
+              </button>
+            </div>
           </div>
 
           {forest.roots.length === 0 ? (

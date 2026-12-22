@@ -1,6 +1,6 @@
 # Spec: web-app — V1
 
-Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views).
+Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views). **Delta 2026-12-22 (CQ Dashboard): approved and implemented 2026-12-22;** see [SPEC-cq-dashboard.md](SPEC-cq-dashboard.md) and its [verification record](SPEC-cq-dashboard.md#verification-record-2026-12-22).
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
@@ -281,9 +281,10 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 | Cytoscape.js force layout | Deterministic SVG covers the small neighbourhoods the current data produces. Trigger: neighbourhoods regularly exceed ~50 nodes. |
 | YASGUI | A CDN dependency for a textarea. Trigger: users need syntax highlighting and autocomplete, and the app may load from a CDN. |
 | Saved-query editing and personal bookmarks | No storage layer; the six CQs are the only saved queries. Trigger: users need to keep their own queries. |
-| CQ1-CQ5 dashboard panels | The console already runs them with parameters; dashboards would duplicate the formats of five different result sets. Trigger: a manager needs one page of answers without typing. |
 | Mobile-native layout and i18n | Responsive down to 320 px only. |
 | Deployment (reverse proxy, TLS, container) | A local course demo. Trigger: the app must be reachable by the team. |
+
+The formerly deferred CQ1–CQ5 dashboard item is covered by the approved [CQ Dashboard delta](SPEC-cq-dashboard.md), implemented on 2026-12-22 as the separate read-only `#/dashboard` page; it is no longer out of scope.
 
 ## Delta 2026-12-19: skill Wikidata badge
 
@@ -326,4 +327,4 @@ None. The last one — search ordering — was decided on 2026-12-09: prefix mat
 
 ## AI Usage
 
-Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta; Gemini (Antigravity) assisted with the 2026-12-20 frontend redesign and explorer views delta. The team approves the scope, the dependency pins, and the API contract.
+Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta; Gemini (Antigravity) assisted with the 2026-12-20 frontend redesign and explorer views delta. Command Code drafted and implemented the 2026-12-22 CQ Dashboard delta and recorded its validation. The team approves the scope, the dependency pins, and the API contract.

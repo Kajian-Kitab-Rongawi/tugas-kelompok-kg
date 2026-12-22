@@ -6,6 +6,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import {
   BuildingIcon,
   DatabaseIcon,
+  LayersIcon,
   SearchIcon,
   ShieldIcon,
   TerminalIcon,
@@ -15,6 +16,7 @@ import { ShortcutsModal } from "./components/ShortcutsModal";
 import { notify, ToastHost } from "./components/Toast";
 import { Compare } from "./pages/Compare";
 import { Console } from "./pages/Console";
+import { CqDashboard } from "./pages/CqDashboard";
 import { Directory } from "./pages/Directory";
 import { Entity } from "./pages/Entity";
 import { OrgChart } from "./pages/OrgChart";
@@ -27,6 +29,7 @@ type Route =
   | { page: "search" }
   | { page: "directory"; type: string | null }
   | { page: "overview" }
+  | { page: "dashboard" }
   | { page: "org" }
   | { page: "entity"; iri: string }
   | { page: "compare"; a: string; b: string }
@@ -43,6 +46,9 @@ function parseHash(hash: string): Route {
   }
   if (path === "/overview") {
     return { page: "overview" };
+  }
+  if (path === "/dashboard") {
+    return { page: "dashboard" };
   }
   if (path === "/entity") {
     return { page: "entity", iri: params.get("iri") ?? "" };
@@ -73,6 +79,7 @@ const NAV = [
   { href: "#/directory", label: "Directory", page: "directory" as const, icon: BuildingIcon },
   { href: "#/overview", label: "Graph overview", page: "overview" as const, icon: DatabaseIcon },
   { href: "#/org", label: "Org Chart", page: "org" as const, icon: UsersIcon },
+  { href: "#/dashboard", label: "CQ Dashboard", page: "dashboard" as const, icon: LayersIcon },
   { href: "#/console", label: "SPARQL Console", page: "console" as const, icon: TerminalIcon },
   { href: "#/quality", label: "Data Quality", page: "quality" as const, icon: ShieldIcon },
 ];
@@ -278,13 +285,15 @@ export function App() {
           ? "Graph overview"
           : contextReturnRoute.page === "org"
             ? "Org Chart"
-            : contextReturnRoute.page === "entity"
-              ? "Entity"
-              : contextReturnRoute.page === "compare"
-                ? "Compare Entities"
-                : contextReturnRoute.page === "console"
-                  ? "SPARQL Console"
-                  : "Data Quality";
+            : contextReturnRoute.page === "dashboard"
+              ? "CQ Dashboard"
+              : contextReturnRoute.page === "entity"
+                ? "Entity"
+                : contextReturnRoute.page === "compare"
+                  ? "Compare Entities"
+                  : contextReturnRoute.page === "console"
+                    ? "SPARQL Console"
+                    : "Data Quality";
 
   const breadcrumbLeaf =
     route.page === "search"
@@ -293,17 +302,19 @@ export function App() {
         ? "Directory"
         : route.page === "overview"
           ? "Graph overview"
-          : route.page === "org"
-            ? "Organisation Reporting Explorer"
-            : route.page === "compare"
-              ? "Compare Entities"
-              : route.page === "console"
-                ? route.cq
-                  ? `SPARQL Console / ${route.cq}`
-                  : "SPARQL Console"
-                : route.page === "quality"
-                  ? "Data Quality & SHACL"
-                  : `Entity / hr:${route.iri.split("#").pop() || "unknown"}`;
+          : route.page === "dashboard"
+            ? "CQ Dashboard"
+            : route.page === "org"
+              ? "Organisation Reporting Explorer"
+              : route.page === "compare"
+                ? "Compare Entities"
+                : route.page === "console"
+                  ? route.cq
+                    ? `SPARQL Console / ${route.cq}`
+                    : "SPARQL Console"
+                  : route.page === "quality"
+                    ? "Data Quality & SHACL"
+                    : `Entity / hr:${route.iri.split("#").pop() || "unknown"}`;
 
   return (
     <div className="app-shell">
@@ -456,6 +467,7 @@ export function App() {
             {route.page === "entity" && <Entity iri={route.iri} />}
             {route.page === "org" && <OrgChart />}
             {route.page === "compare" && <Compare iriA={route.a} iriB={route.b} />}
+            {route.page === "dashboard" && <CqDashboard />}
             {route.page === "console" && (
               <Console initialQuery={route.cq} initialSparql={route.q} />
             )}
@@ -466,25 +478,6 @@ export function App() {
           </ErrorBoundary>
         </div>
       </main>
-
-      <footer className="portal-footer">
-        <div className="portal-footer-inner">
-          <div className="portal-footer-meta">
-            <strong>Enterprise HR Knowledge Graph</strong>
-            <span className="mono">https://example.org/hr#</span>
-          </div>
-          <div className="portal-footer-links">
-            <a href="#/">Search</a>
-            <a href="#/directory">Directory</a>
-            <a href="#/overview">Graph overview</a>
-            <a href="#/console">SPARQL Console</a>
-            <a href="#/quality">SHACL Report</a>
-            <a href="/api/docs" target="_blank" rel="noreferrer">
-              OpenAPI Docs ↗
-            </a>
-          </div>
-        </div>
-      </footer>
 
       {showTopBtn && (
         <button

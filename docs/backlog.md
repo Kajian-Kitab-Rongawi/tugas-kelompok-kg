@@ -1,6 +1,6 @@
 # Task backlog
 
-Status: **Drafted 2026-12-19.** Nothing here is active or approved for implementation; items marked *Decision* need a human decision, items marked *Gated* need their trigger or an approved spec delta first (see [`AGENTS.md`](../AGENTS.md)). When an item becomes active, write its plan under `tasks/` and archive it when done.
+Status: **Drafted 2026-12-19; updated 2026-12-22.** Nothing here is active or approved for implementation; items marked *Decision* need a human decision, items marked *Gated* need their trigger or an approved spec delta first (see [`AGENTS.md`](../AGENTS.md)). When an item becomes active, write its plan under `tasks/` and archive it when done.
 
 Sources: open questions and deferred lists in [`specs/CAPABILITY-MAP.md`](../specs/CAPABILITY-MAP.md), [`specs/SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md), [`specs/SPEC-enrichment.md`](../specs/SPEC-enrichment.md), [`specs/SPEC-web-app.md`](../specs/SPEC-web-app.md), and [`specs/SPEC-pnpm-workspace.md`](../specs/SPEC-pnpm-workspace.md); status read 2026-12-22 (`pytest tests -q` → 439 passed, 20 skipped).
 
@@ -59,7 +59,7 @@ Sources: open questions and deferred lists in [`specs/CAPABILITY-MAP.md`](../spe
 - **Done when:** each triggered item has its own approved spec delta, tests, and docs.
 
 ### T9: Saved-query editing/bookmarks or CQ dashboard
-- **Status:** Gated (triggers: users need to keep their own queries; a manager wants one page of answers).
+- **Status:** CQ dashboard half implemented 2026-12-22 through the approved [CQ Dashboard delta](../specs/SPEC-cq-dashboard.md); saved-query editing/bookmarks remains gated (trigger: users need to keep their own queries).
 - **Spec:** storage/design decision first, then the delta.
 - **Done when:** the triggered feature has an approved spec and implementation/tests.
 
@@ -78,4 +78,4 @@ Sources: open questions and deferred lists in [`specs/CAPABILITY-MAP.md`](../spe
 
 ## AI Usage
 
-Generative AI (DeepSeek V4.1 Flash via OpenCode) drafted this backlog from the existing specs and status read on 2026-12-19; no item is approved until the project team decides or approves its spec delta.
+Generative AI (DeepSeek V4.1 Flash via OpenCode) drafted this backlog from the existing specs and status read on 2026-12-19; Command Code updated the T9 CQ Dashboard status on 2026-12-22. No item is approved until the project team decides or approves its spec delta.
