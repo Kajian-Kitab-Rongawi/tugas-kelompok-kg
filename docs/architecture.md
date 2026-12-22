@@ -6,7 +6,7 @@ This page explains how the Enterprise HR Knowledge Graph fits together and why i
 
 ## The system in one paragraph
 
-The project models people, employment history, projects, and skills as RDF and answers five competency questions (CQ1 to CQ5) with SPARQL. Real employee, company, and employment records come from a Wikidata snapshot. Reporting lines, projects, skills, and flags are synthetic and generated from a fixed seed. An Oxigraph triple store holds the graph. A FastAPI backend reads the store and serves a React application with search, an entity page, a read-only SPARQL console, and a data-quality page.
+The project models people, employment history, projects, and skills as RDF and answers five competency questions (CQ1 to CQ5) with SPARQL. Real employee, company, and employment records come from a Wikidata snapshot. Reporting lines, projects, skills, and flags are synthetic and generated from a fixed seed. An Oxigraph triple store holds the graph. A FastAPI backend reads the store and serves a React application with a directory/search portal, an org-chart explorer, an entity page, entity comparison, a read-only SPARQL console, and a data-quality page.
 
 ## Data flow
 

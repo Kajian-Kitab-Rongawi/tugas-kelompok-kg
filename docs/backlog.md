@@ -2,7 +2,7 @@
 
 Status: **Drafted 2026-12-19.** Nothing here is active or approved for implementation; items marked *Decision* need a human decision, items marked *Gated* need their trigger or an approved spec delta first (see [`AGENTS.md`](../AGENTS.md)). When an item becomes active, write its plan under `tasks/` and archive it when done.
 
-Sources: open questions and deferred lists in [`specs/CAPABILITY-MAP.md`](../specs/CAPABILITY-MAP.md), [`specs/SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md), [`specs/SPEC-enrichment.md`](../specs/SPEC-enrichment.md), [`specs/SPEC-web-app.md`](../specs/SPEC-web-app.md), and [`specs/SPEC-pnpm-workspace.md`](../specs/SPEC-pnpm-workspace.md); status read 2026-12-19 (`pytest tests -q` → 410 passed, 20 skipped).
+Sources: open questions and deferred lists in [`specs/CAPABILITY-MAP.md`](../specs/CAPABILITY-MAP.md), [`specs/SPEC-data-pipeline.md`](../specs/SPEC-data-pipeline.md), [`specs/SPEC-enrichment.md`](../specs/SPEC-enrichment.md), [`specs/SPEC-web-app.md`](../specs/SPEC-web-app.md), and [`specs/SPEC-pnpm-workspace.md`](../specs/SPEC-pnpm-workspace.md); status read 2026-12-22 (`pytest tests -q` → 439 passed, 20 skipped).
 
 ## Decisions
 

@@ -21,7 +21,7 @@ All six modules are implemented and all six module specs are approved. The capab
 | `web-app` | [Approved](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
 | `enrichment` | [Approved](specs/SPEC-enrichment.md) | Implemented | [Enrichment](docs/enrichment.md) |
 
-The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with search, an entity view, a read-only SPARQL console with the six saved queries, and a data-quality page.
+The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with a focused Search landing page, separate Directory and Graph overview pages, an interactive org-chart explorer, entity profiles, side-by-side comparisons, a read-only SPARQL console with the six saved queries, and a data-quality page.
 
 ## Quick start
 
@@ -95,6 +95,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Queries spec](specs/SPEC-queries.md) | Approved query definitions for CQ1-CQ5 |
 | [SHACL validation spec](specs/SPEC-shacl-validation.md) | Approved data-quality shapes and validation report |
 | [Web-app spec](specs/SPEC-web-app.md) | Approved browser UI and FastAPI backend specification |
+| [Focused search home spec](specs/SPEC-search-home-focus.md) | Approved focused-home information architecture and CQ suggestion flow |
 | [Enrichment spec](specs/SPEC-enrichment.md) | Approved Skill-to-Wikidata linking |
 | [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |

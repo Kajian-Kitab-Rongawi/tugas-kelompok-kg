@@ -1,6 +1,6 @@
 # Spec: web-app — V1
 
-Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge).
+Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views).
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
@@ -90,14 +90,26 @@ frontend/
   index.html
   src/
     main.tsx
-    App.tsx                        → Hash routing and layout
-    api.ts                         → Typed fetch wrappers for every endpoint
-    pages/Search.tsx
-    pages/Entity.tsx
-    pages/Console.tsx
-    pages/Quality.tsx
-    components/Neighbourhood.tsx    → Deterministic SVG graph
-    components/Timeline.tsx
+    App.tsx                        → Hash routing, topbar, theme switcher, shortcuts, context strip
+    api.ts                         → Typed fetch wrappers for every endpoint + overview SPARQL helpers
+    storage.ts                     → localStorage helpers for theme, pinned/recent entities, SPARQL history
+    styles.css                     → Cardless editorial design system, Light/Dark tokens, print & motion
+    pages/Search.tsx               → Directory portal, live graph stats, charts, and entity search
+    pages/OrgChart.tsx             → Collapsible hr:reportsTo hierarchy explorer (#/org)
+    pages/Entity.tsx               → Entity profile, facet coverage, org tree, contextual CQ2/CQ4/CQ5
+    pages/Compare.tsx              → Side-by-side comparison, Position Skill-Gap, CQ3 path, CQ4 overlap
+    pages/Console.tsx              → CQ picker with IRI autocomplete, SPARQL editor, exports, share URLs
+    pages/Quality.tsx              → SHACL conformance gauge, shape breakdown chart, filterable table
+    components/Neighbourhood.tsx   → Deterministic SVG graph with zoom, type filter, and .svg export
+    components/Timeline.tsx        → Career Span Gantt chart and employment timeline
+    components/OntologyDiagram.tsx → Interactive HR ontology schema SVG
+    components/CommandPalette.tsx  → Ctrl+K quick-jump modal
+    components/ShortcutsModal.tsx  → ? keyboard shortcuts reference modal
+    components/DemoWalkthrough.tsx → 5-step presentation walkthrough modal
+    components/ErrorState.tsx      → Structured HTTP 400/404/502/503/504 error cards with retry
+    components/ErrorBoundary.tsx   → React runtime error recovery boundary
+    components/Toast.tsx           → Event-driven action feedback toasts
+    components/Icons.tsx           → Inline SVG icons and entity monogram avatars
 tests/
   webapp/
     conftest.py                    → FakeStore over an rdflib fixture
@@ -291,10 +303,27 @@ Status: **Draft — pending team review.** Backlog item T3 in [`docs/backlog.md`
 
 **Evidence (2026-12-19, Windows 11, Python 3.14):** `pytest tests/webapp -q` → 159 passed, 8 skipped; full suite → 431 passed, 20 skipped; `pnpm typecheck` and `pnpm build` clean with no frontend change. Live check against Oxigraph 0.5.13, with the graph built from the committed fictional fixture and enriched: `python -m webapp.dev_store --replace` (the command behind `pnpm store:load`) loaded `hr-enriched.ttl`; `/api/entity` returned `wikidataId` `Q28865` for `Python`, `Q1988917` for `Data Analysis`, and `Q179012` for `Project Management`, and `null` for projects; `/api/neighbourhood` for `Python` returned only HR nodes. After touching `hr.ttl`, the same command warned and loaded `hr.ttl` (`wikidataId` `null`); re-enriching and reloading restored `Q28865`. Without `--replace`, a populated store skipped the load.
 
+## Delta 2026-12-20: frontend portal redesign and explorer views
+
+Status: **Draft — pending team review.** Implemented on `feat/frontend` with **zero new dependencies** and **no backend or API contract changes**.
+
+**Why:** the V1 frontend was functionally complete but visually sparse, especially on the empty Search page, and several backend capabilities (`GET /api/cq/{name}` for CQ2–CQ5, `GET /api/health`, and `GET /api/search` for IRI lookup) were underused outside the SPARQL console.
+
+**What changes:**
+
+1. **Cardless editorial design system (`styles.css`, `App.tsx`, `storage.ts`):** theme-adaptive Light/Dark/Auto tokens, hairline grid layout, print stylesheet, global `Ctrl+K` quick-jump, `?` keyboard shortcuts (`g+s/o/c/q`, `t`, `/`), demo walkthrough modal, live clickable Oxigraph health check, toast notifications, structured `ErrorState` + `ErrorBoundary`, and event-driven micro-animations respecting `prefers-reduced-motion`.
+2. **Portal home (`Search.tsx`, `OntologyDiagram.tsx`, `api.ts`):** adds live graph statistics, an interactive HR ontology schema SVG, graph composition bar, Top Skills and Top Employers charts, browsable category directory, and pinned/recent entities using read-only `POST /api/query`.
+3. **New explorer views (`OrgChart.tsx`, `Compare.tsx`):** adds `#/org` (collapsible `hr:reportsTo` hierarchy explorer) and `#/compare?a=…&b=…` (side-by-side comparison, Position Skill-Gap via `hr:requiresSkill`, CQ3 reporting path, and CQ4 overlapping employment).
+4. **Upgraded Entity, Console, and Quality views (`Entity.tsx`, `Timeline.tsx`, `Neighbourhood.tsx`, `Console.tsx`, `Quality.tsx`):** adds Career Span Gantt chart, contextual CQ2/CQ4/CQ5 panels on Entity, zoom/filter/animation and `.svg` export on Neighbourhood, IRI search autocomplete + line-numbered SPARQL editor + shareable `#/console?q=…` URLs + CSV/JSON/TSV/Turtle export on Console, and SHACL conformance gauge + clickable shape breakdown chart on Quality.
+
+**Unchanged:** all backend routes and response schemas in `webapp/`, all Python/Node dependency pins, the ontology, pipeline, enrichment, queries, and SHACL shapes.
+
+**Verification (2026-12-20, Windows 11):** `pnpm typecheck` clean; `pnpm build` clean (`34 modules transformed` into `webapp/static/`); `uv run pytest tests/webapp -q` → 159 passed, 8 skipped.
+
 ## Open Questions
 
 None. The last one — search ordering — was decided on 2026-12-09: prefix matches rank first, then alphabetical label (Option B).
 
 ## AI Usage
 
-Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta. The team approves the scope, the dependency pins, and the API contract.
+Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta; Gemini (Antigravity) assisted with the 2026-12-20 frontend redesign and explorer views delta. The team approves the scope, the dependency pins, and the API contract.

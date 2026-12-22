@@ -1,4 +1,7 @@
 import json
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from rdflib import Graph
@@ -44,6 +47,44 @@ def test_results_are_sorted_and_stable(people):
         for r in first
     ]
     assert keys == sorted(keys)
+
+
+CONCURRENT_SCRIPT = """
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+from rdflib import Graph
+
+from validation import validate_graph
+
+people = Graph().parse(sys.argv[1], format="turtle")
+workers = 8
+barrier = Barrier(workers)
+
+def run(index):
+    barrier.wait()
+    return validate_graph(people, demo=index % 2 == 0)
+
+with ThreadPoolExecutor(max_workers=workers) as pool:
+    reports = list(pool.map(run, range(workers)))
+
+assert all(len(report["results"]) > 0 for report in reports[::2])
+assert all(report["results"] == [] for report in reports[1::2])
+assert validate_graph(people)["results"] == []
+"""
+
+
+def test_concurrent_validations_do_not_corrupt_the_sparql_parser():
+    fixture = Path(__file__).resolve().parents[1] / "queries" / "fixtures" / "people.ttl"
+    completed = subprocess.run(
+        [sys.executable, "-c", CONCURRENT_SCRIPT, str(fixture)],
+        cwd=Path(__file__).resolve().parents[2],
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr
 
 
 def test_result_details(people):
