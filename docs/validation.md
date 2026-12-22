@@ -67,7 +67,7 @@ from validation import validate_graph
 report = validate_graph(Graph().parse("data/generated/hr.ttl"), demo=False)
 ```
 
-`validate_graph` never modifies the graph it receives.
+`validate_graph` never modifies the graph it receives. Calls within a process are serialized because rdflib's SPARQL parser is not thread-safe, so concurrent data-quality requests are safe.
 
 ## Report format
 
@@ -116,6 +116,6 @@ It is added only in memory with `--demo` or `demo=True`. Never copy these triple
 python -m pytest tests/validation -v
 ```
 
-The tests run offline and cover: the shapes file itself (catalogue, names and messages, only declared ontology terms, no imports); the two valid fixtures; one minimal broken graph per problem, each expected to trigger exactly one shape; the demo graph; the report format; and the command's exit codes. CI runs them on every pull request.
+The tests run offline and cover: the shapes file itself (catalogue, names and messages, only declared ontology terms, no imports); the two valid fixtures; one minimal broken graph per problem, each expected to trigger exactly one shape; the demo graph; the report format; concurrent validations from a cold process; and the command's exit codes. CI runs them on every pull request.
 
 Generative AI assisted in drafting this document, the shapes, and the validation code from the approved SHACL validation spec.

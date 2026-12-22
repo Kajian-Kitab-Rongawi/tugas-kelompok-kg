@@ -1,5 +1,6 @@
 """Offline SHACL validation of the HR graph (specs/SPEC-shacl-validation.md)."""
 
+import threading
 from functools import cache
 from pathlib import Path
 
@@ -12,6 +13,7 @@ SHAPES_PATH = ROOT / "shapes" / "hr-shapes.ttl"
 DEMO_PATH = ROOT / "shapes" / "demo-violations.ttl"
 
 _SEVERITY_ORDER = {"Violation": 0, "Warning": 1, "Info": 2}
+_LOCK = threading.Lock()
 
 
 @cache
@@ -55,36 +57,38 @@ def validate_graph(data_graph: Graph, demo: bool = False) -> dict:
 
     With ``demo=True`` the demo violations are added to an in-memory copy;
     ``data_graph`` itself is never modified. No inference and no network access.
+    Calls are serialized because rdflib's SPARQL parser is not thread-safe.
     """
-    data = data_graph
-    if demo:
-        data = Graph()
-        data += data_graph
-        data += _demo()
+    with _LOCK:
+        data = data_graph
+        if demo:
+            data = Graph()
+            data += data_graph
+            data += _demo()
 
-    conforms, results, _ = validate(
-        data,
-        shacl_graph=_shapes(),
-        inference="none",
-        allow_warnings=True,
-        advanced=False,
-    )
-
-    rows = []
-    for result in results.subjects(RDF.type, SH.ValidationResult):
-        focus = results.value(result, SH.focusNode)
-        label = data.value(focus, RDFS.label)
-        rows.append(
-            {
-                "shape": str(_top_level_shape(results.value(result, SH.sourceShape))),
-                "severity": results.value(result, SH.resultSeverity).fragment,
-                "focusNode": _text(focus),
-                "focusLabel": str(label) if label is not None else None,
-                "path": _path(results, results.value(result, SH.resultPath)),
-                "value": _text(results.value(result, SH.value)),
-                "message": _text(results.value(result, SH.resultMessage)),
-            }
+        conforms, results, _ = validate(
+            data,
+            shacl_graph=_shapes(),
+            inference="none",
+            allow_warnings=True,
+            advanced=False,
         )
+
+        rows = []
+        for result in results.subjects(RDF.type, SH.ValidationResult):
+            focus = results.value(result, SH.focusNode)
+            label = data.value(focus, RDFS.label)
+            rows.append(
+                {
+                    "shape": str(_top_level_shape(results.value(result, SH.sourceShape))),
+                    "severity": results.value(result, SH.resultSeverity).fragment,
+                    "focusNode": _text(focus),
+                    "focusLabel": str(label) if label is not None else None,
+                    "path": _path(results, results.value(result, SH.resultPath)),
+                    "value": _text(results.value(result, SH.value)),
+                    "message": _text(results.value(result, SH.resultMessage)),
+                }
+            )
 
     rows.sort(
         key=lambda r: (

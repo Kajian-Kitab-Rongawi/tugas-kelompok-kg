@@ -124,7 +124,7 @@ tests/
     test_conforming.py            → Valid fixtures produce no results
     test_each_shape.py            → One minimal bad graph per shape triggers exactly that shape
     test_demo.py                  → Demo graph yields exactly one result per shape
-    test_report.py                → JSON format, sorting, severity handling, CLI exit codes
+    test_report.py                → JSON format, sorting, severity handling, concurrency, CLI exit codes
 docs/
   validation.md                   → Shape catalogue, report format, and how to run it
 data/reports/                     → Local reports; ignored by git
@@ -137,7 +137,7 @@ All tests use pytest, rdflib, and pySHACL offline.
 - **Conforming graphs:** `ontology/examples/sample.ttl` and `tests/queries/fixtures/people.ttl` give zero results (no Violations and no Warnings). They are read, not modified.
 - **One shape at a time:** for each shape, a minimal Turtle snippet in the test triggers that shape and no other. Cases include: end date before start date; end date equal to start date (passes); missing start date; string-typed date; two `hr:atCompany`; an Employment owned by two Employees; two `hr:reportsTo`; a self-loop and a three-step reporting cycle; a lead who does not collaborate; a key position without required skills; a non-key position without required skills (passes); a missing and a duplicate label; two ongoing positioned Employments (Warning, `conforms` stays true).
 - **Demo graph:** merged with `people.ttl`, it produces exactly one result per catalogue shape, and `conforms` is false.
-- **Report:** field names and types match the contract, sorting is stable across two runs, Warnings do not flip `conforms`, and the CLI returns exit codes 0, 1, and 2 for the three cases.
+- **Report:** field names and types match the contract, sorting is stable across two runs, Warnings do not flip `conforms`, concurrent validations from a cold process keep the parser working, and the CLI returns exit codes 0, 1, and 2 for the three cases.
 - **Shapes hygiene:** every `hr:` IRI in the shapes file is declared in `ontology/hr.ttl`, every top-level shape is in the catalogue, and the shapes file has no `owl:imports`.
 
 ## Code Style
