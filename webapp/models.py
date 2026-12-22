@@ -91,6 +91,7 @@ class QueryInfo(TypedDict):
     name: str
     label: str
     params: list[ParamInfo]
+    sparql: str
 
 
 class QueriesResponse(TypedDict):

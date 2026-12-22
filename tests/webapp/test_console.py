@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 import pytest
 
+import queries
 from webapp.app import create_app
 
 MANAGER = "https://example.org/hr#employee-Q900000002"
@@ -26,6 +27,14 @@ def test_the_catalogue_lists_six_queries_with_typed_parameters(client):
             "example": "https://example.org/hr#employee-Q67217808",
         }
     ]
+
+
+def test_the_catalogue_carries_each_queries_raw_template(client):
+    body = client.get("/api/queries").json()
+
+    for row in body["queries"]:
+        assert row["sparql"] == queries.load_query(row["name"])
+        assert "# @params" in row["sparql"]
 
 
 def test_a_saved_query_returns_bindings(client):

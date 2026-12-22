@@ -63,7 +63,7 @@ export type ParamInfo = {
   example: string;
 };
 
-export type QueryInfo = { name: string; label: string; params: ParamInfo[] };
+export type QueryInfo = { name: string; label: string; params: ParamInfo[]; sparql: string };
 export type QueriesResponse = { queries: QueryInfo[] };
 
 export type QueryResult =

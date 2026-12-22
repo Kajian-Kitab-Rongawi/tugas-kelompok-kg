@@ -9,7 +9,7 @@ Related: [research brief](../research/hris-stakeholder-research.md) · [prior sp
 - **Outcome:** stretch CQ1–CQ5 across a complete HRIS core feature set, tracing each feature to a CQ and labelling it Natural / Derived / Forced (or Cross-cutting / Adjacent).
 - **Primary audience:** course team and assessors first; a hypothetical HR buyer is secondary framing only.
 - **Category boundary:** per the [research brief](../research/hris-stakeholder-research.md), TK-KG is **not** an HRIS/HRMS/HCM. This map is a conceptual stretch, not a claim of current capability. Synthetic reporting/project/skill records are demonstrative and never facts about real named people.
-- **Why now:** preserve the five-CQ dashboard as a separate analytical feature while testing whether the five CQs can seed a credible, broader HRIS scope.
+- **Why now:** test whether the five CQs can seed a credible, broader HRIS scope while keeping CQ1–CQ5 untouched.
 
 ## Scope boundaries
 
@@ -17,7 +17,7 @@ Related: [research brief](../research/hris-stakeholder-research.md) · [prior sp
 - **Adjacent graph-native layer (outside HRIS core):** relationship/project records, shared-employment overlap, and succession/talent evidence (CQ3–CQ5-native).
 - **Out of scope as full modules:** payroll, time/attendance, benefits, ATS, LMS, performance (interfaces only).
 - **Validation:** primary stakeholder interviews/survey are not planned for this course artifact; the interview guide in the research brief remains optional future work.
-- **No HRIS module approved:** no module id, acceptance criteria, or capability-map entry is created. The only approved follow-up spec is the [CQ Dashboard delta](../../specs/SPEC-cq-dashboard.md) (approved 2026-12-22; implementation not yet approved).
+- **No HRIS module approved:** no module id, acceptance criteria, or capability-map entry is created. The separate CQ Dashboard drafted on 2026-12-22 was scrapped the same day; no follow-up spec is pending.
 
 ## Mapping labels
 
@@ -40,7 +40,7 @@ Each feature has exactly one primary label; dual labels from the draft were sett
 | Forced — collapsed to Cross-cutting | Retention/deletion schedule, RBAC/ABAC and field-level access, query/export guardrails and rate limits, DPIA/works-council review, security/ops, identity/SSO, payroll/benefits/ATS/LMS interfaces, admin/configuration, accessibility/localisation. |
 | Forced — dropped | HR case/service request management. It is HR service delivery, not HRIS core, and has no CQ anchor. |
 | Relationship/project/succession evidence | Split into the adjacent graph-native layer outside HRIS core (CQ3–CQ5-native). |
-| Preserved CQ dashboard | Separate analytical surface. The [CQ Dashboard delta spec](../../specs/SPEC-cq-dashboard.md) was approved 2026-12-22; implementation is not yet approved. |
+| CQ dashboard | Separate analytical surface considered on 2026-12-22; scrapped the same day (not pursued). |
 | Stakeholder validation | Not planned for this course artifact. |
 
 ## 1. Core employee & employment records
@@ -123,7 +123,7 @@ Each feature has exactly one primary label; dual labels from the draft were sett
 | Data-quality/validation report | CQ4, CQ2 | Natural | Partial: quality page |
 | Governed ad hoc reporting/query | Cross-cutting | Derived | Read-only SPARQL console; unsafe for real HR data |
 | Management dashboards, scheduled distribution, board packs | CQ1–CQ5 | Derived | None |
-| **Preserved CQ dashboard (separate feature)** | CQ1–CQ5 | Natural | Separate analytical surface; concept only, no design approved |
+| **CQ dashboard (separate feature)** | CQ1–CQ5 | Natural | Scrapped 2026-12-22; not pursued |
 | External/regulatory workforce reporting exports | CQ1, CQ2, CQ5 | Forced | None |
 
 ## 8. Access, privacy, compliance & audit
@@ -165,7 +165,7 @@ Each feature has exactly one primary label; dual labels from the draft were sett
 - **Cross-cutting (no CQ anchor):** retention, security/ops, access control, audit, privacy governance, integration/admin, accessibility.
 - **Adjacent graph-native layer (outside HRIS core):** relationship paths, shared projects, shared-employment overlap, succession candidate evidence. Graph-native strengths of TK-KG, not an HRIS-core claim; high privacy sensitivity.
 - **Dropped from scope:** HR case/service request management.
-- **Preserved separately:** the five-CQ dashboard remains a distinct analytical surface and is a documented concept only, not a replacement for operational HRIS screens.
+- **Dropped:** the separate five-CQ dashboard (2026-12-22); the SPARQL Console's saved CQ templates remain available for ad-hoc inspection.
 
 ## What this does not change
 
