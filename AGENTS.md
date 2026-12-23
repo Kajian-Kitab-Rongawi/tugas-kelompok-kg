@@ -13,7 +13,7 @@ Enterprise HR Knowledge Graph course project. All documents, code, comments, and
 | Plans | Completed plans live under [`docs/archive/tasks/`](docs/archive/tasks/); active plans live in `tasks/` and are archived when done. |
 | [`docs/ai-usage-policy.md`](docs/ai-usage-policy.md) | Generative AI attribution rules. |
 
-All six module specs are approved and all six modules are implemented. `tasks/todo.md` is a local ignored checklist, not shared documentation.
+All six module specs are approved and all six modules are implemented.
 
 ## Build order
 
@@ -21,13 +21,14 @@ All six module specs are approved and all six modules are implemented. `tasks/to
 
 ## Commands
 
-Use the commands in each module spec. The environment is uv-managed: run `uv sync`, then `source .venv/bin/activate`; see [docs/packaging.md](docs/packaging.md). The [ontology spec](specs/SPEC-ontology.md) has setup, parse-check, and test commands. The ontology module has no build, lint, or server step.
+Use the commands in each module spec. The environment is uv-managed: run `uv sync`, then `source .venv/bin/activate`; see [docs/packaging.md](docs/packaging.md). The [ontology spec](specs/SPEC-ontology.md) has setup, parse-check, and test commands. The ontology module has no build, lint, or server step. Enable the local guard once per clone: `git config core.hooksPath .githooks`.
 
 ## Project rules
 
 - Trace every new term to at least one CQ1-CQ5; update the coverage table in [`docs/ontology.md`](docs/ontology.md).
 - No reasoner and no network at test time. pySHACL runs offline: as the pipeline's conformance gate and in the `shacl-validation` module, always against local shapes and fixtures.
 - Never commit real HR data, PII, the Wikidata snapshot, or the generated graph.
+- Local-only files stay local: env overrides (`.env*`), agent/tooling state (`.commandcode/`, `.mcp.json`), session logs (`session-*.md`), and todo checklists are gitignored by pattern. Never force-add them (except repo-authored `.agents/skills/`), ignore new local artifacts by pattern rather than per-file entries, and never link them from tracked docs.
 - Keep `tasks/` active-only; archive completed task files under [`docs/archive/tasks/`](docs/archive/tasks/).
 - Do not add a dependency without approval; see the `Boundaries` section of the active module spec.
 - Change the spec first when a decision changes, then the code.
@@ -42,7 +43,7 @@ Use the commands in each module spec. The environment is uv-managed: run `uv syn
 | Break work down | `planning-and-task-breakdown` |
 | Implement | `incremental-implementation`, `test-driven-development` |
 | Something fails | `debugging-and-error-recovery` |
-| Before committing | `code-review-and-quality`, `code-simplification`, plus the docs/generated-file freshness sweep in Project rules |
+| Before committing | `code-review-and-quality`, `code-simplification`, `docs-freshness-sweep` (the docs/generated-file sweep in Project rules) |
 | Commit | `git-workflow-and-versioning` |
 | Record a decision | `documentation-and-adrs` |
 

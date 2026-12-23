@@ -1,6 +1,6 @@
 # Spec: web-app — V1
 
-Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views). **Delta 2026-12-23 (single-canvas frontend): implemented — see [single-canvas frontend spec](SPEC-single-canvas-frontend.md).**
+Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views). **Delta 2026-12-22 (saved query seeds the free-form SPARQL editor): implemented;** see [delta 2026-12-22](#delta-2026-12-22-saved-query-seeds-the-free-form-sparql-editor). **Delta 2026-12-23 (single-canvas frontend): implemented — see [single-canvas frontend spec](SPEC-single-canvas-frontend.md).**
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
@@ -106,6 +106,7 @@ frontend/
     components/ErrorBoundary.tsx   → React runtime error recovery boundary
     components/Toast.tsx           → Event-driven action feedback toasts
     components/Icons.tsx           → Inline SVG icons and entity monogram avatars
+    components/useModalFocus.ts    → Focus trap and focus restoration for modals
 tests/
   webapp/
     conftest.py                    → FakeStore over an rdflib fixture
@@ -323,7 +324,7 @@ Status: **Draft — pending team review; portal chrome superseded 2026-12-23** b
 
 ## Delta 2026-12-22: saved query seeds the free-form SPARQL editor
 
-Status: **Implemented.** Branch `feat/cq-dashboard`.
+Status: **Implemented** on `feat/cq-dashboard`; merged in PR #22.
 
 **Why:** the Console's Saved queries tab ran queries bound by the backend and kept the CQ SPARQL out of the editor. The Console becomes one free-form view whose picker loads a CQ's raw template.
 
@@ -336,7 +337,7 @@ Status: **Implemented.** Branch `feat/cq-dashboard`.
 
 **Unchanged:** the CQ1–CQ5 `.rq` definitions, catalogue parameters, `/api/cq/{name}` and its Entity/Compare callers, all other endpoints, the dependency pins, and the ontology.
 
-**Verification (2026-12-22):** `python -m pytest tests -q` → 440 passed, 20 skipped; `pnpm typecheck` and `pnpm build` pass. `tests/webapp/test_console.py` asserts each `/api/queries` entry carries the matching `.rq` text.
+**Verification (2026-12-22):** `python -m pytest tests -q` → 440 passed, 20 skipped; `pnpm typecheck` and `pnpm build` pass. `tests/webapp/test_console.py` asserts each `/api/queries` entry carries the matching `.rq` text. Re-verified 2026-12-23: 441 passed, 20 skipped; `pnpm typecheck` and `pnpm build` clean (31 modules).
 
 ## Delta 2026-12-23: single-canvas frontend
 

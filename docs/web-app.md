@@ -51,6 +51,26 @@ pnpm dev:backend
 pnpm dev:frontend
 ```
 
+To open the UI from another device, expose only the Vite dev server:
+
+```sh
+# Full stack with the UI on every interface; the API and store stay local
+pnpm dev:network
+
+# Frontend only, exposed (pair with pnpm store:up / pnpm dev:backend)
+pnpm dev:frontend:network
+```
+
+Vite prints the network URLs next to the local one; `vite --host 0.0.0.0` is the only change, so the API proxy is untouched. The browser's `/api` calls are proxied by Vite on this machine, so the FastAPI backend (`127.0.0.1:8000`) and the Oxigraph store (`127.0.0.1:7878`) are not exposed themselves. The dev server has no authentication, so use this only on a trusted network (LAN or VPN).
+
+Vite accepts `localhost` and IP addresses as the request `Host` header by default. To open the UI by hostname, set `DEV_ALLOWED_HOSTS` as a comma-separated list in the git-ignored `frontend/.env.local` or in the shell:
+
+```sh
+DEV_ALLOWED_HOSTS=a36-milik-fernanda,my-laptop.local pnpm dev:network
+```
+
+`DEV_ALLOWED_HOSTS=*` disables the host allow-list entirely; do this only on a trusted network.
+
 Open `http://localhost:5173/` for the Vite dev server (or `http://127.0.0.1:8000/api/docs` when running only the backend).
 
 ## Build and serve on one origin
@@ -111,12 +131,12 @@ The suite runs real SPARQL through rdflib against `tests/webapp/fixtures/graph.t
 
 The earlier portal verification (2026-12-22) covered the superseded eight-view UI and is retained in the [non-landing UI hierarchy spec](../specs/SPEC-non-landing-ui-hierarchy.md#verification-record-2026-12-22) for history.
 
-On 2026-12-23 the single-canvas UI was verified against the production build (`pnpm build`) served by FastAPI on `127.0.0.1:8010` backed by an offline `FakeStore` over `tests/webapp/fixtures/graph.ttl` (including a quality graph fetch); no Docker/Oxigraph container or real HR data was used. `python -m pytest tests/webapp -v` → 160 passed, 8 skipped; `pnpm typecheck` and `pnpm build` pass; `git diff --check` is clean.
+On 2026-12-23 the single-canvas UI was verified against the production build (`pnpm build`) served by FastAPI on `127.0.0.1:8010` backed by an offline `FakeStore` over `tests/webapp/fixtures/graph.ttl` (including a quality graph fetch); no Docker/Oxigraph container or real HR data was used. `python -m pytest tests/webapp -v` → 161 passed, 8 skipped; `pnpm typecheck` and `pnpm build` pass; `git diff --check` is clean.
 
 Browser checks covered `#/`, `#/console` (including `?q=` and `?cq=` deep links), `#/entity` (employee, skill, invalid-IRI 400), `#/compare` (direct and opened from Entity), `#/org` (direct, valid employee focus, invalid `iri`), and `#/quality` (direct and from the plain utility link); `#/directory` and `#/overview` normalized to `#/`. Search → Entity → Back restored the query and results; the Search ↔ SPARQL toggle preserved unsubmitted text/results in both modes and focused `#search` / `#sparql`; Console mounted and fetched `/api/queries` only on first activation; selecting `cq5_succession_candidates` loaded the template without running it; `Ctrl+Enter` ran a free-form query and rendered two rows; `#/` loaded only `/api/health` with no quality preload; Pin and saved/recent Compare chips were absent; `/` focused search, `t` cycled theme to Light and persisted, `?` and `Ctrl+K` opened no dialogs, and `g` did not navigate.
 
 A same-origin iframe sweep at 320 CSS px and 640 CSS px (equivalent viewport width for 200% zoom on a 1280 px window) measured `documentElement.scrollWidth === clientWidth` on every route with no page-level horizontal overflow; Compare's wide table scrolled inside its contained wrapper as intended. This is expert browser/keyboard inspection, not a claim of WCAG 2.2 AA conformance; screen-reader testing and real-data/high-volume checks were not run.
 
-Later on 2026-12-23 the folded Console history sidebar, editor toolbar, and results-scroll behavior were verified with headless Chrome at 1440×900 and 320×800: history persisted in `hrkg-sparql-history` across reloads; the sidebar opened as a right-anchored top-layer modal without shifting the hero column; closing (selection, Close, `Escape`, or navigating away from `#/console`) slides it back out to the right before the dialog closes, instantly under reduced motion; Run scrolled the result below the sticky utilities bar with the 80vh tail and 250 ms entrance delay (0 ms under reduced motion); Clear history removed the stored key; the sidebar fit at 320 px with no dialog or page overflow; and every route had zero page-level horizontal overflow. `python -m pytest tests/webapp -v` → 160 passed, 8 skipped; `pnpm typecheck` and `pnpm build` pass.
+Later on 2026-12-23 the folded Console history sidebar, editor toolbar, and results-scroll behavior were verified with headless Chrome at 1440×900 and 320×800: history persisted in `hrkg-sparql-history` across reloads; the sidebar opened as a right-anchored top-layer modal without shifting the hero column; closing (selection, Close, `Escape`, or navigating away from `#/console`) slides it back out to the right before the dialog closes, instantly under reduced motion; Run scrolled the result below the sticky utilities bar with the 80vh tail and 250 ms entrance delay (0 ms under reduced motion); Clear history removed the stored key; the sidebar fit at 320 px with no dialog or page overflow; and every route had zero page-level horizontal overflow. `python -m pytest tests/webapp -v` → 161 passed, 8 skipped; `pnpm typecheck` and `pnpm build` pass.
 
 Generative AI assisted in drafting this document, implementing the single-canvas changes, folding the Console history sidebar and results-scroll refinements, and running the browser-based validation.

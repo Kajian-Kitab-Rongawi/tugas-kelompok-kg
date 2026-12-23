@@ -162,7 +162,7 @@ graph LR
         style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
         42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
         style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
-        43["<div style='font-weight: bold'>Query Console Service</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Typed parameter metadata for<br />the six saved queries, the<br />update-keyword guard, and<br />classification of the store's<br />answer by Content-Type.</div>"]
+        43["<div style='font-weight: bold'>Query Console Service</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Typed metadata and raw<br />templates for the six saved<br />queries, the update-keyword<br />guard, and classification of<br />the store's answer by<br />Content-Type.</div>"]
         style 43 fill:#85bbf0,stroke:#5d82a8,color:#000000
         44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
         style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
@@ -291,7 +291,7 @@ graph LR
         style 41 fill:#85bbf0,stroke:#5d82a8,color:#000000
         42["<div style='font-weight: bold'>Entity Reads</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, SPARQL]</div><div style='font-size: 80%; margin-top:10px'>Label search, entity detail,<br />and the depth-1<br />neighbourhood. Every IRI is<br />checked against the HR<br />namespace before it reaches a<br />query.</div>"]
         style 42 fill:#85bbf0,stroke:#5d82a8,color:#000000
-        43["<div style='font-weight: bold'>Query Console Service</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Typed parameter metadata for<br />the six saved queries, the<br />update-keyword guard, and<br />classification of the store's<br />answer by Content-Type.</div>"]
+        43["<div style='font-weight: bold'>Query Console Service</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Typed metadata and raw<br />templates for the six saved<br />queries, the update-keyword<br />guard, and classification of<br />the store's answer by<br />Content-Type.</div>"]
         style 43 fill:#85bbf0,stroke:#5d82a8,color:#000000
         44["<div style='font-weight: bold'>Store Client</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, urllib]</div><div style='font-size: 80%; margin-top:10px'>The only code that opens a<br />connection to Oxigraph:<br />SPARQL over POST /query and a<br />Graph Store GET. It never<br />calls /update.</div>"]
         style 44 fill:#85bbf0,stroke:#5d82a8,color:#000000
@@ -368,7 +368,7 @@ graph LR
 
 ## Local development deployment
 
-Three processes on loopback. The Vite dev server is absent in the single-origin build.
+Three processes; the API and store stay on loopback, pnpm dev:network optionally exposes the Vite dev server, and Vite is absent in the single-origin build.
 
 ```mermaid
 graph LR

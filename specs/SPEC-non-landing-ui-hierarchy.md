@@ -4,7 +4,7 @@
 
 Status: **Implemented and browser-validated on 2026-12-22; superseded 2026-12-23 by [Spec Delta: Single-Canvas Frontend](SPEC-single-canvas-frontend.md); human review/commit pending (superseded).** Approved by the user on 2026-12-21; UX defaults recorded 2026-12-21; see [approved decisions](#approved-ux-decisions) and [verification record](#verification-record-2026-12-22).
 
-Related: [web-app spec](SPEC-web-app.md) · [focused search home spec](SPEC-search-home-focus.md) · [web-app guide](../docs/web-app.md).
+Related: [web-app spec](SPEC-web-app.md) · [focused search home spec](SPEC-search-home-focus.md) · [web-app guide](../docs/web-app.md) · [archived plan](../docs/archive/tasks/plan-non-landing-ui-hierarchy.md).
 
 ## Objective
 
@@ -143,6 +143,8 @@ Validation ran against the local dev stack (`localhost:5173`, FastAPI `127.0.0.1
 - **Defects fixed during validation:** Career/Skills facet focus targets; Help menu clipping at 320px and focus return to the Help summary when launching dialogs; sticky-header focus scrolling (`scroll-padding-top`); absent-Wikidata facet made non-interactive; duplicate hardcoded error-page Search returns removed from Entity/Compare; Compare loading reset on cleared pair.
 - **Remaining limitations:** This is expert browser/keyboard/AX-tree inspection, not a claim of WCAG 2.2 AA conformance. Real assistive-technology testing (screen readers), task-based usability testing, and tree testing were not performed; participant counts and pass criteria remain open. High-volume/long-content checks used synthetic intercepted responses because the demo store is small. Headless viewport/device-scale emulation is not identical to browser zoom. Several pre-existing inline links and controls (for example timeline links and the Quality demo checkbox) remain below 24 CSS px in one dimension; newly introduced disclosure summaries and Org toggle targets were raised to roughly 24px, but a full legacy target-size pass was not undertaken. Only a pre-existing missing `/favicon.ico` request logs a 404.
 
+**Amended 2026-12-23:** the Search CQ1–CQ5 suggestion list and Clear chip were removed per the [focused search home amendment](SPEC-search-home-focus.md#amendment-2026-12-23); the Search CQ-suggestion assertion in the 2026-12-22 record above predates that removal.
+
 ## Boundaries
 
 - **Always:**
@@ -174,10 +176,10 @@ Validation ran against the local dev stack (`localhost:5173`, FastAPI `127.0.0.1
 
 1. What participant counts and pass criteria should be agreed for usability and IA validation?
 
-## Implementation Preconditions
+## Implementation Preconditions (completed)
 
-- The user approved proceeding on the current branch; inspect overlapping diffs in the dirty worktree before editing and preserve all pre-existing changes.
-- The 2026-12-20 frontend portal redesign delta and PR #20 remain pending disposition. Proceed only after checking the relevant diffs for conflicts; do not merge, close, or alter the PR as part of this delta.
+- The user approved proceeding on the current branch; overlapping diffs in the dirty worktree were inspected and pre-existing changes preserved.
+- The 2026-12-20 frontend portal redesign delta and PR #20 were checked for conflicts; this delta did not alter that PR's disposition.
 
 ## AI Usage
 
