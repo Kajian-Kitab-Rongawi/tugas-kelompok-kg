@@ -1,6 +1,8 @@
 # Spec Delta: Focused Search Home
 
-Status: **Approved by the user on 2026-12-21; implemented. Amended 2026-12-23:** CQ1–CQ5 template suggestions were removed from the landing page; see [amendment 2026-12-23](#amendment-2026-12-23).
+> **Superseded 2026-12-23 by [Spec Delta: Single-Canvas Frontend](SPEC-single-canvas-frontend.md).** Directory and Graph overview were retired; the landing hero now toggles between Search and SPARQL in one canvas. This file is retained for history.
+
+Status: **Approved by the user on 2026-12-21. Superseded 2026-12-23 by [Spec Delta: Single-Canvas Frontend](SPEC-single-canvas-frontend.md); amended 2026-12-23 (history):** CQ1–CQ5 template suggestions were removed from the landing page; see [amendment 2026-12-23](#amendment-2026-12-23).
 
 Related: [web-app spec](SPEC-web-app.md) · [queries spec](SPEC-queries.md) · [web-app guide](../docs/web-app.md).
 

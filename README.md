@@ -21,7 +21,7 @@ All six modules are implemented and all six module specs are approved. The capab
 | `web-app` | [Approved](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
 | `enrichment` | [Approved](specs/SPEC-enrichment.md) | Implemented | [Enrichment](docs/enrichment.md) |
 
-The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with a focused Search landing page, separate Directory and Graph overview pages, an interactive org-chart explorer, entity profiles, side-by-side comparisons, a read-only SPARQL console with the six saved CQ templates, and a data-quality page.
+The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a single-canvas React application: a centered Search hero with an in-place Search ↔ SPARQL toggle, an interactive org-chart explorer, entity profiles, side-by-side comparisons, a read-only SPARQL console with the six saved CQ templates, and a data-quality page, with only a minimal utilities row (wordmark, theme, store status, Data quality) around the canvas.
 
 ## Get started
 
@@ -96,8 +96,9 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Queries spec](specs/SPEC-queries.md) | Approved query definitions for CQ1-CQ5 |
 | [SHACL validation spec](specs/SPEC-shacl-validation.md) | Approved data-quality shapes and validation report |
 | [Web-app spec](specs/SPEC-web-app.md) | Approved browser UI and FastAPI backend specification |
-| [Focused search home spec](specs/SPEC-search-home-focus.md) | Approved focused-home information architecture |
-| [Non-landing UI hierarchy spec](specs/SPEC-non-landing-ui-hierarchy.md) | Approved presentation-hierarchy delta for the seven non-landing destinations |
+| [Single-canvas frontend spec](specs/SPEC-single-canvas-frontend.md) | Approved and implemented single-canvas frontend delta (supersedes focused search home and non-landing hierarchy) |
+| [Focused search home spec](specs/SPEC-search-home-focus.md) | Historical delta, superseded by the single-canvas frontend spec |
+| [Non-landing UI hierarchy spec](specs/SPEC-non-landing-ui-hierarchy.md) | Historical delta, superseded by the single-canvas frontend spec |
 | [Enrichment spec](specs/SPEC-enrichment.md) | Approved Skill-to-Wikidata linking |
 | [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |
 | [Data-pipeline guide](docs/data-pipeline.md) | Wikidata source, snapshot contract, run commands, and verification record |

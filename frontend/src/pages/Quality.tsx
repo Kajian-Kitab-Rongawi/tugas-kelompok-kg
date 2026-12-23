@@ -254,7 +254,7 @@ export function Quality() {
               <p className={`kpi-value ${report.violationCount > 0 ? "kpi-danger" : ""}`}>
                 {report.violationCount}
               </p>
-              <p className="muted" style={{ margin: "0.25rem 0 0", fontSize: "0.78rem" }}>
+              <p className="muted" style={{ margin: "0.25rem 0 0", fontSize: "var(--text-xs)" }}>
                 Blocking constraint failures
               </p>
             </div>
@@ -264,7 +264,7 @@ export function Quality() {
               <p className={`kpi-value ${report.warningCount > 0 ? "kpi-warn" : ""}`}>
                 {report.warningCount}
               </p>
-              <p className="muted" style={{ margin: "0.25rem 0 0", fontSize: "0.78rem" }}>
+              <p className="muted" style={{ margin: "0.25rem 0 0", fontSize: "var(--text-xs)" }}>
                 Advisory data-quality notices
               </p>
             </div>
@@ -341,7 +341,7 @@ export function Quality() {
                 <ShieldIcon width={28} height={28} className="clean-state-icon" />
                 <div>
                   <p className="clean-state-title">No data-quality problems found.</p>
-                  <p className="muted" style={{ margin: "0.2rem 0 0", fontSize: "0.84rem" }}>
+                  <p className="muted" style={{ margin: "0.2rem 0 0", fontSize: "var(--text-sm)" }}>
                     All entities, employment dates, skills, and relationships satisfy the local
                     SHACL shapes. Enable “Include demo violations” above to preview constraint
                     reporting.

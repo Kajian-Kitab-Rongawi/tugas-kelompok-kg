@@ -18,7 +18,7 @@ function localId(iri: string): string {
   return iri.split("#").pop() ?? iri;
 }
 
-export function Search() {
+export function Search({ active = true }: { active?: boolean }) {
   const [query, setQuery] = useState("");
   const [activeType, setActiveType] = useState("All");
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -30,6 +30,7 @@ export function Search() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.key === "/" &&
@@ -42,7 +43,7 @@ export function Search() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [active]);
 
   useEffect(() => {
     const text = query.trim();
@@ -127,21 +128,21 @@ export function Search() {
   }
 
   return (
-    <section className="portal-view">
-      <header className="portal-hero">
-        <div className="portal-hero-copy">
-          <h2 className="portal-hero-title">Search the HR graph</h2>
-          <p className="portal-hero-sub">
+    <section className="search-hero">
+      <header className="search-hero-head">
+        <div className="hero-copy">
+          <h2 className="hero-title">Search the HR graph</h2>
+          <p className="hero-sub">
             Find people, companies, skills, projects, and other workforce entities.
           </p>
         </div>
 
-        <div className="portal-search-box">
+        <div className="hero-search-box">
           <label htmlFor="search" className="sr-only">
             Find a person, company, project, skill, or unit
           </label>
-          <div className="portal-search-input-wrap">
-            <SearchIcon className="portal-search-icon" />
+          <div className="hero-search-input-wrap">
+            <SearchIcon className="hero-search-icon" />
             <input
               ref={inputRef}
               id="search"
@@ -153,13 +154,13 @@ export function Search() {
               autoComplete="off"
             />
           </div>
-          <div className="portal-quick-row">
-            <span className="portal-quick-label">Try:</span>
+          <div className="hero-quick-row">
+            <span className="hero-quick-label">Try:</span>
             {EXAMPLES.map((term) => (
               <button
                 key={term}
                 type="button"
-                className="portal-chip"
+                className="hero-chip"
                 onClick={() => setQuery(term)}
               >
                 {term}

@@ -22,7 +22,6 @@ import {
 import { Neighbourhood } from "../components/Neighbourhood";
 import { Timeline } from "../components/Timeline";
 import { notify } from "../components/Toast";
-import { isPinnedEntity, pushRecentEntity, togglePinnedEntity } from "../storage";
 
 function Link({ iri, label }: { iri: string; label: string | null }) {
   return <a href={`#/entity?iri=${encodeURIComponent(iri)}`}>{displayName({ iri, label })}</a>;
@@ -123,14 +122,14 @@ function ContextualCqSection({ data }: { data: EntityResponse }) {
         <div className="entity-cq-actions">
           {isCompany && (
             <>
-              <label htmlFor="cq2-min-years" style={{ margin: 0, fontSize: "0.78rem" }}>
+              <label htmlFor="cq2-min-years" style={{ margin: 0, fontSize: "var(--text-xs)" }}>
                 Min years
               </label>
               <select
                 id="cq2-min-years"
                 value={minYears}
                 onChange={(event) => setMinYears(event.target.value)}
-                style={{ width: "auto", padding: "0.2rem 0.45rem", fontSize: "0.8rem" }}
+                style={{ width: "auto", padding: "0.2rem 0.45rem", fontSize: "var(--text-sm)" }}
               >
                 <option value="0">0+</option>
                 <option value="1">1+</option>
@@ -141,7 +140,7 @@ function ContextualCqSection({ data }: { data: EntityResponse }) {
           )}
           <a
             href={`#/console?cq=${encodeURIComponent(cqMeta.name)}`}
-            style={{ fontSize: "0.8rem", fontWeight: 550 }}
+            style={{ fontSize: "var(--text-sm)", fontWeight: 550 }}
           >
             Open in Console →
           </a>
@@ -194,7 +193,6 @@ export function Entity({ iri }: { iri: string }) {
   const [data, setData] = useState<EntityResponse | null>(null);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
-  const [pinned, setPinned] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
@@ -202,7 +200,6 @@ export function Entity({ iri }: { iri: string }) {
     setData(null);
     setError(null);
     setCopied(false);
-    setPinned(isPinnedEntity(iri));
 
     if (!iri) {
       setError({ status: 400, message: "No entity IRI in the address." });
@@ -211,14 +208,7 @@ export function Entity({ iri }: { iri: string }) {
 
     entity(iri)
       .then((body) => {
-        if (!cancelled) {
-          setData(body);
-          pushRecentEntity({
-            iri: body.iri,
-            label: body.label,
-            type: body.types[0] ?? "Entity",
-          });
-        }
+        if (!cancelled) setData(body);
       })
       .catch((exc: unknown) => {
         if (cancelled) return;
@@ -233,17 +223,6 @@ export function Entity({ iri }: { iri: string }) {
       cancelled = true;
     };
   }, [iri, reloadTick]);
-
-  function handleTogglePin() {
-    if (!data) return;
-    const nowPinned = togglePinnedEntity({
-      iri: data.iri,
-      label: data.label,
-      type: data.types[0] ?? "Entity",
-    });
-    setPinned(nowPinned);
-    notify(nowPinned ? `Pinned ${data.label ?? "entity"}` : "Removed from pinned entities");
-  }
 
   function copyIri() {
     if (!data) return;
@@ -342,14 +321,6 @@ export function Entity({ iri }: { iri: string }) {
                 <span aria-hidden="true">↗</span>
               </a>
             )}
-            <button
-              type="button"
-              className={`entity-banner-btn${pinned ? " entity-banner-btn-pinned" : ""}`}
-              aria-pressed={pinned}
-              onClick={handleTogglePin}
-            >
-              {pinned ? "★ Pinned" : "☆ Pin"}
-            </button>
             <a
               className="entity-banner-btn"
               href={`#/compare?a=${encodeURIComponent(data.iri)}`}
@@ -501,7 +472,7 @@ export function Entity({ iri }: { iri: string }) {
                         <EntityAvatar label={displayName(project)} type="Project" />
                         <div className="project-card-body">
                           <span className="project-card-name">{displayName(project)}</span>
-                          <span className="muted" style={{ fontSize: "0.76rem" }}>
+                          <span className="muted" style={{ fontSize: "var(--text-2xs)" }}>
                             {project.isLead ? "Project lead" : "Collaborator"}
                           </span>
                         </div>
@@ -540,7 +511,7 @@ export function Entity({ iri }: { iri: string }) {
                     <EntityAvatar label={displayName(data.belongsTo)} type="OrgUnit" />
                     <div className="unit-feature-body">
                       <span className="unit-feature-name">{displayName(data.belongsTo)}</span>
-                      <span className="mono muted" style={{ fontSize: "0.74rem" }}>
+                      <span className="mono muted" style={{ fontSize: "var(--text-2xs)" }}>
                         hr:{data.belongsTo.iri.split("#").pop() ?? data.belongsTo.iri}
                       </span>
                     </div>
@@ -557,7 +528,17 @@ export function Entity({ iri }: { iri: string }) {
                     <UsersIcon className="card-head-icon" />
                     <h4 className="card-title" style={{ margin: 0 }}>Reporting Hierarchy</h4>
                   </div>
-                  <span className="count-pill">{data.reports.length} reports</span>
+                  <div className="entity-subsection-actions">
+                    <span className="count-pill">{data.reports.length} reports</span>
+                    {data.types.includes("Employee") && (
+                      <a
+                        className="entity-banner-btn"
+                        href={`#/org?iri=${encodeURIComponent(data.iri)}`}
+                      >
+                        Open org chart
+                      </a>
+                    )}
+                  </div>
                 </div>
                 <div className="org-tree">
                   {/* Manager level */}

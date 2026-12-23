@@ -1,57 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { health } from "./api";
-import { CommandPalette } from "./components/CommandPalette";
-import { DemoWalkthrough } from "./components/DemoWalkthrough";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import {
-  BuildingIcon,
-  DatabaseIcon,
-  SearchIcon,
-  ShieldIcon,
-  TerminalIcon,
-  UsersIcon,
-} from "./components/Icons";
-import { ShortcutsModal } from "./components/ShortcutsModal";
+import { SearchIcon, TerminalIcon } from "./components/Icons";
 import { notify, ToastHost } from "./components/Toast";
 import { Compare } from "./pages/Compare";
 import { Console } from "./pages/Console";
-import { Directory } from "./pages/Directory";
 import { Entity } from "./pages/Entity";
 import { OrgChart } from "./pages/OrgChart";
-import { Overview } from "./pages/Overview";
 import { Quality } from "./pages/Quality";
 import { Search } from "./pages/Search";
 import { applyTheme, readTheme, writeTheme, type ThemeMode } from "./storage";
 
 type Route =
   | { page: "search" }
-  | { page: "directory"; type: string | null }
-  | { page: "overview" }
-  | { page: "org" }
+  | { page: "console"; cq: string | null; q: string | null }
   | { page: "entity"; iri: string }
   | { page: "compare"; a: string; b: string }
-  | { page: "console"; cq: string | null; q: string | null }
+  | { page: "org"; iri: string | null }
   | { page: "quality" };
 
 type StoreStatus = "checking" | "ok" | "unreachable";
+type HeroMode = "search" | "sparql";
 
 function parseHash(hash: string): Route {
   const [path, query] = hash.replace(/^#/, "").split("?");
   const params = new URLSearchParams(query ?? "");
-  if (path === "/directory") {
-    return { page: "directory", type: params.get("type") };
-  }
-  if (path === "/overview") {
-    return { page: "overview" };
-  }
   if (path === "/entity") {
     return { page: "entity", iri: params.get("iri") ?? "" };
   }
-  if (path === "/org") {
-    return { page: "org" };
-  }
   if (path === "/compare") {
     return { page: "compare", a: params.get("a") ?? "", b: params.get("b") ?? "" };
+  }
+  if (path === "/org") {
+    return { page: "org", iri: params.get("iri") || null };
   }
   if (path === "/console") {
     return { page: "console", cq: params.get("cq"), q: params.get("q") };
@@ -62,20 +43,41 @@ function parseHash(hash: string): Route {
   return { page: "search" };
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+function normalizeHash(raw: string): string {
+  if (!raw) {
+    window.history.replaceState(null, "", "#/");
+    return "#/";
+  }
+  if (parseHash(raw).page === "search" && raw !== "#/") {
+    window.history.replaceState(null, "", "#/");
+    return "#/";
+  }
+  return raw;
 }
 
-const NAV = [
-  { href: "#/", label: "Search", page: "search" as const, icon: SearchIcon },
-  { href: "#/directory", label: "Directory", page: "directory" as const, icon: BuildingIcon },
-  { href: "#/overview", label: "Graph overview", page: "overview" as const, icon: DatabaseIcon },
-  { href: "#/org", label: "Org Chart", page: "org" as const, icon: UsersIcon },
-  { href: "#/console", label: "SPARQL Console", page: "console" as const, icon: TerminalIcon },
-  { href: "#/quality", label: "Data Quality", page: "quality" as const, icon: ShieldIcon },
-];
+function routeLabel(route: Route): string {
+  switch (route.page) {
+    case "search":
+      return "Search";
+    case "console":
+      return "SPARQL console";
+    case "entity":
+      return "Entity";
+    case "compare":
+      return "Compare";
+    case "org":
+      return "Org chart";
+    case "quality":
+      return "Data quality";
+  }
+}
+
+function routeKey(route: Route): string {
+  if (route.page === "entity") return `entity:${route.iri}`;
+  if (route.page === "compare") return `compare:${route.a}:${route.b}`;
+  if (route.page === "org") return `org:${route.iri ?? ""}`;
+  return route.page;
+}
 
 const THEME_ORDER: ThemeMode[] = ["system", "light", "dark"];
 const THEME_LABEL: Record<ThemeMode, string> = {
@@ -85,30 +87,21 @@ const THEME_LABEL: Record<ThemeMode, string> = {
 };
 
 export function App() {
-  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const [route, setRoute] = useState<Route>(() => parseHash(normalizeHash(window.location.hash)));
   const [storeStatus, setStoreStatus] = useState<StoreStatus>("checking");
   const [refreshingStore, setRefreshingStore] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => readTheme());
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(false);
-  const [showTopBtn, setShowTopBtn] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const gChordRef = useRef<number | null>(null);
-  const currentHashRef = useRef(window.location.hash || "#/");
-  const contextReturnHashRef = useRef<string | null>(null);
-  const helpMenuRef = useRef<HTMLDetailsElement>(null);
-
-  const routeKey =
-    route.page === "entity"
-      ? `entity:${route.iri}`
-      : route.page === "compare"
-        ? `compare:${route.a}:${route.b}`
-        : route.page === "directory"
-          ? `directory:${route.type ?? ""}`
-        : route.page === "console"
-          ? `console:${route.cq ?? ""}:${route.q ?? ""}`
-          : route.page;
+  const [consoleActivated, setConsoleActivated] = useState(
+    () => parseHash(window.location.hash).page === "console",
+  );
+  const [consoleSeed, setConsoleSeed] = useState<{ cq: string | null; q: string | null }>(() => {
+    const initial = parseHash(window.location.hash);
+    return initial.page === "console" ? { cq: initial.cq, q: initial.q } : { cq: null, q: null };
+  });
+  const [heroFocus, setHeroFocus] = useState<HeroMode | null>(null);
+  const clearHeroFocus = useCallback(() => setHeroFocus(null), []);
+  const currentHashRef = useRef(normalizeHash(window.location.hash));
+  const previousHashRef = useRef<string | null>(null);
 
   const cycleTheme = useCallback(() => {
     const root = document.documentElement;
@@ -147,86 +140,22 @@ export function App() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setShortcutsOpen(false);
-        setPaletteOpen((prev) => !prev);
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        isEditableTarget(event.target)
+      ) {
         return;
       }
-
-      if (isEditableTarget(event.target) || event.ctrlKey || event.metaKey || event.altKey) {
-        return;
-      }
-
-      if (event.key === "?") {
-        event.preventDefault();
-        setPaletteOpen(false);
-        setShortcutsOpen((prev) => !prev);
-        return;
-      }
-
-      if (paletteOpen || shortcutsOpen || demoOpen) return;
-
-      const lower = event.key.toLowerCase();
-      if (gChordRef.current !== null) {
-        window.clearTimeout(gChordRef.current);
-        gChordRef.current = null;
-        if (lower === "s") {
-          event.preventDefault();
-          window.location.hash = "#/";
-          return;
-        }
-        if (lower === "o") {
-          event.preventDefault();
-          window.location.hash = "#/org";
-          return;
-        }
-        if (lower === "c") {
-          event.preventDefault();
-          window.location.hash = "#/console";
-          return;
-        }
-        if (lower === "q") {
-          event.preventDefault();
-          window.location.hash = "#/quality";
-          return;
-        }
-      }
-
-      if (lower === "g") {
-        gChordRef.current = window.setTimeout(() => {
-          gChordRef.current = null;
-        }, 900);
-        return;
-      }
-
-      if (lower === "t") {
+      if (event.key.toLowerCase() === "t") {
         event.preventDefault();
         cycleTheme();
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      if (gChordRef.current !== null) window.clearTimeout(gChordRef.current);
-    };
-  }, [cycleTheme, paletteOpen, shortcutsOpen, demoOpen]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setShowTopBtn(y > 280);
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(maxScroll > 40 ? Math.min(1, Math.max(0, y / maxScroll)) : 0);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [routeKey]);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [cycleTheme]);
 
   useEffect(() => {
     applyTheme(theme);
@@ -235,19 +164,19 @@ export function App() {
 
   useEffect(() => {
     const update = () => {
-      const nextHash = window.location.hash || "#/";
-      const currentRoute = parseHash(currentHashRef.current);
+      const nextHash = normalizeHash(window.location.hash);
+      const currentHash = currentHashRef.current;
+      if (nextHash === currentHash) return;
+      const currentRoute = parseHash(currentHash);
       const nextRoute = parseHash(nextHash);
-
-      if (nextRoute.page === "entity" || nextRoute.page === "compare") {
-        if (nextRoute.page !== currentRoute.page) {
-          contextReturnHashRef.current = currentHashRef.current;
-        }
-      } else {
-        contextReturnHashRef.current = null;
+      if (nextRoute.page !== currentRoute.page) {
+        previousHashRef.current = currentHash;
       }
-
       currentHashRef.current = nextHash;
+      if (nextRoute.page === "console") {
+        setConsoleActivated(true);
+        setConsoleSeed({ cq: nextRoute.cq, q: nextRoute.q });
+      }
       setRoute(nextRoute);
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -259,6 +188,22 @@ export function App() {
     checkHealth(false);
   }, [route.page, checkHealth]);
 
+  useEffect(() => {
+    if (heroFocus === "search" && route.page === "search") {
+      document.getElementById("search")?.focus();
+      setHeroFocus(null);
+    }
+  }, [heroFocus, route.page]);
+
+  function switchHero(mode: HeroMode) {
+    setHeroFocus(mode);
+    if (mode === "sparql") setConsoleActivated(true);
+    const target = mode === "search" ? "#/" : "#/console";
+    if (window.location.hash !== target) {
+      window.location.hash = target;
+    }
+  }
+
   const statusLabel =
     storeStatus === "ok"
       ? "Oxigraph connected"
@@ -266,81 +211,22 @@ export function App() {
         ? "Oxigraph offline"
         : "Checking store…";
 
-  const isContextualRoute = route.page === "entity" || route.page === "compare";
-  const contextReturnHref = contextReturnHashRef.current ?? "#/";
-  const contextReturnRoute = parseHash(contextReturnHref);
-  const contextReturnLabel =
-    contextReturnRoute.page === "search"
-      ? "Search"
-      : contextReturnRoute.page === "directory"
-        ? "Directory"
-        : contextReturnRoute.page === "overview"
-          ? "Graph overview"
-          : contextReturnRoute.page === "org"
-            ? "Org Chart"
-            : contextReturnRoute.page === "entity"
-              ? "Entity"
-              : contextReturnRoute.page === "compare"
-                ? "Compare Entities"
-                : contextReturnRoute.page === "console"
-                  ? "SPARQL Console"
-                  : "Data Quality";
-
-  const breadcrumbLeaf =
-    route.page === "search"
-      ? "Search"
-      : route.page === "directory"
-        ? "Directory"
-        : route.page === "overview"
-          ? "Graph overview"
-          : route.page === "org"
-            ? "Organisation Reporting Explorer"
-            : route.page === "compare"
-              ? "Compare Entities"
-              : route.page === "console"
-                ? route.cq
-                  ? `SPARQL Console / ${route.cq}`
-                  : "SPARQL Console"
-                : route.page === "quality"
-                  ? "Data Quality & SHACL"
-                  : `Entity / hr:${route.iri.split("#").pop() || "unknown"}`;
+  const isHero = route.page === "search" || route.page === "console";
+  const previousRoute = previousHashRef.current
+    ? parseHash(previousHashRef.current)
+    : null;
+  const backHref = previousHashRef.current ?? "#/";
+  const backLabel = previousRoute ? routeLabel(previousRoute) : "Search";
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="topbar-left">
-            <a className="brand" href="#/">
-              <span className="brand-mark" aria-hidden="true" />
-              <h1>Enterprise HR Knowledge Graph</h1>
-            </a>
-            <nav aria-label="Main" className="main-nav">
-              {NAV.map((item) => {
-                const IconComp = item.icon;
-                return (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    className="nav-link"
-                    aria-current={route.page === item.page ? "page" : undefined}
-                  >
-                    <IconComp width={14} height={14} />
-                    <span>{item.label}</span>
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
-          <div className="topbar-right">
-            <button
-              type="button"
-              className="btn-sm theme-btn"
-              onClick={() => setPaletteOpen(true)}
-              title="Quick entity jump (Ctrl+K)"
-            >
-              <span className="control-label-full">Jump (Ctrl+K)</span>
-              <span className="control-label-short">Jump</span>
-            </button>
+      <header className="utilities-bar">
+        <div className="utilities-inner">
+          <a className="brand" href="#/">
+            <span className="brand-mark" aria-hidden="true" />
+            <h1>Enterprise HR Knowledge Graph</h1>
+          </a>
+          <div className="utilities-right">
             <button
               type="button"
               className="btn-sm theme-btn"
@@ -365,123 +251,77 @@ export function App() {
               />
               <span>{statusLabel}</span>
             </button>
+            <a className="utility-link" href="#/quality">
+              Data quality
+            </a>
           </div>
         </div>
-        {/* Event-driven route activity sweep */}
-        <div key={routeKey} className="route-progress" aria-hidden="true" />
-        {/* Event-driven scroll depth progress line */}
-        {scrollProgress > 0 && (
-          <div
-            className="scroll-progress"
-            style={{ transform: `scaleX(${scrollProgress})` }}
-            aria-hidden="true"
-          />
-        )}
       </header>
 
-      {/* Global Context Breadcrumb Strip */}
-      <div className="context-strip">
-        <div className="context-strip-inner">
-          <span className="context-crumb">
-            <a
-              href={isContextualRoute ? contextReturnHref : "#/"}
-              className="context-root"
-              aria-label={isContextualRoute ? `Back to ${contextReturnLabel}` : undefined}
-            >
-              {isContextualRoute ? `← ${contextReturnLabel}` : "HR Graph"}
-            </a>
-            <span className="context-sep" aria-hidden="true">
-              /
-            </span>
-            <span className="context-leaf mono">{breadcrumbLeaf}</span>
-          </span>
-          <div className="context-actions">
-            <span className="context-shortcuts">
-              <kbd>/</kbd> search · <kbd>Ctrl+K</kbd> jump · <kbd>t</kbd> theme
-            </span>
-            <details
-              className="context-help"
-              ref={helpMenuRef}
-              onToggle={(event) => {
-                const details = event.currentTarget;
-                const menu = details.querySelector<HTMLElement>(".context-help-menu");
-                if (!details.open || !menu) return;
-                menu.style.left = "";
-                menu.style.right = "0";
-                if (menu.getBoundingClientRect().left < 8) {
-                  menu.style.left = "0";
-                  menu.style.right = "auto";
-                }
-              }}
-            >
-              <summary className="context-help-summary context-help-btn">Help</summary>
-              <div className="context-help-menu">
+      <main className="page-shell">
+        <ErrorBoundary>
+          <div className="hero-workspace" hidden={!isHero}>
+            {isHero && (
+              <div className="hero-toggle" role="group" aria-label="Canvas mode">
                 <button
                   type="button"
-                  className="context-help-btn"
-                  onClick={() => {
-                    if (helpMenuRef.current) {
-                      helpMenuRef.current.open = false;
-                      helpMenuRef.current.querySelector<HTMLElement>("summary")?.focus();
-                    }
-                    setDemoOpen(true);
-                  }}
-                  title="Open 5-step presentation demo guide"
+                  className={`hero-toggle-btn${route.page === "search" ? " hero-toggle-active" : ""}`}
+                  aria-pressed={route.page === "search"}
+                  onClick={() => switchHero("search")}
                 >
-                  Demo guide
+                  <SearchIcon width={14} height={14} />
+                  <span>Search</span>
                 </button>
                 <button
                   type="button"
-                  className="context-help-btn"
-                  onClick={() => {
-                    if (helpMenuRef.current) {
-                      helpMenuRef.current.open = false;
-                      helpMenuRef.current.querySelector<HTMLElement>("summary")?.focus();
-                    }
-                    setShortcutsOpen(true);
-                  }}
-                  title="View all keyboard shortcuts (?)"
+                  className={`hero-toggle-btn${route.page === "console" ? " hero-toggle-active" : ""}`}
+                  aria-pressed={route.page === "console"}
+                  onClick={() => switchHero("sparql")}
                 >
-                  <kbd>?</kbd> Keyboard shortcuts
+                  <TerminalIcon width={14} height={14} />
+                  <span>SPARQL</span>
                 </button>
               </div>
-            </details>
-          </div>
-        </div>
-      </div>
-
-      <main className="page-shell">
-        <div key={routeKey} className="route-enter">
-          <ErrorBoundary>
-            {route.page === "entity" && <Entity iri={route.iri} />}
-            {route.page === "org" && <OrgChart />}
-            {route.page === "compare" && <Compare iriA={route.a} iriB={route.b} />}
-            {route.page === "console" && (
-              <Console initialQuery={route.cq} initialSparql={route.q} />
             )}
-            {route.page === "quality" && <Quality />}
-            {route.page === "directory" && <Directory initialType={route.type} />}
-            {route.page === "overview" && <Overview />}
-            {route.page === "search" && <Search />}
-          </ErrorBoundary>
-        </div>
+
+            <div className="hero-pane" hidden={route.page !== "search"}>
+              <Search active={route.page === "search"} />
+            </div>
+            {consoleActivated && (
+              <div className="hero-pane" hidden={route.page !== "console"}>
+                <Console
+                  initialQuery={consoleSeed.cq}
+                  initialSparql={consoleSeed.q}
+                  focusEditor={route.page === "console" && heroFocus === "sparql"}
+                  onEditorFocused={clearHeroFocus}
+                />
+              </div>
+            )}
+          </div>
+
+          {!isHero && (
+            <div key={routeKey(route)} className="route-enter">
+              <div className="canvas-back-row">
+                <a className="canvas-back-link" href={backHref}>
+                  ← Back to {backLabel}
+                </a>
+              </div>
+              {route.page === "entity" && <Entity iri={route.iri} />}
+              {route.page === "compare" && <Compare iriA={route.a} iriB={route.b} />}
+              {route.page === "org" && <OrgChart focusIri={route.iri} />}
+              {route.page === "quality" && <Quality />}
+            </div>
+          )}
+        </ErrorBoundary>
       </main>
 
-      {showTopBtn && (
-        <button
-          type="button"
-          className="back-to-top panel-enter"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="Back to top"
-        >
-          ↑ Top
-        </button>
-      )}
-
       <ToastHost />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
-      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-      <DemoWalkthrough open={demoOpen} onClose={() => setDemoOpen(false)} />
     </div>
   );
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
