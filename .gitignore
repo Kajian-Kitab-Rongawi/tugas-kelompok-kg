@@ -19,13 +19,18 @@ __pycache__/
 node_modules/
 /webapp/static/
 
-# Frontend local dev overrides (e.g. DEV_ALLOWED_HOSTS); never committed.
-frontend/.env.local
+# Local env overrides (e.g. frontend DEV_ALLOWED_HOSTS); never include
+# machine-specific values in version control.
+.env
+.env.*
+!.env.example
+
+# Local agent, tooling, and session state; never shared documentation.
+.commandcode/
+.mcp.json
+/session-*.md
+.DS_Store
 
 # Local task status; only the active checklist and archived checklists are local.
 /tasks/todo.md
-/docs/archive/tasks/todo-ontology.md
-/docs/archive/tasks/todo-data-pipeline.md
-/docs/archive/tasks/todo-web-app.md
-/docs/archive/tasks/todo-audit-fixes.md
-/docs/archive/tasks/todo-enrichment-ci-cache.md
+/docs/archive/tasks/todo-*.md

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Refuse to commit paths matched by .gitignore, except repo-authored skills
+# which .gitignore deliberately allows via `git add -f`.
+# Enable once per clone: git config core.hooksPath .githooks
+set -eu
+
+blocked=$(git diff --cached --name-only --diff-filter=ACMR |
+  grep -v '^\.agents/skills/' |
+  while IFS= read -r path; do
+    if git check-ignore --no-index -q -- "$path"; then
+      printf '%s\n' "$path"
+    fi
+  done)
+
+if [ -n "$blocked" ]; then
+  printf 'Refusing to commit gitignored local-only paths:\n%s\n' "$blocked" >&2
+  printf 'Unstage them with: git rm --cached <path>\n' >&2
+  exit 1
+fi
