@@ -51,6 +51,26 @@ pnpm dev:backend
 pnpm dev:frontend
 ```
 
+To open the UI from another device, expose only the Vite dev server:
+
+```sh
+# Full stack with the UI on every interface; the API and store stay local
+pnpm dev:network
+
+# Frontend only, exposed (pair with pnpm store:up / pnpm dev:backend)
+pnpm dev:frontend:network
+```
+
+Vite prints the network URLs next to the local one; `vite --host 0.0.0.0` is the only change, so the API proxy is untouched. The browser's `/api` calls are proxied by Vite on this machine, so the FastAPI backend (`127.0.0.1:8000`) and the Oxigraph store (`127.0.0.1:7878`) are not exposed themselves. The dev server has no authentication, so use this only on a trusted network (LAN or VPN).
+
+Vite accepts `localhost` and IP addresses as the request `Host` header by default. To open the UI by hostname, set `DEV_ALLOWED_HOSTS` as a comma-separated list in the git-ignored `frontend/.env.local` or in the shell:
+
+```sh
+DEV_ALLOWED_HOSTS=a36-milik-fernanda,my-laptop.local pnpm dev:network
+```
+
+`DEV_ALLOWED_HOSTS=*` disables the host allow-list entirely; do this only on a trusted network.
+
 Open `http://localhost:5173/` for the Vite dev server (or `http://127.0.0.1:8000/api/docs` when running only the backend).
 
 ## Build and serve on one origin

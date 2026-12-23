@@ -69,6 +69,7 @@ Run the full dev stack (Oxigraph, auto-loading the same graph if the store is em
 ```sh
 pnpm install
 pnpm dev              # UI on http://localhost:5173, API on :8000, Oxigraph on :7878
+pnpm dev:network      # same stack; Vite UI also reachable from other devices (--host 0.0.0.0)
 pnpm dev:backend      # backend only on http://127.0.0.1:8000 (without Vite)
 ```
 

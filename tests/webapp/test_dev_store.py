@@ -477,6 +477,21 @@ def test_store_load_script_replaces_with_the_selected_graph():
     assert scripts["store:load"] == "uv run python -m webapp.dev_store --replace"
 
 
+def test_network_dev_scripts_expose_only_the_vite_server():
+    root_scripts = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["scripts"]
+    frontend_scripts = json.loads(
+        (ROOT / "frontend" / "package.json").read_text(encoding="utf-8")
+    )["scripts"]
+
+    assert frontend_scripts["dev:network"] == "vite --host 0.0.0.0"
+    assert root_scripts["dev:frontend:network"] == "pnpm --filter hr-web-app dev:network"
+    assert root_scripts["dev:network"].endswith("pnpm dev:services:network")
+    assert root_scripts["dev:services:network"].endswith(
+        '"pnpm --filter hr-web-app dev:network"'
+    )
+    assert "--host" not in root_scripts["dev:services:network"]
+
+
 def test_main_does_not_warn_when_a_populated_store_skips_the_load(capsys, workspace):
     _write(workspace / "hr.ttl", 2_000)
     _write(workspace / "hr-enriched.ttl", 1_000)
