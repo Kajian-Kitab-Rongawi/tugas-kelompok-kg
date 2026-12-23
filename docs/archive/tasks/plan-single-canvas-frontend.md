@@ -1,6 +1,6 @@
 # Implementation Plan: Single-Canvas Frontend
 
-Status: **Complete — 2026-12-23.** See the [Spec Delta: Single-Canvas Frontend](../../../specs/SPEC-single-canvas-frontend.md) and the [todo](todo-single-canvas-frontend.md).
+Status: **Complete — 2026-12-23.** See the [Spec Delta: Single-Canvas Frontend](../../../specs/SPEC-single-canvas-frontend.md).
 
 Source spec: [`specs/SPEC-single-canvas-frontend.md`](../../../specs/SPEC-single-canvas-frontend.md) (approved 2026-12-23)
 
@@ -19,7 +19,7 @@ Replace the eight-destination editorial portal with one single-canvas React surf
 
 ## Task List
 
-Detailed acceptance criteria and verification live in [`todo-single-canvas-frontend.md`](todo-single-canvas-frontend.md) (local ignored checklist). Ordered tasks:
+Detailed acceptance criteria and verification live in the local ignored checklist `todo-single-canvas-frontend.md`; this plan remains the reviewable record. Ordered tasks:
 
 ### Phase 1: Single-canvas shell and hero
 
