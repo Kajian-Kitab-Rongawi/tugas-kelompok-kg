@@ -59,16 +59,6 @@ export function UsersIcon(props: IconProps) {
   );
 }
 
-export function BuildingIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <rect x="4" y="3" width="16" height="18" rx="1.5" />
-      <path d="M9 21v-4h6v4" />
-      <path d="M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01" />
-    </Icon>
-  );
-}
-
 export function TagIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -100,16 +90,6 @@ export function BriefcaseIcon(props: IconProps) {
     <Icon {...props}>
       <rect x="3" y="7" width="18" height="13" rx="2" />
       <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-    </Icon>
-  );
-}
-
-export function DatabaseIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <ellipse cx="12" cy="5" rx="8" ry="3" />
-      <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
-      <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
     </Icon>
   );
 }

@@ -14,7 +14,6 @@ import {
 } from "../api";
 import { ErrorState } from "../components/ErrorState";
 import { EntityAvatar } from "../components/Icons";
-import { readPinnedEntities, readRecentEntities } from "../storage";
 
 function updateCompareHash(a: string, b: string) {
   const params = new URLSearchParams();
@@ -37,11 +36,6 @@ function EntityPicker({
 }) {
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<SearchResult[]>([]);
-  const saved = useMemo(() => {
-    const pinned = readPinnedEntities();
-    const recent = readRecentEntities();
-    return [...pinned, ...recent.filter((r) => !pinned.some((p) => p.iri === r.iri))].slice(0, 6);
-  }, []);
 
   useEffect(() => {
     const text = query.trim();
@@ -101,34 +95,19 @@ function EntityPicker({
             <li key={row.iri}>
               <button
                 type="button"
-                className="modal-item"
+                className="compare-option"
                 onClick={() => {
                   onSelect(row.iri);
                   setQuery("");
                   setMatches([]);
                 }}
               >
-                <span className="modal-item-label">{displayName(row)}</span>
+                <span className="compare-option-label">{displayName(row)}</span>
                 <span className={`type-badge type-${row.type.toLowerCase()}`}>{row.type}</span>
               </button>
             </li>
           ))}
         </ul>
-      )}
-      {!selected && matches.length === 0 && saved.length > 0 && (
-        <div className="quick-chips" style={{ marginTop: "0.45rem" }}>
-          <span>Saved:</span>
-          {saved.map((item) => (
-            <button
-              key={item.iri}
-              type="button"
-              className="chip-btn"
-              onClick={() => onSelect(item.iri)}
-            >
-              {displayName(item)}
-            </button>
-          ))}
-        </div>
       )}
     </div>
   );
@@ -278,7 +257,7 @@ export function Compare({ iriA, iriB }: { iriA: string; iriB: string }) {
           </p>
         </div>
         <div className="section-banner-visual">
-          <div className="topbar-right" style={{ justifyContent: "flex-end" }}>
+          <div className="inline-controls" style={{ justifyContent: "flex-end" }}>
             <button
               type="button"
               className="entity-banner-btn"

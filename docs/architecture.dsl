@@ -61,13 +61,13 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
                 enrichment -> wikidata "Refreshes cached skill attributes from" "explicit refresh only"
             }
 
-            web = container "HR Web Application" "Eight browser views: focused Search landing page, Directory, Graph overview, Org Chart, Entity profile (timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), Compare, a read-only SPARQL console with the six CQ queries, and a Data quality page." "FastAPI, React 19, Vite 8, TypeScript" {
+            web = container "HR Web Application" "Single-canvas browser application: centered Search hero with an in-place SPARQL toggle, entity profile (timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), contextual Compare, Org Chart, and Data quality views, with only a minimal utilities row (wordmark, theme, store status, Data quality)." "FastAPI, React 19, Vite 8, TypeScript" {
                 api = component "API Routes" "Exposes eight endpoints under /api, maps store failures to 503, 504, and 502, rejects update keywords in ad-hoc queries, caches quality reports for 60 s per demo flag, serializes SHACL validation, and mounts the built UI last so it cannot shadow an API route." "Python, FastAPI, uvicorn"
                 entityReads = component "Entity Reads" "Label search, entity detail, and the depth-1 neighbourhood. Every IRI is checked against the HR namespace before it reaches a query." "Python, SPARQL"
                 console = component "Query Console Service" "Typed parameter metadata for the six saved queries, the update-keyword guard, and classification of the store's answer by Content-Type." "Python"
                 storeClient = component "Store Client" "The only code that opens a connection to Oxigraph: SPARQL over POST /query and a Graph Store GET. It never calls /update." "Python, urllib"
                 devStore = component "Dev Store Helper" "Waits for Oxigraph and loads the HR graph, preferring hr-enriched.ttl when current, when the default graph is empty or with --replace. Used by pnpm dev and pnpm store:load." "Python"
-                frontend = component "React Application" "Hash-routed single page with eight views, a deterministic SVG neighbourhood graph, pinned entities, and shareable console links; no router, no force layout, no CDN." "React 19, TypeScript, Vite"
+                frontend = component "React Application" "Hash-routed single-page single canvas with a deterministic SVG neighbourhood graph, a Search/SPARQL hero toggle, context actions for Compare and Org Chart, and shareable console links; no router, no force layout, no CDN." "React 19, TypeScript, Vite"
 
                 frontend -> api "Calls /api through" "JSON over HTTP"
                 api -> entityReads "Delegates search, entity, and neighbourhood reads to"

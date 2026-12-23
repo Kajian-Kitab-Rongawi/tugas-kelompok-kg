@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, displayName, fetchOrgEdges, type OrgEdge } from "../api";
 import { ErrorState } from "../components/ErrorState";
 import { EntityAvatar, UsersIcon } from "../components/Icons";
@@ -97,24 +97,40 @@ function filterTree(nodes: TreeNode[], needle: string): TreeNode[] {
   return kept;
 }
 
+function findPath(roots: TreeNode[], targetIri: string): string[] | null {
+  for (const node of roots) {
+    if (node.iri === targetIri) return [node.iri];
+    const childPath = findPath(node.children, targetIri);
+    if (childPath) return [node.iri, ...childPath];
+  }
+  return null;
+}
+
 function OrgTreeBranch({
   node,
   expanded,
   onToggle,
+  focusIri,
   depth = 0,
 }: {
   node: TreeNode;
   expanded: Set<string>;
   onToggle: (iri: string) => void;
+  focusIri?: string | null;
   depth?: number;
 }) {
   const hasChildren = node.children.length > 0;
   const isOpen = expanded.has(node.iri);
   const name = displayName({ iri: node.iri, label: node.label });
+  const isFocused = node.iri === focusIri;
 
   return (
     <li className="org-explorer-item">
-      <div className="org-explorer-row" style={{ paddingLeft: `${depth * 1.4}rem` }}>
+      <div
+        className={`org-explorer-row${isFocused ? " org-explorer-row-focused" : ""}`}
+        data-org-iri={node.iri}
+        style={{ paddingLeft: `${depth * 1.4}rem` }}
+      >
         {hasChildren ? (
           <button
             type="button"
@@ -136,6 +152,7 @@ function OrgTreeBranch({
         <a
           className="org-explorer-link"
           href={`#/entity?iri=${encodeURIComponent(node.iri)}`}
+          aria-current={isFocused ? "true" : undefined}
         >
           {name}
         </a>
@@ -160,6 +177,7 @@ function OrgTreeBranch({
                   node={child}
                   expanded={expanded}
                   onToggle={onToggle}
+                  focusIri={focusIri}
                   depth={depth + 1}
                 />
               ))}
@@ -171,13 +189,15 @@ function OrgTreeBranch({
   );
 }
 
-export function OrgChart() {
+export function OrgChart({ focusIri = null }: { focusIri?: string | null }) {
   const [edges, setEdges] = useState<OrgEdge[] | null>(null);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [query, setQuery] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
+  const treeRef = useRef<HTMLElement>(null);
+  const focusedOnceRef = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -188,7 +208,12 @@ export function OrgChart() {
         if (cancelled) return;
         setEdges(rows);
         const { roots } = buildForest(rows);
-        setExpanded(new Set(roots.map((r) => r.iri)));
+        const next = new Set(roots.map((r) => r.iri));
+        const path = focusIri ? findPath(roots, focusIri) : null;
+        if (path) {
+          for (const iri of path) next.add(iri);
+        }
+        setExpanded(next);
       })
       .catch((exc: unknown) => {
         if (cancelled) return;
@@ -204,7 +229,19 @@ export function OrgChart() {
     return () => {
       cancelled = true;
     };
-  }, [reloadTick]);
+  }, [reloadTick, focusIri]);
+
+  useEffect(() => {
+    if (!focusIri || loading || !edges) return;
+    if (focusedOnceRef.current === focusIri) return;
+    const row = [...(treeRef.current?.querySelectorAll<HTMLElement>(".org-explorer-row") ?? [])].find(
+      (el) => el.dataset.orgIri === focusIri,
+    );
+    if (!row) return;
+    focusedOnceRef.current = focusIri;
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+    row.querySelector<HTMLElement>(".org-explorer-link")?.focus({ preventScroll: true });
+  }, [focusIri, loading, edges, expanded]);
 
   const forest = useMemo(() => (edges ? buildForest(edges) : null), [edges]);
   const visibleRoots = useMemo(() => {
@@ -273,7 +310,7 @@ export function OrgChart() {
           </dl>
 
           <div className="quality-controls">
-            <div className="topbar-right">
+            <div className="inline-controls">
               <label htmlFor="org-filter" style={{ margin: 0, fontWeight: 500, fontSize: "0.82rem" }}>
                 Filter tree
               </label>
@@ -292,7 +329,7 @@ export function OrgChart() {
             <span className="muted tabular" style={{ fontSize: "0.8rem" }}>
               {visibleRoots.length} top-level branch{visibleRoots.length === 1 ? "" : "es"} shown
             </span>
-            <div className="topbar-right" style={{ justifyContent: "flex-end" }}>
+            <div className="inline-controls" style={{ justifyContent: "flex-end" }}>
               <button type="button" className="entity-banner-btn" onClick={expandAll}>
                 Expand all
               </button>
@@ -310,7 +347,7 @@ export function OrgChart() {
           ) : visibleRoots.length === 0 ? (
             <p className="empty">No people match “{query.trim()}”.</p>
           ) : (
-            <section className="card">
+            <section className="card" ref={treeRef}>
               <ul className="org-explorer-list org-explorer-root">
                 {visibleRoots.map((root) => (
                   <OrgTreeBranch
@@ -318,6 +355,7 @@ export function OrgChart() {
                     node={root}
                     expanded={expanded}
                     onToggle={toggleNode}
+                    focusIri={focusIri}
                   />
                 ))}
               </ul>

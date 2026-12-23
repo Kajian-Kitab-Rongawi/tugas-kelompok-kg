@@ -1,10 +1,10 @@
 # Spec: web-app — V1
 
-Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views).
+Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views). **Delta 2026-12-23 (single-canvas frontend): implemented — see [single-canvas frontend spec](SPEC-single-canvas-frontend.md).**
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
-Related: [project guide](../README.md) · [query guide](../docs/queries.md) · [validation guide](../docs/validation.md) · [pnpm workspace spec](SPEC-pnpm-workspace.md) · [focused search home spec](SPEC-search-home-focus.md) · [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md).
+Related: [project guide](../README.md) · [query guide](../docs/queries.md) · [validation guide](../docs/validation.md) · [pnpm workspace spec](SPEC-pnpm-workspace.md) · [single-canvas frontend spec](SPEC-single-canvas-frontend.md) · [focused search home spec](SPEC-search-home-focus.md) (historical) · [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md) (historical).
 
 ## Objective
 
@@ -20,7 +20,7 @@ It covers the four Stream 1 requirements assigned to this module by the [capabil
 |---|---|---|
 | Graph source | Live Oxigraph over SPARQL HTTP | Reads the same store the queries module is tested against; no second copy of the graph to keep in sync. |
 | Frontend | React 19 + Vite 8 + TypeScript | Approved stack; no server-side rendering, no meta-framework. |
-| Routing | `window.location.hash` | Avoids the server-side history fallback a `BrowserRouter` needs from FastAPI. Four routes do not justify a router dependency. |
+| Routing | `window.location.hash` | Avoids the server-side history fallback a `BrowserRouter` needs from FastAPI. Six routes do not justify a router dependency. |
 | SPARQL console | `<textarea>` + results table | YASGUI is loaded from a CDN, which breaks the offline test rule and adds a dependency for a text box. Prefixes are prefilled instead. |
 | Neighbourhood graph | Deterministic SVG, one radial ring | Cytoscape.js adds a dependency and a non-deterministic force layout for a graph whose neighbourhoods are small (12 `hr:reportsTo` triples in the 2,000-row snapshot). A radial layout is reviewable and testable. |
 | Wikidata badge | Derived from the IRI for Employee and Company; from `owl:sameAs` for Skill ([delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge)) | Employee and Company local names already end in the Wikidata QID (`hr:employee-Q100395042`). Skill IRIs carry no QID; the `enrichment` module links each matched skill to its Wikidata item with `owl:sameAs`, and the backend reads that triple from the store. No code import from `enrichment`. |
@@ -90,22 +90,18 @@ frontend/
   index.html
   src/
     main.tsx
-    App.tsx                        → Hash routing, topbar, theme switcher, shortcuts, context strip
-    api.ts                         → Typed fetch wrappers for every endpoint + overview SPARQL helpers
-    storage.ts                     → localStorage helpers for theme, pinned/recent entities, SPARQL history
+    App.tsx                        → Single-canvas shell: hash routes, minimal utilities row, theme control, store status, one-step back state
+    api.ts                         → Typed fetch wrappers for every endpoint
+    storage.ts                     → localStorage helpers for theme and Console query history only
     styles.css                     → Cardless editorial design system, Light/Dark tokens, print & motion
-    pages/Search.tsx               → Directory portal, live graph stats, charts, and entity search
-    pages/OrgChart.tsx             → Collapsible hr:reportsTo hierarchy explorer (#/org)
-    pages/Entity.tsx               → Entity profile, facet coverage, org tree, contextual CQ2/CQ4/CQ5
+    pages/Search.tsx               → Search hero, grouped results, type filters, keyboard navigation
+    pages/OrgChart.tsx             → Collapsible hr:reportsTo hierarchy explorer (#/org, optional ?iri= branch focus)
+    pages/Entity.tsx               → Entity profile, facet coverage, org tree, contextual CQ2/CQ4/CQ5, Compare and Open org chart actions
     pages/Compare.tsx              → Side-by-side comparison, Position Skill-Gap, CQ3 path, CQ4 overlap
-    pages/Console.tsx              → CQ picker with IRI autocomplete, SPARQL editor, exports, share URLs
+    pages/Console.tsx              → Saved-query picker, SPARQL editor, exports, share URLs, history, results
     pages/Quality.tsx              → SHACL conformance gauge, shape breakdown chart, filterable table
     components/Neighbourhood.tsx   → Deterministic SVG graph with zoom, type filter, and .svg export
     components/Timeline.tsx        → Career Span Gantt chart and employment timeline
-    components/OntologyDiagram.tsx → Interactive HR ontology schema SVG
-    components/CommandPalette.tsx  → Ctrl+K quick-jump modal
-    components/ShortcutsModal.tsx  → ? keyboard shortcuts reference modal
-    components/DemoWalkthrough.tsx → 5-step presentation walkthrough modal
     components/ErrorState.tsx      → Structured HTTP 400/404/502/503/504 error cards with retry
     components/ErrorBoundary.tsx   → React runtime error recovery boundary
     components/Toast.tsx           → Event-driven action feedback toasts
@@ -194,12 +190,16 @@ Rules that the contract depends on:
 
 ## Pages
 
-1. **Search (`#/`)** — a labelled search field, results grouped by type with counts, each result linking to `#/entity?iri=…`. Empty query and no results both get an explicit message.
-2. **Entity (`#/entity?iri=…`)** — label and type heading, a Wikidata link when `wikidataId` is set, attributes (`belongsTo`), a career timeline (company, title, dates, managerial flag), skill chips, a reporting section (direct manager, direct reports, the chain upward), projects with a lead marker, and the neighbourhood graph. Each empty section says what is missing rather than disappearing — reporting is sparse in the snapshot, so this is the normal case, not an edge case.
-3. **Console (`#/console`)** — a prefix-preset textarea, a saved-query picker that loads a query's raw `sparql` template into the editor, a Run button, and a results table or Turtle block. Errors from the store are shown verbatim, with the HTTP status.
-4. **Quality (`#/quality`)** — conformance summary (`conforms`, violation and warning counts), a results table with shape, severity, focus node, path, value, and message, and a "Include demo violations" toggle that re-requests with `demo=true`.
+The 2026-12-23 single-canvas delta replaces the earlier eight-destination portal with one canvas. Persistent chrome is limited to a compact utilities row: wordmark → `#/`, theme control (Auto/Light/Dark, `t`), clickable store status, and a plain **Data quality** link with no live badge or preload. There is no persistent destination navigation, breadcrumb/context strip, route/scroll progress, back-to-top control, or multi-tab chrome.
 
-The current application has eight views. The 2026-12-20 delta adds Org Chart and Compare; the approved [focused search home spec](SPEC-search-home-focus.md) adds Directory and Graph overview as separate destinations; the [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md) refines the seven non-landing views. All pages render at 320 px width and up; focus styles use the browser default ring; every input has a label; tables use `<th scope="col">`.
+1. **Search hero (`#/`)** — the large centered, labelled entity-search field is the visual focus. Results are grouped by type with counts and type-filter pills; selecting a result opens `#/entity?iri=…`. Loading, empty, truncated, and error/retry states are explicit. `↑`/`↓` select and `Enter` opens; `/` focuses search while it is active. No graph statistics, charts, ontology diagram, directory browser, pinned/recent sections, or CQ template list appear here.
+2. **SPARQL hero (`#/console`)** — a single accessible Search ↔ SPARQL toggle swaps the hero in place and mirrors `#/` ↔ `#/console`; neither toggle nor choosing a saved query runs anything. The Console is a prefix-preset `textarea`, a saved-query picker that loads a query's raw `sparql` template into the editor, Run, and a results table or Turtle block with verbatim store errors and HTTP status, history, and shareable `#/console?q=…` / `#/console?cq=<name>` deep links. `Ctrl+Enter` runs. Search text/results and Console text/results persist across toggles and entity visits for the session.
+3. **Entity (`#/entity?iri=…`)** — label and type heading, Wikidata link when `wikidataId` is set, attributes (`belongsTo`), career timeline with Career Span Gantt, skill chips, reporting section (direct manager, direct reports, reporting chain), projects with lead marker, neighbourhood graph, facet coverage links, contextual CQ2/CQ4/CQ5 panels, and copy-IRI. Employee reporting exposes **Open org chart** (`#/org?iri=<employee-iri>`); all profiles expose **Compare**. Empty sections state what is missing. Career and Skills start expanded; Projects, Organization, Neighbourhood, and CQ insights start collapsed. Back returns to the previous canvas state (Search restores query/results).
+4. **Compare (`#/compare?a=…&b=…`)** — summary metrics and topic-grouped shared/unique skills, projects, and employers, Position Skill-Gap, CQ3 reporting path, and CQ4 employment overlap. Pairs are chosen with search-based pickers and swapped with Swap A/B; saved/recent chips are retired. Returns to the previous canvas state (Entity when opened from Entity).
+5. **Org Chart (`#/org?iri=…`)** — collapsible `hr:reportsTo` hierarchy explorer with metric summary, expand/collapse controls, and live filter. When `iri` names an employee, the ancestor path and that employee are expanded, the branch is highlighted, and it is scrolled/focused; direct `#/org` or an unknown/non-employee `iri` shows the full hierarchy without error.
+6. **Quality (`#/quality`)** — SHACL conformance summary/gauge, KPI strip, filterable results table, collapsed-by-default shape breakdown chart, and demo-violations toggle. Reached from the plain **Data quality** link or direct hash; it is not fetched or preloaded until opened.
+
+Unknown or legacy hashes, including `#/directory` and `#/overview`, normalize to `#/`. All states render at 320 CSS px and 200% zoom without page-level horizontal scrolling; inputs have labels, focus is visible, and tables use `<th scope="col">` inside overflow-contained wrappers.
 
 ## Code Style
 
@@ -306,7 +306,7 @@ Status: **Draft — pending team review.** Backlog item T3 in [`docs/backlog.md`
 
 ## Delta 2026-12-20: frontend portal redesign and explorer views
 
-Status: **Draft — pending team review.** Implemented on `feat/frontend` with **zero new dependencies** and **no backend or API contract changes**.
+Status: **Draft — pending team review; portal chrome superseded 2026-12-23** by the [single-canvas frontend delta](SPEC-single-canvas-frontend.md), which retired the top navigation, context strip, Quick-Jump, demo walkthrough, shortcuts modal, and pinned/recent utilities. Implemented on `feat/frontend` with **zero new dependencies** and **no backend or API contract changes**.
 
 **Why:** the V1 frontend was functionally complete but visually sparse, especially on the empty Search page, and several backend capabilities (`GET /api/cq/{name}` for CQ2–CQ5, `GET /api/health`, and `GET /api/search` for IRI lookup) were underused outside the SPARQL console.
 
@@ -338,10 +338,27 @@ Status: **Implemented.** Branch `feat/cq-dashboard`.
 
 **Verification (2026-12-22):** `python -m pytest tests -q` → 440 passed, 20 skipped; `pnpm typecheck` and `pnpm build` pass. `tests/webapp/test_console.py` asserts each `/api/queries` entry carries the matching `.rq` text.
 
+## Delta 2026-12-23: single-canvas frontend
+
+Status: **Implemented — verified 2026-12-23.** Authoritative detail: [Single-canvas frontend spec](SPEC-single-canvas-frontend.md). Supersedes the [focused search home spec](SPEC-search-home-focus.md) and the [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md).
+
+**Why:** the eight-destination portal, top navigation, context strip, Quick-Jump palette, shortcuts modal, demo walkthrough, and pinned/recent/saved utilities added chrome that competed with the two primary tasks: searching the graph and running SPARQL. One calm canvas keeps the Search hero and Console as the entry point and opens contextual destinations in the same surface.
+
+**What changes:**
+
+1. **One canvas and minimal utilities row (`App.tsx`, `styles.css`):** no persistent destination nav, breadcrumb/context strip, route/scroll progress, back-to-top, or multi-tab chrome. Utilities are the wordmark (`#/`), theme control (`t`), store status (click to re-check), and plain **Data quality** link. Hash routes are `#/`, `#/console` (`?q=`, `?cq=`), `#/entity?iri=`, `#/compare?a=&b=`, `#/org?iri=`, and `#/quality`; unknown/legacy hashes including `#/directory` and `#/overview` normalize to `#/`.
+2. **Search ↔ SPARQL hero (`Search.tsx`, `Console.tsx`):** an accessible toggle swaps the centered search hero and console in place, mirrors `#/` ↔ `#/console`, moves focus to the active input, and preserves unsubmitted text/results across toggles and entity visits. Console lazy-mounts and fetches `/api/queries` only on first activation (or direct `#/console`); selecting a saved query loads its raw template without executing it. `#/console?q=…` seeds the editor; `#/console?cq=<name>` loads that template.
+3. **Contextual destination actions (`Entity.tsx`, `OrgChart.tsx`, `Compare.tsx`):** Employee reporting exposes **Open org chart** (`#/org?iri=<employee-iri>`); Org Chart expands/highlights/scrolls/focuses that branch while keeping the full hierarchy and invalid/non-employee `iri` fallback; Compare pickers retain search autocomplete and swap. One-step back returns to the previous canvas state; direct deep links fall back to `#/`.
+4. **Retirements (`frontend/src`):** Directory, Overview, OntologyDiagram, CommandPalette (`Ctrl+K`), DemoWalkthrough/Help, ShortcutsModal (`?`), `g` chord shortcuts, Pin/recent, pinned/recent/saved storage, saved/recent Compare chips, and dead overview API helpers/icons are removed. Theme persistence and Console query history remain in `storage.ts`. `/`, `t`, `Ctrl+Enter`, `Escape`, toasts, copy-IRI, store status, and structured error/retry states remain.
+
+**Unchanged:** every backend route and response schema in `webapp/`, the API contract, read-only `/api/query` path, 60 s quality cache, CQ1–CQ5 definitions, ontology, pipeline, enrichment, SHACL shapes, and all dependency pins.
+
+**Verification:** see the [Verification Record](SPEC-single-canvas-frontend.md#verification-record-2026-12-23) in the single-canvas delta; `tests/webapp` is unchanged and green.
+
 ## Open Questions
 
 None. The last one — search ordering — was decided on 2026-12-09: prefix matches rank first, then alphabetical label (Option B).
 
 ## AI Usage
 
-Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta; Gemini (Antigravity) assisted with the 2026-12-20 frontend redesign and explorer views delta. Command Code drafted and implemented the 2026-12-22 Console template-picker delta and recorded its validation. The team approves the scope, the dependency pins, and the API contract.
+Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta; Gemini (Antigravity) assisted with the 2026-12-20 frontend redesign and explorer views delta. Command Code drafted and implemented the 2026-12-22 Console template-picker delta and recorded its validation. OpenCode assistant drafted and implemented the 2026-12-23 single-canvas frontend delta and refreshed this spec's pages and links. The team approves the scope, the dependency pins, and the API contract.

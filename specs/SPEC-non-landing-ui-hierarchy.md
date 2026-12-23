@@ -1,6 +1,8 @@
 # Spec Delta: Non-Landing UI Hierarchy
 
-Status: **Implemented and browser-validated on 2026-12-22; human review/commit pending.** Approved by the user on 2026-12-21; UX defaults recorded 2026-12-21; see [approved decisions](#approved-ux-decisions) and [verification record](#verification-record-2026-12-22).
+> **Superseded 2026-12-23 by [Spec Delta: Single-Canvas Frontend](SPEC-single-canvas-frontend.md).** The seven non-landing destinations, shared Help/Shortcuts chrome, Quick-Jump, and context strip were retired in favor of one canvas with minimal utilities. This file is retained for history.
+
+Status: **Implemented and browser-validated on 2026-12-22; superseded 2026-12-23 by [Spec Delta: Single-Canvas Frontend](SPEC-single-canvas-frontend.md); human review/commit pending (superseded).** Approved by the user on 2026-12-21; UX defaults recorded 2026-12-21; see [approved decisions](#approved-ux-decisions) and [verification record](#verification-record-2026-12-22).
 
 Related: [web-app spec](SPEC-web-app.md) · [focused search home spec](SPEC-search-home-focus.md) · [web-app guide](../docs/web-app.md).
 

@@ -275,7 +275,7 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
             {copiedTsv ? "Copied TSV" : "Copy TSV"}
           </button>
         </div>
-        <div className="topbar-right">
+        <div className="inline-controls">
           <label htmlFor="result-row-filter" className="sr-only">
             Filter result rows
           </label>
@@ -368,9 +368,13 @@ function Result({ result }: { result: QueryResult }) {
 export function Console({
   initialQuery = null,
   initialSparql = null,
+  focusEditor = false,
+  onEditorFocused,
 }: {
   initialQuery?: string | null;
   initialSparql?: string | null;
+  focusEditor?: boolean;
+  onEditorFocused?: () => void;
 }) {
   const [catalogue, setCatalogue] = useState<QueryInfo[] | null>(null);
   const [selected, setSelected] = useState("");
@@ -383,6 +387,7 @@ export function Console({
   const [copied, setCopied] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
   const gutterRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (initialSparql) {
@@ -391,19 +396,18 @@ export function Console({
   }, [initialSparql]);
 
   useEffect(() => {
+    if (!focusEditor || catalogue === null) return;
+    textareaRef.current?.focus();
+    onEditorFocused?.();
+  }, [focusEditor, catalogue, onEditorFocused]);
+
+  useEffect(() => {
     let cancelled = false;
     queries()
       .then((body) => {
         if (cancelled) return;
         setCatalogue(body.queries);
         setError(null);
-        const target = initialQuery
-          ? body.queries.find((q) => q.name === initialQuery)
-          : undefined;
-        if (target) {
-          setSelected(target.name);
-          if (!initialSparql) setSparql(target.sparql);
-        }
       })
       .catch((exc: unknown) => {
         if (!cancelled) setError(toApiError(exc));
@@ -411,7 +415,15 @@ export function Console({
     return () => {
       cancelled = true;
     };
-  }, [initialQuery, initialSparql, reloadTick]);
+  }, [reloadTick]);
+
+  useEffect(() => {
+    if (!initialQuery || catalogue === null) return;
+    const target = catalogue.find((query) => query.name === initialQuery);
+    if (!target) return;
+    setSelected(target.name);
+    if (!initialSparql) setSparql(target.sparql);
+  }, [initialQuery, initialSparql, catalogue]);
 
   if (error !== null && catalogue === null) {
     return (
@@ -556,6 +568,7 @@ export function Console({
                 ))}
               </div>
               <textarea
+                ref={textareaRef}
                 id="sparql"
                 className="sparql-textarea"
                 value={sparql}
@@ -695,7 +708,7 @@ export function Console({
             <h3 className="card-title" style={{ margin: 0 }}>
               Result
             </h3>
-            <div className="topbar-right">
+            <div className="inline-controls">
               {elapsedMs !== null && <span className="tag tabular">{elapsedMs} ms</span>}
               {result.kind === "bindings" && (
                 <span className="tag tabular">
