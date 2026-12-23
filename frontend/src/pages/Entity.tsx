@@ -122,14 +122,14 @@ function ContextualCqSection({ data }: { data: EntityResponse }) {
         <div className="entity-cq-actions">
           {isCompany && (
             <>
-              <label htmlFor="cq2-min-years" style={{ margin: 0, fontSize: "0.78rem" }}>
+              <label htmlFor="cq2-min-years" style={{ margin: 0, fontSize: "var(--text-xs)" }}>
                 Min years
               </label>
               <select
                 id="cq2-min-years"
                 value={minYears}
                 onChange={(event) => setMinYears(event.target.value)}
-                style={{ width: "auto", padding: "0.2rem 0.45rem", fontSize: "0.8rem" }}
+                style={{ width: "auto", padding: "0.2rem 0.45rem", fontSize: "var(--text-sm)" }}
               >
                 <option value="0">0+</option>
                 <option value="1">1+</option>
@@ -140,7 +140,7 @@ function ContextualCqSection({ data }: { data: EntityResponse }) {
           )}
           <a
             href={`#/console?cq=${encodeURIComponent(cqMeta.name)}`}
-            style={{ fontSize: "0.8rem", fontWeight: 550 }}
+            style={{ fontSize: "var(--text-sm)", fontWeight: 550 }}
           >
             Open in Console →
           </a>
@@ -472,7 +472,7 @@ export function Entity({ iri }: { iri: string }) {
                         <EntityAvatar label={displayName(project)} type="Project" />
                         <div className="project-card-body">
                           <span className="project-card-name">{displayName(project)}</span>
-                          <span className="muted" style={{ fontSize: "0.76rem" }}>
+                          <span className="muted" style={{ fontSize: "var(--text-2xs)" }}>
                             {project.isLead ? "Project lead" : "Collaborator"}
                           </span>
                         </div>
@@ -511,7 +511,7 @@ export function Entity({ iri }: { iri: string }) {
                     <EntityAvatar label={displayName(data.belongsTo)} type="OrgUnit" />
                     <div className="unit-feature-body">
                       <span className="unit-feature-name">{displayName(data.belongsTo)}</span>
-                      <span className="mono muted" style={{ fontSize: "0.74rem" }}>
+                      <span className="mono muted" style={{ fontSize: "var(--text-2xs)" }}>
                         hr:{data.belongsTo.iri.split("#").pop() ?? data.belongsTo.iri}
                       </span>
                     </div>

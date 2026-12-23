@@ -7,7 +7,9 @@ import {
   type QueryInfo,
   type QueryResult,
 } from "../api";
+import { ConsoleHistory } from "../components/ConsoleHistory";
 import { ErrorState } from "../components/ErrorState";
+import { CopyIcon, LinkIcon, ResetIcon } from "../components/Icons";
 import { notify } from "../components/Toast";
 import { clearQueryHistory, pushQueryHistory, readQueryHistory } from "../storage";
 
@@ -17,72 +19,15 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX owl:  <http://www.w3.org/2002/07/owl#>
 `;
 
-const SNIPPETS: { label: string; query: string }[] = [
-  {
-    label: "Count by class",
-    query: `${PREFIXES}
-SELECT ?type (COUNT(?s) AS ?count)
-WHERE {
-  ?s a ?type .
-}
-GROUP BY ?type
-ORDER BY DESC(?count)`,
-  },
-  {
-    label: "Skills with Wikidata",
-    query: `${PREFIXES}
-SELECT ?skill ?label ?wikidata
-WHERE {
-  ?skill a hr:Skill ;
-         rdfs:label ?label ;
-         owl:sameAs ?wikidata .
-}
-ORDER BY ?label`,
-  },
-  {
-    label: "Managers & reports",
-    query: `${PREFIXES}
-SELECT ?employee ?employeeLabel ?manager ?managerLabel
-WHERE {
-  ?employee hr:reportsTo ?manager .
-  OPTIONAL { ?employee rdfs:label ?employeeLabel }
-  OPTIONAL { ?manager rdfs:label ?managerLabel }
-}
-LIMIT 50`,
-  },
-  {
-    label: "Sample 20 triples",
-    query: `${PREFIXES}
-SELECT ?s ?p ?o
-WHERE {
-  ?s ?p ?o .
-}
-LIMIT 20`,
-  },
-];
-
-const PREFIX_DEFS: { prefix: string; line: string }[] = [
-  { prefix: "hr:", line: "PREFIX hr:   <https://example.org/hr#>" },
-  { prefix: "rdf:", line: "PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>" },
-  { prefix: "rdfs:", line: "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>" },
-  { prefix: "owl:", line: "PREFIX owl:  <http://www.w3.org/2002/07/owl#>" },
-];
-
-type DetectedQueryKind = { label: string; tone: "accent" | "danger" | "muted" };
-
-function detectQueryKind(text: string): DetectedQueryKind {
-  const stripped = text.replace(/#[^\n]*/g, " ");
-  if (/\b(INSERT|DELETE|LOAD|CLEAR|DROP|CREATE|MOVE|COPY|ADD)\b/i.test(stripped)) {
-    return { label: "UPDATE (blocked)", tone: "danger" };
-  }
-  const match = stripped.match(/\b(SELECT|ASK|CONSTRUCT|DESCRIBE)\b/i);
-  if (match) {
-    return { label: match[1].toUpperCase(), tone: "accent" };
-  }
-  return { label: "Draft", tone: "muted" };
-}
-
 const ROW_LIMIT = 500;
+const IS_MAC =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+const RUN_SHORTCUT_KEY = IS_MAC ? "⌘⏎" : "Ctrl ⏎";
+const RUN_SHORTCUT_LABEL = IS_MAC ? "⌘+Enter" : "Ctrl+Enter";
+const SCROLL_START_SPEED = 220;
+const SCROLL_MAX_SPEED = 1100;
+const SCROLL_ACCELERATION = 2800;
+const SCROLL_DECELERATION = 2400;
 
 type SortState = { col: number; dir: "asc" | "desc" } | null;
 
@@ -229,7 +174,7 @@ function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" 
       {numericPreview && (
         <div className="inline-chart-box">
           <div className="section-bar" style={{ marginBottom: "0.5rem" }}>
-            <span className="muted" style={{ fontSize: "0.8rem", fontWeight: 600 }}>
+            <span className="muted" style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>
               Visual summary ({numericPreview.colName})
             </span>
           </div>
@@ -388,12 +333,83 @@ export function Console({
   const [reloadTick, setReloadTick] = useState(0);
   const gutterRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const resultRef = useRef<HTMLElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const pendingScrollRef = useRef(false);
+  const cancelScrollRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (initialSparql) {
       setSparql(initialSparql);
     }
   }, [initialSparql]);
+
+  useEffect(() => {
+    if (!pendingScrollRef.current || (result === null && error === null)) return;
+    pendingScrollRef.current = false;
+    const target = result !== null ? resultRef.current : errorRef.current;
+    if (!target) return;
+
+    cancelScrollRef.current?.();
+
+    const header = document.querySelector<HTMLElement>(".utilities-bar");
+    const offset = (header?.getBoundingClientRect().height ?? 0) + 16;
+    const desired = target.getBoundingClientRect().top + window.scrollY - offset;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const destination = Math.max(0, Math.min(maxScroll, desired));
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      window.scrollTo(0, destination);
+      return;
+    }
+
+    let current = window.scrollY;
+    if (Math.abs(destination - current) < 1) return;
+    const direction = destination > current ? 1 : -1;
+    let speed = SCROLL_START_SPEED;
+    let lastTime = performance.now();
+    let frameId = 0;
+
+    const cancel = () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("wheel", cancel);
+      window.removeEventListener("touchstart", cancel);
+      if (cancelScrollRef.current === cancel) cancelScrollRef.current = null;
+    };
+
+    const step = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const remaining = Math.abs(destination - current);
+      if (remaining <= 0.5) {
+        window.scrollTo(0, destination);
+        cancel();
+        return;
+      }
+      const stoppingDistance = (speed * speed) / (2 * SCROLL_DECELERATION);
+      const nextSpeed =
+        remaining <= stoppingDistance
+          ? Math.max(0, speed - SCROLL_DECELERATION * dt)
+          : Math.min(SCROLL_MAX_SPEED, speed + SCROLL_ACCELERATION * dt);
+      const stepDistance = Math.min(remaining, ((speed + nextSpeed) / 2) * dt);
+      speed = nextSpeed;
+      if (stepDistance >= remaining - 0.5) {
+        window.scrollTo(0, destination);
+        cancel();
+        return;
+      }
+      current += direction * stepDistance;
+      window.scrollTo(0, current);
+      frameId = requestAnimationFrame(step);
+    };
+
+    cancelScrollRef.current = cancel;
+    window.addEventListener("wheel", cancel, { passive: true });
+    window.addEventListener("touchstart", cancel, { passive: true });
+    frameId = requestAnimationFrame(step);
+  }, [result, error]);
+
+  useEffect(() => () => cancelScrollRef.current?.(), []);
 
   useEffect(() => {
     if (!focusEditor || catalogue === null) return;
@@ -471,6 +487,7 @@ export function Console({
   }
 
   function runAdHoc() {
+    pendingScrollRef.current = true;
     if (!sparql.trim()) {
       setError({ status: 400, message: "The query is empty." });
       setResult(null);
@@ -501,12 +518,7 @@ export function Console({
     notify("Cleared SPARQL query history");
   }
 
-  function insertPrefix(line: string) {
-    setSparql((current) => `${line}\n${current}`);
-  }
-
   const lineCount = Math.max(11, sparql.split("\n").length);
-  const detectedKind = detectQueryKind(sparql);
 
   return (
     <article className="console-panel">
@@ -532,32 +544,53 @@ export function Console({
             Loads the raw CQ template into the editor; edit its VALUES line to change parameters.
           </p>
         </div>
-        <h3 className="card-title">Free-form SPARQL</h3>
+        <ConsoleHistory
+          history={history}
+          onPick={(query) => setSparql(query)}
+          onClear={handleClearHistory}
+        />
           <label htmlFor="sparql" className="sr-only">
             SPARQL query
           </label>
           <div className="sparql-editor">
             <div className="sparql-editor-bar">
               <div className="sparql-editor-meta">
-                <span
-                  className={`tag ${
-                    detectedKind.tone === "accent"
-                      ? "tag-accent"
-                      : detectedKind.tone === "danger"
-                        ? "severity-violation"
-                        : ""
-                  }`}
-                >
-                  {detectedKind.label}
-                </span>
-                <span className="mono muted" style={{ fontSize: "0.75rem" }}>
-                  SPARQL 1.1 · Read-only
-                </span>
-              </div>
-              <div className="sparql-editor-meta">
-                <span className="mono muted tabular" style={{ fontSize: "0.75rem" }}>
+                <span className="mono muted tabular" style={{ fontSize: "var(--text-2xs)" }}>
                   {sparql.split("\n").length} lines · {sparql.length} chars
                 </span>
+              </div>
+              <div className="sparql-editor-tools">
+                <button
+                  type="button"
+                  className="btn-sm"
+                  onClick={() => setSparql(PREFIXES)}
+                  title="Reset editor to default prefixes"
+                  aria-label="Reset prefixes"
+                >
+                  <ResetIcon width={14} height={14} />
+                  <span className="sparql-editor-tool-label">Reset prefixes</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn-sm${copied ? " btn-copied" : ""}`}
+                  onClick={copySparql}
+                  aria-label="Copy query"
+                >
+                  <CopyIcon width={14} height={14} />
+                  <span className="sparql-editor-tool-label">
+                    {copied ? "Copied" : "Copy query"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-sm"
+                  onClick={shareSparqlLink}
+                  title="Copy a link that opens this query in Console"
+                  aria-label="Share link"
+                >
+                  <LinkIcon width={14} height={14} />
+                  <span className="sparql-editor-tool-label">Share link</span>
+                </button>
               </div>
             </div>
 
@@ -590,104 +623,19 @@ export function Console({
             </div>
           </div>
           <div className="action-row">
-            <button type="button" className="btn-primary" onClick={runAdHoc} disabled={loading}>
-              {loading ? "Running…" : "Run query"}
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={runAdHoc}
+              disabled={loading}
+              title={`Run query (${RUN_SHORTCUT_LABEL})`}
+            >
+              <span>{loading ? "Running…" : "Run query"}</span>
+              <kbd className="btn-kbd" aria-hidden="true">
+                {RUN_SHORTCUT_KEY}
+              </kbd>
             </button>
-            <span className="shortcut-hint">Press Ctrl+Enter to run</span>
           </div>
-
-          <details className="console-tools">
-            <summary>
-              Editor tools, sharing &amp; history
-              {history.length > 0 ? ` (${history.length})` : ""}
-            </summary>
-            <div className="console-tools-body">
-              <div>
-                <p className="console-tool-label">Query snippets</p>
-                <div className="quick-chips">
-                  {SNIPPETS.map((snippet) => (
-                    <button
-                      key={snippet.label}
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setSparql(snippet.query)}
-                    >
-                      {snippet.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="console-tool-actions">
-                <button
-                  type="button"
-                  className="btn-sm"
-                  onClick={() => setSparql(PREFIXES)}
-                  title="Reset editor to default prefixes"
-                >
-                  Reset prefixes
-                </button>
-                <button
-                  type="button"
-                  className={`btn-sm${copied ? " btn-copied" : ""}`}
-                  onClick={copySparql}
-                >
-                  {copied ? "Copied" : "Copy query"}
-                </button>
-                <button
-                  type="button"
-                  className="btn-sm"
-                  onClick={shareSparqlLink}
-                  title="Copy a link that opens this query in Console"
-                >
-                  Share link
-                </button>
-              </div>
-              <div>
-                <p className="console-tool-label">Prefixes</p>
-                <div className="quick-chips">
-                  {PREFIX_DEFS.map((item) => {
-                    const present = new RegExp(`PREFIX\\s+${item.prefix}`, "i").test(sparql);
-                    return (
-                      <button
-                        key={item.prefix}
-                        type="button"
-                        className={`prefix-chip mono${present ? " prefix-chip-on" : ""}`}
-                        disabled={present}
-                        onClick={() => insertPrefix(item.line)}
-                        title={present ? `${item.prefix} declared` : `Insert ${item.line}`}
-                      >
-                        {present ? `✓ ${item.prefix}` : `+ ${item.prefix}`}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              {history.length > 0 && (
-                <div>
-                  <div className="section-bar" style={{ marginBottom: "0.35rem" }}>
-                    <span className="console-tool-label">Recent queries</span>
-                    <button type="button" className="btn-sm" onClick={handleClearHistory}>
-                      Clear
-                    </button>
-                  </div>
-                  <ul className="history-list">
-                    {history.map((item, idx) => (
-                      <li key={idx}>
-                        <button
-                          type="button"
-                          className="history-item"
-                          onClick={() => setSparql(item)}
-                          title={item}
-                        >
-                          {item.replace(/\s+/g, " ")}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </details>
       </section>
 
       {loading && (
@@ -697,13 +645,13 @@ export function Console({
       )}
 
       {error !== null && (
-        <div style={{ marginTop: "1rem" }}>
+        <div ref={errorRef} style={{ marginTop: "1rem" }}>
           <ErrorState status={error.status} message={error.message} />
         </div>
       )}
 
       {result !== null && (
-        <section className="card result-card-panel panel-enter console-results">
+        <section ref={resultRef} className="card result-card-panel panel-enter console-results">
           <div className="result-header">
             <h3 className="card-title" style={{ margin: 0 }}>
               Result
@@ -721,6 +669,10 @@ export function Console({
           </div>
           <Result result={result} />
         </section>
+      )}
+
+      {(result !== null || error !== null) && (
+        <div className="console-scroll-tail" aria-hidden="true" />
       )}
     </article>
   );

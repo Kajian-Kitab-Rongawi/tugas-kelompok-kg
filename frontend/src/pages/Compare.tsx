@@ -83,7 +83,7 @@ function EntityPicker({
             >
               {selected.label ?? selected.iri}
             </a>
-            <span className="muted" style={{ fontSize: "0.76rem" }}>
+            <span className="muted" style={{ fontSize: "var(--text-2xs)" }}>
               {selected.types.join(", ") || "Entity"}
             </span>
           </div>

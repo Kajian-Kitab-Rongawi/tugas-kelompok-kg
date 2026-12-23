@@ -311,7 +311,7 @@ export function OrgChart({ focusIri = null }: { focusIri?: string | null }) {
 
           <div className="quality-controls">
             <div className="inline-controls">
-              <label htmlFor="org-filter" style={{ margin: 0, fontWeight: 500, fontSize: "0.82rem" }}>
+              <label htmlFor="org-filter" style={{ margin: 0, fontWeight: 500, fontSize: "var(--text-sm)" }}>
                 Filter tree
               </label>
               <input
@@ -326,7 +326,7 @@ export function OrgChart({ focusIri = null }: { focusIri?: string | null }) {
                 placeholder="Employee or unit…"
               />
             </div>
-            <span className="muted tabular" style={{ fontSize: "0.8rem" }}>
+            <span className="muted tabular" style={{ fontSize: "var(--text-xs)" }}>
               {visibleRoots.length} top-level branch{visibleRoots.length === 1 ? "" : "es"} shown
             </span>
             <div className="inline-controls" style={{ justifyContent: "flex-end" }}>
