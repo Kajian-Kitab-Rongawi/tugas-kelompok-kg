@@ -85,7 +85,7 @@ The data-quality page is the expensive one. `/api/quality` fetches the whole def
 - Every IRI that enters a query matches `^https://example\.org/hr#[A-Za-z0-9_.-]+$` and is serialised as a `URIRef`, never spliced in as raw text.
 - The demo violations in `shapes/demo-violations.ttl` are added to an in-memory copy of the graph. They never reach a file or the store.
 - Tests run without network, Docker, or Oxigraph. The web-app tests answer SPARQL with rdflib over a fictional fixture. The optional live checks need a running store and are skipped otherwise.
-- CI runs the ontology, pipeline, enrichment, queries, validation, and web-app suites plus the frontend typecheck/build job on every pull request and every push to `main`. It also runs [`scripts/check-docs.sh`](../scripts/check-docs.sh), which rejects tracked local-only files and broken relative Markdown links; the tracked-file guard is available as a pre-commit hook via `git config core.hooksPath .githooks`.
+- CI runs the ontology, pipeline, enrichment, queries, validation, and web-app suites plus the frontend typecheck/build job on every pull request and every push to `main` and `dev`. It also runs [`scripts/check-docs.sh`](../scripts/check-docs.sh), which rejects tracked local-only files and broken relative Markdown links; the tracked-file guard is available as a pre-commit hook via `git config core.hooksPath .githooks`.
 
 ## Where to go next
 

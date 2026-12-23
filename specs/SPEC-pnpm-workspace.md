@@ -76,7 +76,7 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 
 - `.github/workflows/ci.yml` keeps the existing Python test steps and adds a `frontend` job on `ubuntu-latest`.
 - The job sets up Node 24 and pnpm, runs `pnpm install --frozen-lockfile` from the repository root, then runs `pnpm typecheck` and `pnpm build`.
-- The job runs on every pull request to `main` and every push to `main`, alongside the Python tests. Build output stays git-ignored and is not committed.
+- The job runs on every pull request and every push to `main` and `dev`, alongside the Python tests. Build output stays git-ignored and is not committed.
 
 ## Dependencies & Tooling
 
