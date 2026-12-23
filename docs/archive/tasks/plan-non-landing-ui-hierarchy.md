@@ -1,6 +1,6 @@
 # Implementation Plan: Non-Landing UI Hierarchy
 
-Source spec: [Spec Delta: Non-Landing UI Hierarchy](../specs/SPEC-non-landing-ui-hierarchy.md)
+Source spec: [Spec Delta: Non-Landing UI Hierarchy](../../../specs/SPEC-non-landing-ui-hierarchy.md)
 
 ## Overview
 
@@ -230,7 +230,7 @@ Reduce competing visual emphasis across the seven non-landing destinations while
 - [x] All spec success criteria are met for implementation-level validation; real AT and user validation remain open limitations.
 - [x] No unreviewed severity 3 or 4 UX findings remain from browser/keyboard/AX-tree validation.
 - [x] Manual browser/accessibility results and user-validation limits are recorded.
-- [x] Documentation is current and the final change is ready for human review (not committed; PR #20 untouched).
+- [x] Documentation is current and the change is committed; this plan is archived under `docs/archive/tasks/`.
 
 ## Risks and Mitigations
 

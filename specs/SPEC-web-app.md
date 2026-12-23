@@ -1,6 +1,6 @@
 # Spec: web-app — V1
 
-Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views).
+Status: **Approved — reviewed 2026-12-15.** The frontend stack was approved on 2026-12-09 (React + Vite); this closes [open question 2](CAPABILITY-MAP.md#cross-module-open-questions) of the capability map. The 2026-12-15 review added the 60 s demo-keyed quality-report cache requirement. **Delta 2026-12-19 (skill Wikidata badge): draft — pending team review;** see [delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge). **Delta 2026-12-20 (frontend portal redesign and explorer views): draft — pending team review;** see [delta 2026-12-20](#delta-2026-12-20-frontend-portal-redesign-and-explorer-views). **Delta 2026-12-22 (saved query seeds the free-form SPARQL editor): implemented;** see [delta 2026-12-22](#delta-2026-12-22-saved-query-seeds-the-free-form-sparql-editor).
 
 Module id: `web-app` (see the [capability map](CAPABILITY-MAP.md)). Depends on the [queries module](SPEC-queries.md) for the saved CQ queries, the [SHACL validation module](SPEC-shacl-validation.md) for the data-quality report, and the data-pipeline module for the Oxigraph store.
 
@@ -20,7 +20,7 @@ It covers the four Stream 1 requirements assigned to this module by the [capabil
 |---|---|---|
 | Graph source | Live Oxigraph over SPARQL HTTP | Reads the same store the queries module is tested against; no second copy of the graph to keep in sync. |
 | Frontend | React 19 + Vite 8 + TypeScript | Approved stack; no server-side rendering, no meta-framework. |
-| Routing | `window.location.hash` | Avoids the server-side history fallback a `BrowserRouter` needs from FastAPI. Four routes do not justify a router dependency. |
+| Routing | `window.location.hash` | Avoids the server-side history fallback a `BrowserRouter` needs from FastAPI. The eight hash routes do not justify a router dependency. |
 | SPARQL console | `<textarea>` + results table | YASGUI is loaded from a CDN, which breaks the offline test rule and adds a dependency for a text box. Prefixes are prefilled instead. |
 | Neighbourhood graph | Deterministic SVG, one radial ring | Cytoscape.js adds a dependency and a non-deterministic force layout for a graph whose neighbourhoods are small (12 `hr:reportsTo` triples in the 2,000-row snapshot). A radial layout is reviewable and testable. |
 | Wikidata badge | Derived from the IRI for Employee and Company; from `owl:sameAs` for Skill ([delta 2026-12-19](#delta-2026-12-19-skill-wikidata-badge)) | Employee and Company local names already end in the Wikidata QID (`hr:employee-Q100395042`). Skill IRIs carry no QID; the `enrichment` module links each matched skill to its Wikidata item with `owl:sameAs`, and the backend reads that triple from the store. No code import from `enrichment`. |
@@ -94,11 +94,13 @@ frontend/
     api.ts                         → Typed fetch wrappers for every endpoint + overview SPARQL helpers
     storage.ts                     → localStorage helpers for theme, pinned/recent entities, SPARQL history
     styles.css                     → Cardless editorial design system, Light/Dark tokens, print & motion
-    pages/Search.tsx               → Directory portal, live graph stats, charts, and entity search
+    pages/Search.tsx               → Focused entity search landing page (#/)
+    pages/Directory.tsx            → Category-based entity browsing (#/directory)
+    pages/Overview.tsx             → Graph statistics, composition, ontology diagram, and top distributions (#/overview)
     pages/OrgChart.tsx             → Collapsible hr:reportsTo hierarchy explorer (#/org)
     pages/Entity.tsx               → Entity profile, facet coverage, org tree, contextual CQ2/CQ4/CQ5
     pages/Compare.tsx              → Side-by-side comparison, Position Skill-Gap, CQ3 path, CQ4 overlap
-    pages/Console.tsx              → CQ picker with IRI autocomplete, SPARQL editor, exports, share URLs
+    pages/Console.tsx              → Saved-query template picker, free-form SPARQL editor, exports, share URLs
     pages/Quality.tsx              → SHACL conformance gauge, shape breakdown chart, filterable table
     components/Neighbourhood.tsx   → Deterministic SVG graph with zoom, type filter, and .svg export
     components/Timeline.tsx        → Career Span Gantt chart and employment timeline
@@ -110,6 +112,7 @@ frontend/
     components/ErrorBoundary.tsx   → React runtime error recovery boundary
     components/Toast.tsx           → Event-driven action feedback toasts
     components/Icons.tsx           → Inline SVG icons and entity monogram avatars
+    components/useModalFocus.ts    → Focus trap and focus restoration for modals
 tests/
   webapp/
     conftest.py                    → FakeStore over an rdflib fixture
@@ -194,12 +197,18 @@ Rules that the contract depends on:
 
 ## Pages
 
-1. **Search (`#/`)** — a labelled search field, results grouped by type with counts, each result linking to `#/entity?iri=…`. Empty query and no results both get an explicit message.
-2. **Entity (`#/entity?iri=…`)** — label and type heading, a Wikidata link when `wikidataId` is set, attributes (`belongsTo`), a career timeline (company, title, dates, managerial flag), skill chips, a reporting section (direct manager, direct reports, the chain upward), projects with a lead marker, and the neighbourhood graph. Each empty section says what is missing rather than disappearing — reporting is sparse in the snapshot, so this is the normal case, not an edge case.
-3. **Console (`#/console`)** — a prefix-preset textarea, a saved-query picker that loads a query's raw `sparql` template into the editor, a Run button, and a results table or Turtle block. Errors from the store are shown verbatim, with the HTTP status.
-4. **Quality (`#/quality`)** — conformance summary (`conforms`, violation and warning counts), a results table with shape, severity, focus node, path, value, and message, and a "Include demo violations" toggle that re-requests with `demo=true`.
+The application has eight hash-routed views:
 
-The current application has eight views. The 2026-12-20 delta adds Org Chart and Compare; the approved [focused search home spec](SPEC-search-home-focus.md) adds Directory and Graph overview as separate destinations; the [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md) refines the seven non-landing views. All pages render at 320 px width and up; focus styles use the browser default ring; every input has a label; tables use `<th scope="col">`.
+1. **Search (`#/`)** — focused landing page with a labelled entity search field, results grouped by type with counts, each result linking to `#/entity?iri=…`. Empty query and no results both get an explicit message. The CQ1–CQ5 template list, directory browser, graph overview modules, and pinned/recent sections are not shown here; saved CQ templates live in the Console picker.
+2. **Directory (`#/directory`)** — category browsing for employees, companies, skills, projects, org units, and positions; shows the first 12 results for the selected category.
+3. **Graph overview (`#/overview`)** — graph statistics, composition, interactive ontology diagram, and top skills and employers; composition and distribution charts are collapsible and expanded by default.
+4. **Org Chart (`#/org`)** — collapsible `hr:reportsTo` hierarchy explorer with a compact four-metric summary row, per-branch and global expand/collapse controls, and live tree filtering.
+5. **Entity (`#/entity?iri=…`)** — profile banner with six-facet coverage matrix, label and type heading, a Wikidata link when `wikidataId` is set, attributes (`belongsTo`), a Career Span Gantt chart and career timeline (company, title, dates, managerial flag), skill chips, a reporting section (direct manager, direct reports, the chain upward), projects with a lead marker, and the neighbourhood graph. Career and Skills start expanded; Projects, Organization, Neighbourhood, and contextual CQ insights start collapsed. Facet links open their target section. Each empty section says what is missing rather than disappearing — reporting is sparse in the snapshot, so this is the normal case, not an edge case.
+6. **Compare (`#/compare?a=…&b=…`)** — summary followed by topic-grouped shared/unique skills, shared projects and employers, Position Skill-Gap analysis (`hr:requiresSkill`), and employee CQ3 reporting path plus CQ4 overlapping employment.
+7. **Console (`#/console`)** — a prefix-preset textarea, a saved-query picker that loads a query's raw `sparql` template into the editor, a Run button, and a results table or Turtle block. Read-only editor with line numbers, query-type badge, prefix chips and snippets, query history, shareable `#/console?q=…` URLs, sortable/filterable results, auto numeric bar preview, and CSV/JSON/TSV/Turtle export. Errors from the store are shown verbatim, with the HTTP status; no query runs until Run is activated.
+8. **Quality (`#/quality`)** — conformance summary (`conforms`, violation and warning counts), ring gauge, KPI strip, a results table with shape, severity, focus node, path, value, and message, a collapsible-by-default clickable shape breakdown chart, and a "Include demo violations" toggle that re-requests with `demo=true`.
+
+The 2026-12-20 delta added Org Chart and Compare; the [focused search home spec](SPEC-search-home-focus.md) added Directory and Graph overview as separate destinations and refocused Search; the [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md) refines the seven non-landing views. All pages render at 320 px width and up; focus styles use the browser default ring; every input has a label; tables use `<th scope="col">`.
 
 ## Code Style
 
@@ -323,7 +332,7 @@ Status: **Draft — pending team review.** Implemented on `feat/frontend` with *
 
 ## Delta 2026-12-22: saved query seeds the free-form SPARQL editor
 
-Status: **Implemented.** Branch `feat/cq-dashboard`.
+Status: **Implemented** on `feat/cq-dashboard`; merged in PR #22.
 
 **Why:** the Console's Saved queries tab ran queries bound by the backend and kept the CQ SPARQL out of the editor. The Console becomes one free-form view whose picker loads a CQ's raw template.
 
@@ -336,7 +345,7 @@ Status: **Implemented.** Branch `feat/cq-dashboard`.
 
 **Unchanged:** the CQ1–CQ5 `.rq` definitions, catalogue parameters, `/api/cq/{name}` and its Entity/Compare callers, all other endpoints, the dependency pins, and the ontology.
 
-**Verification (2026-12-22):** `python -m pytest tests -q` → 440 passed, 20 skipped; `pnpm typecheck` and `pnpm build` pass. `tests/webapp/test_console.py` asserts each `/api/queries` entry carries the matching `.rq` text.
+**Verification (2026-12-22):** `python -m pytest tests -q` → 440 passed, 20 skipped; `pnpm typecheck` and `pnpm build` pass. `tests/webapp/test_console.py` asserts each `/api/queries` entry carries the matching `.rq` text. Re-verified 2026-12-23: 441 passed, 20 skipped; `pnpm typecheck` and `pnpm build` clean (37 modules).
 
 ## Open Questions
 

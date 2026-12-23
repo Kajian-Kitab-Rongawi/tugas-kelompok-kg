@@ -111,6 +111,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Task backlog](docs/backlog.md) | Open decisions, deferred tasks, and their triggers |
 | [Spec decisions intent](docs/intent/spec-decisions.md) | Confirmed 2026-12-15 decisions for specs and deferred improvements |
 | [HRIS feature map intent](docs/intent/cq-to-hris-feature-map.md) | Confirmed 2026-12-22 CQ1–CQ5 → HRIS-core concept map (course/research framing; not a spec) |
+| [HRIS stakeholder research](docs/research/hris-stakeholder-research.md) | 2026-12-22 research brief behind the HRIS feature map (not a spec) |
 | [Wikidata revision handoff](docs/data-pipeline-wikidata-revision.md) | Historical 2026-12-07 record of the Kaggle-to-Wikidata source revision |
 | [Data-pipeline plan and governance update](docs/data-pipeline-plan-approval.md) | Historical 2026-12-07 plan and governance record |
 | [Wikidata mapping input summary](docs/wikidata-mapping-input-summary.md) | Historical 2026-12-07 pre-revision model inventory |
@@ -120,7 +121,8 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Completed web-app plan](docs/archive/tasks/plan-web-app.md) | Archived web-app implementation notes |
 | [Completed audit-fix plan](docs/archive/tasks/plan-audit-fixes.md) | Archived main-branch audit fix notes |
 | [Completed enrichment/CI/cache plan](docs/archive/tasks/plan-enrichment-ci-cache.md) | Archived CI gate, quality cache, and enrichment notes |
+| [Completed non-landing UI hierarchy plan](docs/archive/tasks/plan-non-landing-ui-hierarchy.md) | Archived presentation-hierarchy implementation notes |
 
 The schema is [`ontology/hr.ttl`](ontology/hr.ttl); its fictional example fixture is [`ontology/examples/sample.ttl`](ontology/examples/sample.ttl). Ontology tests are in [`tests/ontology/`](tests/ontology/).
 
-Generative AI assisted in drafting the startup commands and this revision of the README.
+Generative AI assisted in drafting the startup commands and refreshing this README.
