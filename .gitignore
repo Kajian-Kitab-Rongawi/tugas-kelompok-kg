@@ -19,6 +19,9 @@ __pycache__/
 node_modules/
 /webapp/static/
 
+# Frontend local dev overrides (e.g. DEV_ALLOWED_HOSTS); never committed.
+frontend/.env.local
+
 # Local task status; only the active checklist and archived checklists are local.
 /tasks/todo.md
 /docs/archive/tasks/todo-ontology.md

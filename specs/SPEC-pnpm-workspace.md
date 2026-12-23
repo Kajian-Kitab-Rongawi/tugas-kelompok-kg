@@ -1,6 +1,6 @@
 # Spec Delta: pnpm Workspace & Full-Stack Dev Orchestration
 
-Status: **Implemented — 2026-12-10; CI frontend gate implemented 2026-12-15.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists. **Delta 2026-12-19 (load the enriched graph): draft — pending team review;** see [the delta](#delta-2026-12-19-load-the-enriched-graph).
+Status: **Implemented — 2026-12-10; CI frontend gate implemented 2026-12-15.** Open questions resolved by user: add `concurrently` (`10.1.0`) as a root `devDependency`, and auto-load `data/generated/hr.ttl` in `pnpm dev` when Oxigraph is empty and the file exists. **Delta 2026-12-19 (load the enriched graph): draft — pending team review;** see [the delta](#delta-2026-12-19-load-the-enriched-graph). **Delta 2026-12-22 (expose the Vite dev server to the network): implemented;** see [the delta](#delta-2026-12-22-expose-the-vite-dev-server-to-the-network).
 
 Base specs & docs: [web-app spec](SPEC-web-app.md) · [web-app guide](../docs/web-app.md) · [packaging guide](../docs/packaging.md) · [project guide](../README.md)
 
@@ -44,8 +44,11 @@ tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
 |---|---|---|
 | `pnpm dev` | `pnpm store:up && uv run python -m webapp.dev_store && pnpm dev:services` | Full-stack dev mode in one command |
 | `pnpm dev:services` | `concurrently --kill-others --names api,ui --prefix-colors cyan,magenta "uv run uvicorn webapp.app:app --reload --port 8000" "pnpm --filter hr-web-app dev"` | Run backend (`:8000`) and Vite (`:5173`) concurrently |
+| `pnpm dev:network` | `pnpm store:up && uv run python -m webapp.dev_store && pnpm dev:services:network` | Full-stack dev mode with the Vite UI exposed on all interfaces (delta 2026-12-22) |
+| `pnpm dev:services:network` | Same `concurrently` command as `dev:services`, with `pnpm --filter hr-web-app dev:network` for the UI | Run backend (`127.0.0.1:8000`) and exposed Vite (`:5173`) concurrently |
 | `pnpm dev:backend` | `uv run uvicorn webapp.app:app --reload --port 8000` | Spin up only the FastAPI backend (with reload) |
 | `pnpm dev:frontend` | `pnpm --filter hr-web-app dev` | Spin up only the Vite dev server |
+| `pnpm dev:frontend:network` | `pnpm --filter hr-web-app dev:network` | Spin up only the Vite dev server, exposed on all interfaces (delta 2026-12-22) |
 | `pnpm store:up` | `docker compose up -d` | Start Oxigraph only |
 | `pnpm store:down` | `docker compose down` | Stop Oxigraph |
 | `pnpm store:load` | `uv run python -m webapp.dev_store --replace` | Load/replace default graph in local Oxigraph, preferring the enriched graph (delta 2026-12-19) |
@@ -145,10 +148,26 @@ An explicit `--input` always wins and skips the selection. The stale check compa
 
 **Docs:** README startup commands, `docs/web-app.md`, and `docs/enrichment.md` say that `pnpm store:load` and `pnpm dev` pick up the enriched graph.
 
+## Delta 2026-12-22: expose the Vite dev server to the network
+
+Status: **Implemented — 2026-12-22.**
+
+**Why:** a developer needs to open the UI from another device (LAN or VPN host) without rebuilding the stack or opening a second terminal. The base scripts bind Vite to `localhost` only.
+
+**Commands:** `frontend/package.json` gains `dev:network` = `vite --host 0.0.0.0`; the root gains `dev:frontend:network`, `dev:services:network`, and `dev:network` (table above). `vite --host` only changes the bind address; the `/api` proxy and the rest of `server` config are unchanged.
+
+**Boundaries:** only Vite is exposed. `uvicorn` keeps its `127.0.0.1` default and Oxigraph stays in its loopback Docker mapping, so remote browsers reach `/api` through the Vite proxy and the unauthenticated store is never directly reachable. The dev server has no authentication; the option targets trusted networks. No new dependency.
+
+**Allowed hosts:** `frontend/vite.config.ts` reads `DEV_ALLOWED_HOSTS` via `loadEnv(mode, ".", "DEV_")`, so the list comes from the shell or a git-ignored `frontend/.env.local` (added to `.gitignore`) instead of machine-specific entries in the tracked config. The value is a comma-separated list of hostnames (trimmed, empty entries dropped); the default is `localhost,127.0.0.1`, and IP addresses are always accepted by Vite anyway. `DEV_ALLOWED_HOSTS=*` maps to `allowedHosts: true`, which disables the host check for trusted networks. Vite's `--host` flag remains the only bind-address switch.
+
+**Tests:** `tests/webapp/test_dev_store.py` asserts the script strings: `dev:network` ends in `pnpm dev:services:network`, `dev:services:network` runs the exposed frontend and a backend command without `--host`, `dev:frontend:network` delegates to the workspace script, and `frontend/package.json` uses `vite --host 0.0.0.0`. Verified manually with `curl` against the dev server: a Host in `DEV_ALLOWED_HOSTS` returns `200`, another hostname returns `403`, and `DEV_ALLOWED_HOSTS=*` accepts any hostname.
+
+**Docs:** README startup commands and `docs/web-app.md` document `pnpm dev:network`, `pnpm dev:frontend:network`, `DEV_ALLOWED_HOSTS`, and the loopback boundary.
+
 ## Open Questions
 
 None. Both open questions (`concurrently` and auto-loading an empty Oxigraph store) were resolved on 2026-12-10.
 
 ## AI Usage
 
-Generative AI assisted in drafting this delta specification from the existing `SPEC-web-app.md` and `docs/packaging.md`. The team reviewed and approved the workspace layout, `concurrently` dependency, and auto-load behavior before planning and implementation. Generative AI (Claude) drafted the 2026-12-19 enriched-graph delta, which awaits team review.
+Generative AI assisted in drafting this delta specification from the existing `SPEC-web-app.md` and `docs/packaging.md`. The team reviewed and approved the workspace layout, `concurrently` dependency, and auto-load behavior before planning and implementation. Generative AI (Claude) drafted the 2026-12-19 enriched-graph delta, which awaits team review, and drafted and implemented the 2026-12-22 network-exposure delta.

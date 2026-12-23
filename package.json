@@ -7,9 +7,12 @@
   },
   "scripts": {
     "dev": "pnpm store:up && uv run python -m webapp.dev_store && pnpm dev:services",
+    "dev:network": "pnpm store:up && uv run python -m webapp.dev_store && pnpm dev:services:network",
     "dev:services": "concurrently --kill-others --names api,ui --prefix-colors cyan,magenta \"uv run uvicorn webapp.app:app --reload --port 8000\" \"pnpm --filter hr-web-app dev\"",
+    "dev:services:network": "concurrently --kill-others --names api,ui --prefix-colors cyan,magenta \"uv run uvicorn webapp.app:app --reload --port 8000\" \"pnpm --filter hr-web-app dev:network\"",
     "dev:backend": "uv run uvicorn webapp.app:app --reload --port 8000",
     "dev:frontend": "pnpm --filter hr-web-app dev",
+    "dev:frontend:network": "pnpm --filter hr-web-app dev:network",
     "store:up": "docker compose up -d",
     "store:down": "docker compose down",
     "store:load": "uv run python -m webapp.dev_store --replace",
