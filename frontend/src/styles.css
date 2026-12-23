@@ -1868,11 +1868,6 @@ td.wrap-cell {
   border-color: var(--accent);
 }
 
-.portal-chip-clear {
-  border-color: rgb(185 28 28 / 45%);
-  color: var(--danger);
-}
-
 .portal-content {
   display: flex;
   flex-direction: column;
@@ -2155,63 +2150,6 @@ td.wrap-cell {
   height: 100%;
   border-radius: 3px;
   background: var(--type-skill);
-}
-
-/* Competency Question Shortcut List */
-.cq-shortcut-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.cq-suggestions {
-  min-width: 0;
-}
-
-.cq-suggestions > .muted {
-  margin: 0.35rem 0 0.4rem;
-}
-
-.cq-suggestion-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.cq-suggestion-query {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  overflow-wrap: anywhere;
-}
-
-.cq-shortcut-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.6rem 0.35rem;
-  border-radius: 0;
-  border: none;
-  border-bottom: 1px solid var(--border-subtle);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 0.84rem;
-  font-weight: 500;
-  transition:
-    background-color var(--t-fast) var(--ease-out),
-    color var(--t-fast) var(--ease-out),
-    transform var(--t-fast) var(--ease-out);
-}
-
-.cq-shortcut-item:hover {
-  text-decoration: none;
-  background: var(--bg-subtle);
-  color: var(--accent);
-  transform: translateX(2px);
 }
 
 .cq-shortcut-arrow {
@@ -3793,7 +3731,6 @@ a.org-node:hover {
 
 /* Editorial row leading hairline tick on hover */
 .result-card,
-.cq-shortcut-item,
 .cq-picker-card,
 .project-card-link,
 .unit-feature-card,
@@ -3802,7 +3739,6 @@ a.org-node {
 }
 
 .result-card::before,
-.cq-shortcut-item::before,
 .project-card-link::before,
 .unit-feature-card::before,
 a.org-node::before {
@@ -3820,7 +3756,6 @@ a.org-node::before {
 }
 
 .result-card:hover::before,
-.cq-shortcut-item:hover::before,
 .project-card-link:hover::before,
 .unit-feature-card:hover::before,
 a.org-node:hover::before {
@@ -4476,15 +4411,6 @@ tbody tr:nth-child(n + 12) {
 
 .stat-card-btn:hover:not(:disabled) .stat-icon {
   transform: scale(1.1);
-  color: var(--accent);
-}
-
-.cq-shortcut-arrow {
-  transition: transform var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
-}
-
-.cq-shortcut-item:hover .cq-shortcut-arrow {
-  transform: translateX(3px);
   color: var(--accent);
 }
 

@@ -15,7 +15,7 @@ The web application makes the HR graph usable in a browser. A thin FastAPI backe
 
 | Route | Page | Shows |
 |---|---|---|
-| `#/` | Search | Entity search with type filters and keyboard navigation (`↑`/`↓` + `Enter`), plus CQ1–CQ5 suggestions loaded from the query catalogue |
+| `#/` | Search | Entity search with type filters and keyboard navigation (`↑`/`↓` + `Enter`) |
 | `#/directory` | Directory | Category browsing for employees, companies, skills, projects, org units, and positions; shows the first 12 results for the selected category |
 | `#/overview` | Graph overview | Graph statistics and ontology diagram stay visible; composition and Top Skills/Top Employers charts are collapsible and expanded by default |
 | `#/org` | Org Chart | Compact four-metric summary row above the reporting hierarchy, with expand/collapse controls and live tree filtering |

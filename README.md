@@ -95,7 +95,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Queries spec](specs/SPEC-queries.md) | Approved query definitions for CQ1-CQ5 |
 | [SHACL validation spec](specs/SPEC-shacl-validation.md) | Approved data-quality shapes and validation report |
 | [Web-app spec](specs/SPEC-web-app.md) | Approved browser UI and FastAPI backend specification |
-| [Focused search home spec](specs/SPEC-search-home-focus.md) | Approved focused-home information architecture and CQ suggestion flow |
+| [Focused search home spec](specs/SPEC-search-home-focus.md) | Approved focused-home information architecture |
 | [Non-landing UI hierarchy spec](specs/SPEC-non-landing-ui-hierarchy.md) | Approved presentation-hierarchy delta for the seven non-landing destinations |
 | [Enrichment spec](specs/SPEC-enrichment.md) | Approved Skill-to-Wikidata linking |
 | [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |

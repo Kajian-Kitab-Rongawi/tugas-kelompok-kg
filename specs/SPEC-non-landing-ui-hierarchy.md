@@ -39,7 +39,7 @@ The audit was source-based. Rendered density, real-data behavior, and assistive-
    - Group Help and Shortcuts together while keeping Quick-Jump, Theme, and store status directly visible.
    - Reduce repeated prompts while preserving access to all current destinations and utilities.
    - Make the current location understandable on every destination and provide a clear return path from contextual Entity and Compare routes.
-   - Apply shared-shell changes consistently, including on Search where needed, without changing Search content, its search-first hierarchy, or its approved CQ suggestion flow.
+   - Apply shared-shell changes consistently, including on Search where needed, without changing Search content or its search-first hierarchy.
 
 2. **Directory**
    - Preserve the existing compact category-browse and results experience.
@@ -93,7 +93,7 @@ These decisions were confirmed by the user on 2026-12-21. Final section grouping
 
 - Continue the existing in-house design tokens and cardless editorial visual language in `frontend/src/styles.css`; do not introduce a second design system or new dependency.
 - Preserve all routes, data, API contracts, query definitions, export formats, filtering, keyboard shortcuts, error/retry states, and existing user capabilities.
-- Do not change the Search page's content or approved information architecture. Shared-shell consistency changes may apply there but must not displace its search-first purpose or CQ suggestion behavior.
+- Do not change the Search page's content or approved information architecture. Shared-shell consistency changes may apply there but must not displace its search-first purpose.
 - Keep all functionality available at 320 CSS px and 200% zoom, with visible keyboard focus and no page-level horizontal scrolling.
 - Prefer progressive disclosure only when its impact on discoverability and task completion is verified; do not make a feature inaccessible merely to reduce initial visual density.
 - Follow WCAG 2.2 Level AA as the review target. Source inspection alone does not establish conformance.
@@ -125,7 +125,7 @@ Automated checks and expert inspection are not substitutes for browser verificat
 3. Directory remains a compact category-browsing experience unless testing supports a specific change.
 4. Entity, Overview, Org Chart, Compare, Console, and Quality retain all information and controls; collapsible content is clearly labeled, keyboard operable, and its state is exposed to assistive technology.
 5. Shared navigation groups Help/Shortcuts, keeps Quick-Jump/Theme/store status visible, and communicates current location; Compare preserves entry context.
-6. Search remains search-first and retains the approved CQ suggestion flow; no landing-page content or direction is revisited.
+6. Search remains search-first; no landing-page content or direction is revisited.
 7. The interface remains operable by keyboard and usable at 320 CSS px and 200% zoom; no scoped task is blocked by newly introduced disclosure or navigation behavior.
 8. `pnpm typecheck` and `pnpm build` pass, and the manual browser and user-validation checks above are recorded before the change is considered complete.
 

@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   displayName,
-  queries,
   search,
   toApiError,
-  type QueryInfo,
   type SearchResult,
 } from "../api";
 import { ErrorState } from "../components/ErrorState";
@@ -28,12 +26,6 @@ export function Search() {
   const [truncated, setTruncated] = useState(false);
   const [searchError, setSearchError] = useState<{ status: number; message: string } | null>(null);
   const [status, setStatus] = useState("");
-  const [catalogue, setCatalogue] = useState<QueryInfo[] | null>(null);
-  const [catalogueError, setCatalogueError] = useState<{
-    status: number;
-    message: string;
-  } | null>(null);
-  const [catalogueReload, setCatalogueReload] = useState(0);
   const [searchReload, setSearchReload] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -51,22 +43,6 @@ export function Search() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    setCatalogue(null);
-    setCatalogueError(null);
-    queries()
-      .then((response) => {
-        if (!cancelled) setCatalogue(response.queries);
-      })
-      .catch((exc: unknown) => {
-        if (!cancelled) setCatalogueError(toApiError(exc));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [catalogueReload]);
 
   useEffect(() => {
     const text = query.trim();
@@ -189,67 +165,9 @@ export function Search() {
                 {term}
               </button>
             ))}
-            {query.trim() !== "" && (
-              <button
-                type="button"
-                className="portal-chip portal-chip-clear"
-                onClick={() => setQuery("")}
-              >
-                Clear
-              </button>
-            )}
           </div>
         </div>
       </header>
-
-      <section className="cq-suggestions" aria-labelledby="cq-suggestions-title">
-        <div className="section-bar">
-          <h2 id="cq-suggestions-title" className="card-title" style={{ margin: 0 }}>
-            Competency question templates
-          </h2>
-          <a href="#/console">Open console</a>
-        </div>
-        <p className="muted">
-          Choose a question to prepare it in the console. It will not run until you select Run.
-        </p>
-        {catalogueError && (
-          <ErrorState
-            status={catalogueError.status}
-            title="Query templates are unavailable"
-            message={catalogueError.message}
-            onRetry={() => setCatalogueReload((tick) => tick + 1)}
-          />
-        )}
-        {catalogue === null && !catalogueError ? (
-          <p className="status" role="status" aria-live="polite">
-            Loading competency question templates…
-          </p>
-        ) : catalogueError ? null : catalogue?.length === 0 ? (
-          <p className="empty" role="status">
-            No competency question templates are currently available.
-          </p>
-        ) : (
-          <ul className="cq-shortcut-list">
-            {catalogue?.map((item) => (
-              <li key={item.name}>
-                <a
-                  className="cq-shortcut-item"
-                  href={`#/console?cq=${encodeURIComponent(item.name)}`}
-                  aria-label={`Open ${item.label}, query ${item.name}, in SPARQL Console`}
-                >
-                  <span className="cq-suggestion-copy">
-                    <span className="cq-shortcut-label">{item.label}</span>
-                    <span className="cq-suggestion-query mono">{item.name}</span>
-                  </span>
-                  <span className="cq-shortcut-arrow" aria-hidden="true">
-                    →
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       {status && (
         <p className="status tabular" role="status" aria-live="polite">
