@@ -120,7 +120,12 @@ _TOKEN = re.compile(
 
 def describe() -> dict:
     """Return the catalogue as JSON for the console's picker."""
-    return {"queries": [info.as_dict() for info in CATALOGUE.values()]}
+    return {
+        "queries": [
+            {**info.as_dict(), "sparql": queries.load_query(info.name)}
+            for info in CATALOGUE.values()
+        ]
+    }
 
 
 def _coerce(param: ParamInfo, raw: str) -> URIRef | Literal | int:

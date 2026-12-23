@@ -1113,30 +1113,6 @@ figcaption {
 }
 
 /* SPARQL Console */
-.console-tabs {
-  display: inline-flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  margin-bottom: 1rem;
-}
-
-.console-tab {
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  padding: 0.4rem 0.85rem;
-  font-size: 0.85rem;
-}
-
-.console-tab[aria-selected="true"] {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-}
-
 .console-panel {
   max-width: 72rem;
 }
@@ -1645,7 +1621,6 @@ td.wrap-cell {
   .entity-hero-actions button,
   .graph-zoom-group,
   .quality-controls,
-  .console-tabs,
   .action-row,
   .result-toolbar,
   .modal-backdrop {
@@ -1891,11 +1866,6 @@ td.wrap-cell {
 .portal-chip:hover:not(:disabled) {
   background: var(--banner-btn-hover);
   border-color: var(--accent);
-}
-
-.portal-chip-clear {
-  border-color: rgb(185 28 28 / 45%);
-  color: var(--danger);
 }
 
 .portal-content {
@@ -2180,63 +2150,6 @@ td.wrap-cell {
   height: 100%;
   border-radius: 3px;
   background: var(--type-skill);
-}
-
-/* Competency Question Shortcut List */
-.cq-shortcut-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.cq-suggestions {
-  min-width: 0;
-}
-
-.cq-suggestions > .muted {
-  margin: 0.35rem 0 0.4rem;
-}
-
-.cq-suggestion-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.cq-suggestion-query {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  overflow-wrap: anywhere;
-}
-
-.cq-shortcut-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.6rem 0.35rem;
-  border-radius: 0;
-  border: none;
-  border-bottom: 1px solid var(--border-subtle);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 0.84rem;
-  font-weight: 500;
-  transition:
-    background-color var(--t-fast) var(--ease-out),
-    color var(--t-fast) var(--ease-out),
-    transform var(--t-fast) var(--ease-out);
-}
-
-.cq-shortcut-item:hover {
-  text-decoration: none;
-  background: var(--bg-subtle);
-  color: var(--accent);
-  transform: translateX(2px);
 }
 
 .cq-shortcut-arrow {
@@ -3682,20 +3595,6 @@ a.org-node:hover {
   gap: 0.25rem;
 }
 
-.portal-footer-links a {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 0% 1px;
-  padding-bottom: 1px;
-  transition: background-size var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
-}
-
-.portal-footer-links a:hover {
-  text-decoration: none;
-  background-size: 100% 1px;
-}
-
 .back-to-top {
   transition:
     transform var(--t-fast) var(--ease-out),
@@ -3832,7 +3731,6 @@ a.org-node:hover {
 
 /* Editorial row leading hairline tick on hover */
 .result-card,
-.cq-shortcut-item,
 .cq-picker-card,
 .project-card-link,
 .unit-feature-card,
@@ -3841,7 +3739,6 @@ a.org-node {
 }
 
 .result-card::before,
-.cq-shortcut-item::before,
 .project-card-link::before,
 .unit-feature-card::before,
 a.org-node::before {
@@ -3859,7 +3756,6 @@ a.org-node::before {
 }
 
 .result-card:hover::before,
-.cq-shortcut-item:hover::before,
 .project-card-link:hover::before,
 .unit-feature-card:hover::before,
 a.org-node:hover::before {
@@ -4040,7 +3936,6 @@ input[type="checkbox"]:checked {
 
 /* Filter pills, tabs, chips smooth state transitions */
 .filter-pill,
-.console-tab,
 .legend-btn,
 .chip-btn,
 .portal-chip,
@@ -4412,41 +4307,7 @@ tbody tr:nth-child(n + 12) {
   font-weight: 650;
 }
 
-/* Portal Footer */
-.portal-footer {
-  margin-top: auto;
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-}
-
-.portal-footer-inner {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-}
-
-.portal-footer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-}
-
-.portal-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-
 @media print {
-  .portal-footer,
   .portal-hero {
     display: none !important;
   }
@@ -4553,15 +4414,6 @@ tbody tr:nth-child(n + 12) {
   color: var(--accent);
 }
 
-.cq-shortcut-arrow {
-  transition: transform var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
-}
-
-.cq-shortcut-item:hover .cq-shortcut-arrow {
-  transform: translateX(3px);
-  color: var(--accent);
-}
-
 .chips li a {
   transition:
     transform var(--t-fast) var(--ease-out),
@@ -4663,8 +4515,7 @@ tbody tr:nth-child(n + 12) {
 @media (max-width: 30rem) {
   .topbar-inner,
   .context-strip-inner,
-  .page-shell,
-  .portal-footer-inner {
+  .page-shell {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
@@ -4719,6 +4570,14 @@ tbody tr:nth-child(n + 12) {
 .console-query-panel {
   min-width: 0;
   margin-top: 1.25rem;
+}
+
+.console-query-picker {
+  margin-bottom: 1rem;
+}
+
+.console-query-picker .shortcut-hint {
+  margin: 0.35rem 0 0;
 }
 
 .console-query-label {

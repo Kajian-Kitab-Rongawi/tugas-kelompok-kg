@@ -137,7 +137,7 @@ The backend responses are the frontend contract. The route response shapes are d
 | `GET` | `/api/search?q=<text>&limit=20` | Entities whose label contains `q`, case-insensitive |
 | `GET` | `/api/entity?iri=<iri>` | Everything the entity page shows, in one response |
 | `GET` | `/api/neighbourhood?iri=<iri>` | Depth-1 nodes and edges |
-| `GET` | `/api/queries` | The six saved queries with their parameter metadata |
+| `GET` | `/api/queries` | The six saved queries with their parameter metadata and raw SPARQL template |
 | `GET` | `/api/cq/{name}?<params>` | A saved query, bound and executed |
 | `POST` | `/api/query` | Free-form SPARQL, read-only |
 | `GET` | `/api/quality?demo=false` | The SHACL report for the store's default graph |
@@ -190,12 +190,13 @@ Rules that the contract depends on:
 - Every store request uses a 30 s socket timeout and fails as `503` (unreachable) or `504` (timeout). There is no server-side row cap: Oxigraph has already computed and serialised the full result before the backend reads it, so truncating in the backend would pay the cost and then withhold the answer. The timeout is the guard that matters — it stops a query that never finishes from holding the single worker.
 - `/api/quality` fetches the default graph via the Graph Store Protocol, parses it with rdflib, and calls `validation.validate_graph` on a cache miss. The app keeps a process-local 60 s TTL cache of successful reports keyed by `demo`; cache hits return the same report without fetching or validating, and errors are never cached. The report format is exactly as documented in [the validation guide](../docs/validation.md#report-format); the web-app never reshapes it.
 - `/api/cq/{name}` coerces each parameter by its catalogue type: `iri` → `URIRef`, `int` → `int`, `date`/`string` → `Literal`. An unknown name or parameter is `400`.
+- `/api/queries` includes each query's raw `queries/<name>.rq` text as `sparql`. The template is unbound: its example `VALUES` line runs as-is. The Console uses it to initialize the free-form editor when a saved query is chosen.
 
 ## Pages
 
 1. **Search (`#/`)** — a labelled search field, results grouped by type with counts, each result linking to `#/entity?iri=…`. Empty query and no results both get an explicit message.
 2. **Entity (`#/entity?iri=…`)** — label and type heading, a Wikidata link when `wikidataId` is set, attributes (`belongsTo`), a career timeline (company, title, dates, managerial flag), skill chips, a reporting section (direct manager, direct reports, the chain upward), projects with a lead marker, and the neighbourhood graph. Each empty section says what is missing rather than disappearing — reporting is sparse in the snapshot, so this is the normal case, not an edge case.
-3. **Console (`#/console`)** — a prefix-preset textarea, a saved-query picker that renders typed inputs from `/api/queries`, a Run button, and a results table or Turtle block. Errors from the store are shown verbatim, with the HTTP status.
+3. **Console (`#/console`)** — a prefix-preset textarea, a saved-query picker that loads a query's raw `sparql` template into the editor, a Run button, and a results table or Turtle block. Errors from the store are shown verbatim, with the HTTP status.
 4. **Quality (`#/quality`)** — conformance summary (`conforms`, violation and warning counts), a results table with shape, severity, focus node, path, value, and message, and a "Include demo violations" toggle that re-requests with `demo=true`.
 
 The current application has eight views. The 2026-12-20 delta adds Org Chart and Compare; the approved [focused search home spec](SPEC-search-home-focus.md) adds Directory and Graph overview as separate destinations; the [non-landing UI hierarchy spec](SPEC-non-landing-ui-hierarchy.md) refines the seven non-landing views. All pages render at 320 px width and up; focus styles use the browser default ring; every input has a label; tables use `<th scope="col">`.
@@ -281,7 +282,7 @@ Implementation evidence (2026-12-09, against `data/generated/hr.ttl` in the loca
 | Cytoscape.js force layout | Deterministic SVG covers the small neighbourhoods the current data produces. Trigger: neighbourhoods regularly exceed ~50 nodes. |
 | YASGUI | A CDN dependency for a textarea. Trigger: users need syntax highlighting and autocomplete, and the app may load from a CDN. |
 | Saved-query editing and personal bookmarks | No storage layer; the six CQs are the only saved queries. Trigger: users need to keep their own queries. |
-| CQ1-CQ5 dashboard panels | The console already runs them with parameters; dashboards would duplicate the formats of five different result sets. Trigger: a manager needs one page of answers without typing. |
+| CQ1-CQ5 dashboard panels | The console loads the saved CQ templates for editing; a dashboard would duplicate the formats of five different result sets. Trigger: a manager needs one page of answers without typing. |
 | Mobile-native layout and i18n | Responsive down to 320 px only. |
 | Deployment (reverse proxy, TLS, container) | A local course demo. Trigger: the app must be reachable by the team. |
 
@@ -320,10 +321,27 @@ Status: **Draft — pending team review.** Implemented on `feat/frontend` with *
 
 **Verification (2026-12-20, Windows 11):** `pnpm typecheck` clean; `pnpm build` clean (`34 modules transformed` into `webapp/static/`); `uv run pytest tests/webapp -q` → 159 passed, 8 skipped.
 
+## Delta 2026-12-22: saved query seeds the free-form SPARQL editor
+
+Status: **Implemented.** Branch `feat/cq-dashboard`.
+
+**Why:** the Console's Saved queries tab ran queries bound by the backend and kept the CQ SPARQL out of the editor. The Console becomes one free-form view whose picker loads a CQ's raw template.
+
+**What changes:**
+
+1. `/api/queries` gains a `sparql` field per query holding the raw `queries/<name>.rq` template text (unbound; its example `VALUES` line runs as-is). `webapp/models.py` gains the field in `QueryInfo`; `webapp/catalogue.py` reads it with `queries.load_query`.
+2. `frontend/src/api.ts` types `QueryInfo.sparql`. `pages/Console.tsx` drops the Saved queries tab, the typed parameter form, and the server-bound `Run saved query` action. The single view has a saved-query picker that loads the chosen query's raw template into the editor; `#/console?cq=<name>` loads that template on arrival and `#/console?q=<sparql>` still seeds the editor directly.
+3. `styles.css` drops the unused tab styles.
+4. The separately drafted CQ Dashboard (`#/dashboard`) was scrapped on 2026-12-22; its page, route, navigation entry, shared components, spec, and plan were removed.
+
+**Unchanged:** the CQ1–CQ5 `.rq` definitions, catalogue parameters, `/api/cq/{name}` and its Entity/Compare callers, all other endpoints, the dependency pins, and the ontology.
+
+**Verification (2026-12-22):** `python -m pytest tests -q` → 440 passed, 20 skipped; `pnpm typecheck` and `pnpm build` pass. `tests/webapp/test_console.py` asserts each `/api/queries` entry carries the matching `.rq` text.
+
 ## Open Questions
 
 None. The last one — search ordering — was decided on 2026-12-09: prefix matches rank first, then alphabetical label (Option B).
 
 ## AI Usage
 
-Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta; Gemini (Antigravity) assisted with the 2026-12-20 frontend redesign and explorer views delta. The team approves the scope, the dependency pins, and the API contract.
+Generative AI (Claude) drafted this specification from the capability map, the queries and SHACL validation specs, and the implemented pipeline code; Command Code recorded the 2026-12-15 review resolutions. Claude drafted the 2026-12-19 skill-badge delta; Gemini (Antigravity) assisted with the 2026-12-20 frontend redesign and explorer views delta. Command Code drafted and implemented the 2026-12-22 Console template-picker delta and recorded its validation. The team approves the scope, the dependency pins, and the API contract.

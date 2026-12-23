@@ -21,7 +21,7 @@ All six modules are implemented and all six module specs are approved. The capab
 | `web-app` | [Approved](specs/SPEC-web-app.md) | Implemented | [Web app](docs/web-app.md) |
 | `enrichment` | [Approved](specs/SPEC-enrichment.md) | Implemented | [Enrichment](docs/enrichment.md) |
 
-The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with a focused Search landing page, separate Directory and Graph overview pages, an interactive org-chart explorer, entity profiles, side-by-side comparisons, a read-only SPARQL console with the six saved queries, and a data-quality page.
+The pipeline fetches a Wikidata snapshot on demand, builds a deterministic RDF graph (its SHACL conformance is verified by the test suite), and loads it into a local Oxigraph store. The web app is a FastAPI backend and a React application with a focused Search landing page, separate Directory and Graph overview pages, an interactive org-chart explorer, entity profiles, side-by-side comparisons, a read-only SPARQL console with the six saved CQ templates, and a data-quality page.
 
 ## Get started
 
@@ -95,7 +95,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [Queries spec](specs/SPEC-queries.md) | Approved query definitions for CQ1-CQ5 |
 | [SHACL validation spec](specs/SPEC-shacl-validation.md) | Approved data-quality shapes and validation report |
 | [Web-app spec](specs/SPEC-web-app.md) | Approved browser UI and FastAPI backend specification |
-| [Focused search home spec](specs/SPEC-search-home-focus.md) | Approved focused-home information architecture and CQ suggestion flow |
+| [Focused search home spec](specs/SPEC-search-home-focus.md) | Approved focused-home information architecture |
 | [Non-landing UI hierarchy spec](specs/SPEC-non-landing-ui-hierarchy.md) | Approved presentation-hierarchy delta for the seven non-landing destinations |
 | [Enrichment spec](specs/SPEC-enrichment.md) | Approved Skill-to-Wikidata linking |
 | [pnpm workspace spec](specs/SPEC-pnpm-workspace.md) | Implemented pnpm workspace and dev-stack orchestration |
@@ -109,6 +109,7 @@ Each module's guide has the full detail: [data pipeline](docs/data-pipeline.md),
 | [AI usage policy](docs/ai-usage-policy.md) | Attribution and use of generative AI |
 | [Task backlog](docs/backlog.md) | Open decisions, deferred tasks, and their triggers |
 | [Spec decisions intent](docs/intent/spec-decisions.md) | Confirmed 2026-12-15 decisions for specs and deferred improvements |
+| [HRIS feature map intent](docs/intent/cq-to-hris-feature-map.md) | Confirmed 2026-12-22 CQ1–CQ5 → HRIS-core concept map (course/research framing; not a spec) |
 | [Wikidata revision handoff](docs/data-pipeline-wikidata-revision.md) | Historical 2026-12-07 record of the Kaggle-to-Wikidata source revision |
 | [Data-pipeline plan and governance update](docs/data-pipeline-plan-approval.md) | Historical 2026-12-07 plan and governance record |
 | [Wikidata mapping input summary](docs/wikidata-mapping-input-summary.md) | Historical 2026-12-07 pre-revision model inventory |

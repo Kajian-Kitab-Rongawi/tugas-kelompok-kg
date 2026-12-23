@@ -39,7 +39,7 @@ The audit was source-based. Rendered density, real-data behavior, and assistive-
    - Group Help and Shortcuts together while keeping Quick-Jump, Theme, and store status directly visible.
    - Reduce repeated prompts while preserving access to all current destinations and utilities.
    - Make the current location understandable on every destination and provide a clear return path from contextual Entity and Compare routes.
-   - Apply shared-shell changes consistently, including on Search where needed, without changing Search content, its search-first hierarchy, or its approved CQ suggestion flow.
+   - Apply shared-shell changes consistently, including on Search where needed, without changing Search content or its search-first hierarchy.
 
 2. **Directory**
    - Preserve the existing compact category-browse and results experience.
@@ -93,7 +93,7 @@ These decisions were confirmed by the user on 2026-12-21. Final section grouping
 
 - Continue the existing in-house design tokens and cardless editorial visual language in `frontend/src/styles.css`; do not introduce a second design system or new dependency.
 - Preserve all routes, data, API contracts, query definitions, export formats, filtering, keyboard shortcuts, error/retry states, and existing user capabilities.
-- Do not change the Search page's content or approved information architecture. Shared-shell consistency changes may apply there but must not displace its search-first purpose or CQ suggestion behavior.
+- Do not change the Search page's content or approved information architecture. Shared-shell consistency changes may apply there but must not displace its search-first purpose.
 - Keep all functionality available at 320 CSS px and 200% zoom, with visible keyboard focus and no page-level horizontal scrolling.
 - Prefer progressive disclosure only when its impact on discoverability and task completion is verified; do not make a feature inaccessible merely to reduce initial visual density.
 - Follow WCAG 2.2 Level AA as the review target. Source inspection alone does not establish conformance.
@@ -125,7 +125,7 @@ Automated checks and expert inspection are not substitutes for browser verificat
 3. Directory remains a compact category-browsing experience unless testing supports a specific change.
 4. Entity, Overview, Org Chart, Compare, Console, and Quality retain all information and controls; collapsible content is clearly labeled, keyboard operable, and its state is exposed to assistive technology.
 5. Shared navigation groups Help/Shortcuts, keeps Quick-Jump/Theme/store status visible, and communicates current location; Compare preserves entry context.
-6. Search remains search-first and retains the approved CQ suggestion flow; no landing-page content or direction is revisited.
+6. Search remains search-first; no landing-page content or direction is revisited.
 7. The interface remains operable by keyboard and usable at 320 CSS px and 200% zoom; no scoped task is blocked by newly introduced disclosure or navigation behavior.
 8. `pnpm typecheck` and `pnpm build` pass, and the manual browser and user-validation checks above are recorded before the change is considered complete.
 
@@ -139,7 +139,7 @@ Validation ran against the local dev stack (`localhost:5173`, FastAPI `127.0.0.1
 - **Interaction checks (95 assertions):** Search query/result, CQ suggestions, and keyboard `Enter` to Entity; Directory six category controls and results; shared Help menu keyboard toggle, `?` and `Ctrl+K` dialogs, focus trap, Escape close, and focus restore; contextual returns across Directory → Entity, Entity → Compare, Compare → Entity → Compare, and swap; Entity facet links open collapsed disclosures and move focus to their targets (Projects/Organization summaries, Career/Skills headings); Overview charts expanded by default and collapsible by Space/Enter; Org Chart four-item metric description list and live filter; Company/Position/Skill profiles, contextual CQ2/CQ5, and empty states; Compare summary, topic groups, both pairings, and headings; Console single saved-query dropdown with 6 queries, explicit run, free-form editor, tools/history disclosure, history, exports, and `Ctrl+Enter`; Quality clean/demo states, collapsed shape chart by default, keyboard open, shape click-to-filter, severity filter, and filtered-empty state.
 - **Loading/empty/error and high-volume/long-content states (synthetic responses via request interception):** Entity loading, 503, retry, and recovery; Compare loading, 503, and loading reset when both IRIs clear; Search empty and 503; Org Chart loading, empty, and 503; Console 200-row results, 400 error, and 0-row results at 1280 and 320; long Entity profile (18 employments, 35 skills, 35 projects, 35 reports/chain) at 1280 and 320 with disclosures opened by keyboard; high-volume Quality (120 findings across 15 shapes) at 320 with the shape chart collapsed by default, keyboard open, and internal table scrolling. No page-level horizontal overflow in these states.
 - **Defects fixed during validation:** Career/Skills facet focus targets; Help menu clipping at 320px and focus return to the Help summary when launching dialogs; sticky-header focus scrolling (`scroll-padding-top`); absent-Wikidata facet made non-interactive; duplicate hardcoded error-page Search returns removed from Entity/Compare; Compare loading reset on cleared pair.
-- **Remaining limitations:** This is expert browser/keyboard/AX-tree inspection, not a claim of WCAG 2.2 AA conformance. Real assistive-technology testing (screen readers), task-based usability testing, and tree testing were not performed; participant counts and pass criteria remain open. High-volume/long-content checks used synthetic intercepted responses because the demo store is small. Headless viewport/device-scale emulation is not identical to browser zoom. Several pre-existing inline links, footer links, and controls (for example timeline links and the Quality demo checkbox) remain below 24 CSS px in one dimension; newly introduced disclosure summaries and Org toggle targets were raised to roughly 24px, but a full legacy target-size pass was not undertaken. Only a pre-existing missing `/favicon.ico` request logs a 404.
+- **Remaining limitations:** This is expert browser/keyboard/AX-tree inspection, not a claim of WCAG 2.2 AA conformance. Real assistive-technology testing (screen readers), task-based usability testing, and tree testing were not performed; participant counts and pass criteria remain open. High-volume/long-content checks used synthetic intercepted responses because the demo store is small. Headless viewport/device-scale emulation is not identical to browser zoom. Several pre-existing inline links and controls (for example timeline links and the Quality demo checkbox) remain below 24 CSS px in one dimension; newly introduced disclosure summaries and Org toggle targets were raised to roughly 24px, but a full legacy target-size pass was not undertaken. Only a pre-existing missing `/favicon.ico` request logs a 404.
 
 ## Boundaries
 

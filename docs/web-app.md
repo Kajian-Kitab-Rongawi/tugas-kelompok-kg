@@ -15,13 +15,13 @@ The web application makes the HR graph usable in a browser. A thin FastAPI backe
 
 | Route | Page | Shows |
 |---|---|---|
-| `#/` | Search | Entity search with type filters and keyboard navigation (`↑`/`↓` + `Enter`), plus CQ1–CQ5 suggestions loaded from the query catalogue |
+| `#/` | Search | Entity search with type filters and keyboard navigation (`↑`/`↓` + `Enter`) |
 | `#/directory` | Directory | Category browsing for employees, companies, skills, projects, org units, and positions; shows the first 12 results for the selected category |
 | `#/overview` | Graph overview | Graph statistics and ontology diagram stay visible; composition and Top Skills/Top Employers charts are collapsible and expanded by default |
 | `#/org` | Org Chart | Compact four-metric summary row above the reporting hierarchy, with expand/collapse controls and live tree filtering |
 | `#/entity?iri=…` | Entity | Profile banner with six-facet coverage matrix, Career Span Gantt chart and timeline with durations, skills, projects, organisational unit card, visual reporting tree, Wikidata badge (employees/companies from QID; skills from `owl:sameAs`), zoomable/filterable neighbourhood SVG with `.svg` export, pin/compare actions, and contextual CQ2/CQ4/CQ5 panels. Career and Skills start expanded; Projects, Organization (unit/reporting), Neighbourhood, and CQ insights start collapsed. Facet links open their target section; contextual return targets the immediately preceding route |
 | `#/compare?a=…&b=…` | Compare | Summary followed by topic-grouped shared/unique skills, shared projects and employers, Position Skill-Gap analysis (`hr:requiresSkill`), and employee CQ3 reporting path + CQ4 overlapping employment; contextual return targets the immediately preceding route (Entity when opened from Entity) |
-| `#/console` | Console | One saved-query dropdown selector for CQ1–CQ5 and a separate free-form SPARQL mode; retains the read-only editor with line numbers, query-type badge, prefix chips and snippets, query history, shareable `#/console?q=…` URLs, sortable/filterable results, auto numeric bar preview, and CSV/JSON/TSV/Turtle export. Editor tools and history are grouped in a disclosure |
+| `#/console` | Console | Single free-form SPARQL view with a saved-query picker that loads the chosen CQ1–CQ5 query's raw template into the editor; read-only editor with line numbers, query-type badge, prefix chips and snippets, query history, shareable `#/console?q=…` URLs, sortable/filterable results, auto numeric bar preview, and CSV/JSON/TSV/Turtle export. Editor tools and history are grouped in a disclosure |
 | `#/quality` | Quality | SHACL validation flow visual, conformance ring gauge, KPI strip, filterable validation table, clickable findings-by-shape bar chart (collapsible, collapsed by default), and demo violations |
 
 Routing is `window.location.hash`, so one origin serves every page with no server-side fallback.
@@ -74,7 +74,7 @@ All paths are relative to the same origin. The full response shapes are in the [
 | `GET` | `/api/search?q=<text>&limit=20` | Entities whose label contains `q` |
 | `GET` | `/api/entity?iri=<iri>` | Everything the entity page shows |
 | `GET` | `/api/neighbourhood?iri=<iri>` | Depth-1 nodes and edges |
-| `GET` | `/api/queries` | The six saved queries with parameter metadata |
+| `GET` | `/api/queries` | The six saved queries with parameter metadata and raw SPARQL template |
 | `GET` | `/api/cq/{name}?<params>` | A saved query, bound and executed |
 | `POST` | `/api/query` | Free-form SPARQL, read-only (`{"query": "…"}`) |
 | `GET` | `/api/quality?demo=false` | The SHACL report for the store's default graph |
@@ -119,6 +119,6 @@ Loading, empty, error, and long/high-volume states were exercised with synthetic
 
 Validation fixes included Career/Skills facet focus targets, Help menu viewport positioning at 320px and focus return to the Help summary when launching dialogs, sticky-header scroll padding for keyboard focus, a non-interactive absent-Wikidata facet, removal of duplicate hardcoded error-page Search returns on Entity/Compare, and a Compare loading reset when both IRIs clear. Only a pre-existing missing `/favicon.ico` request logs a 404.
 
-These results are expert browser/keyboard/accessibility-tree inspection, not a claim of WCAG 2.2 AA conformance. Real screen-reader testing, task-based usability testing, and tree testing were not performed; participant counts and pass criteria remain open. High-volume/long-content checks used synthetic intercepted data because the demo store is small. Headless viewport/device-scale emulation is not identical to browser zoom. Some pre-existing inline links, footer links, and controls (for example timeline links and the Quality demo checkbox) remain below 24 CSS px in one dimension; newly introduced disclosure summaries and Org toggle targets were raised to roughly 24px, but a full legacy target-size pass was not undertaken.
+These results are expert browser/keyboard/accessibility-tree inspection, not a claim of WCAG 2.2 AA conformance. Real screen-reader testing, task-based usability testing, and tree testing were not performed; participant counts and pass criteria remain open. High-volume/long-content checks used synthetic intercepted data because the demo store is small. Headless viewport/device-scale emulation is not identical to browser zoom. Some pre-existing inline links and controls (for example timeline links and the Quality demo checkbox) remain below 24 CSS px in one dimension; newly introduced disclosure summaries and Org toggle targets were raised to roughly 24px, but a full legacy target-size pass was not undertaken.
 
 Generative AI assisted in drafting this document, implementing the hierarchy changes, and running the browser-based validation.

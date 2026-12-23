@@ -1,16 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   adHocQuery,
-  displayName,
   isHrIri,
   queries,
-  savedQuery,
-  search,
   toApiError,
-  type ParamInfo,
   type QueryInfo,
   type QueryResult,
-  type SearchResult,
 } from "../api";
 import { ErrorState } from "../components/ErrorState";
 import { notify } from "../components/Toast";
@@ -89,18 +84,7 @@ function detectQueryKind(text: string): DetectedQueryKind {
 
 const ROW_LIMIT = 500;
 
-type ConsoleMode = "saved" | "adhoc";
 type SortState = { col: number; dir: "asc" | "desc" } | null;
-
-function initialValues(info: QueryInfo): Record<string, string> {
-  return Object.fromEntries(info.params.map((param) => [param.name, param.example]));
-}
-
-function inputType(param: ParamInfo): string {
-  if (param.type === "int") return "number";
-  if (param.type === "date") return "date";
-  return "text";
-}
 
 function escapeCsv(value: string | null): string {
   const text = value ?? "";
@@ -129,91 +113,6 @@ function shortLabel(val: string | null): string {
   return val;
 }
 
-function IriParamField({
-  param,
-  value,
-  onChange,
-}: {
-  param: ParamInfo;
-  value: string;
-  onChange: (next: string) => void;
-}) {
-  const [lookup, setLookup] = useState("");
-  const [matches, setMatches] = useState<SearchResult[]>([]);
-
-  useEffect(() => {
-    const text = lookup.trim();
-    if (!text) {
-      setMatches([]);
-      return;
-    }
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      search(text, 6)
-        .then((res) => {
-          if (!cancelled) setMatches(res.results);
-        })
-        .catch(() => {
-          if (!cancelled) setMatches([]);
-        });
-    }, 160);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [lookup]);
-
-  return (
-    <div className="iri-param-field">
-      <label htmlFor={`param-${param.name}`}>
-        {param.label}
-        {param.required ? "" : " (optional)"}
-      </label>
-      <input
-        id={`param-${param.name}`}
-        type="text"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder="https://example.org/hr#…"
-      />
-      <div className="iri-lookup-row">
-        <label htmlFor={`lookup-${param.name}`} className="sr-only">
-          Search entity by name for {param.label}
-        </label>
-        <input
-          id={`lookup-${param.name}`}
-          type="search"
-          className="iri-lookup-input"
-          value={lookup}
-          onChange={(event) => setLookup(event.target.value)}
-          placeholder="Or search by name to fill IRI…"
-          autoComplete="off"
-        />
-      </div>
-      {matches.length > 0 && (
-        <ul className="compare-dropdown">
-          {matches.map((row) => (
-            <li key={row.iri}>
-              <button
-                type="button"
-                className="modal-item"
-                onClick={() => {
-                  onChange(row.iri);
-                  setLookup("");
-                  setMatches([]);
-                }}
-              >
-                <span className="modal-item-label">{displayName(row)}</span>
-                <span className={`type-badge type-${row.type.toLowerCase()}`}>{row.type}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 function Cell({ value }: { value: string | null }) {
   if (value === null) return <td className="muted">—</td>;
   if (isHrIri(value)) {
@@ -227,53 +126,6 @@ function Cell({ value }: { value: string | null }) {
     );
   }
   return <td>{value}</td>;
-}
-
-function QueryPipelineVisual({ active = false }: { active?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 360 72"
-      className={`mini-flow-svg${active ? " mini-flow-active" : ""}`}
-      role="img"
-      aria-label="Read-only query flow: Browser to FastAPI read-only guard to Oxigraph /query"
-    >
-      <g className="flow-step" style={{ animationDelay: "0ms" }}>
-        <rect x="4" y="14" width="96" height="44" rx="4" className="flow-box" />
-        <text x="52" y="33" textAnchor="middle" className="flow-title">
-          Browser
-        </text>
-        <text x="52" y="48" textAnchor="middle" className="flow-sub">
-          SPARQL UI
-        </text>
-      </g>
-
-      <line x1="100" y1="36" x2="128" y2="36" className="flow-line flow-line-draw" />
-      <polygon points="128,32 135,36 128,40" className="flow-arrow" />
-
-      <g className="flow-step" style={{ animationDelay: "70ms" }}>
-        <rect x="135" y="14" width="102" height="44" rx="4" className="flow-box flow-box-accent" />
-        <text x="186" y="33" textAnchor="middle" className="flow-title">
-          FastAPI Guard
-        </text>
-        <text x="186" y="48" textAnchor="middle" className="flow-sub">
-          Read-only check
-        </text>
-      </g>
-
-      <line x1="237" y1="36" x2="262" y2="36" className="flow-line flow-line-draw" />
-      <polygon points="262,32 269,36 262,40" className="flow-arrow" />
-
-      <g className="flow-step" style={{ animationDelay: "140ms" }}>
-        <rect x="269" y="14" width="87" height="44" rx="4" className="flow-box" />
-        <text x="312" y="33" textAnchor="middle" className="flow-title">
-          Oxigraph
-        </text>
-        <text x="312" y="48" textAnchor="middle" className="flow-sub">
-          /query (30s)
-        </text>
-      </g>
-    </svg>
-  );
 }
 
 function Bindings({ result }: { result: Extract<QueryResult, { kind: "bindings" }> }) {
@@ -520,10 +372,8 @@ export function Console({
   initialQuery?: string | null;
   initialSparql?: string | null;
 }) {
-  const [mode, setMode] = useState<ConsoleMode>(() => (initialSparql ? "adhoc" : "saved"));
   const [catalogue, setCatalogue] = useState<QueryInfo[] | null>(null);
   const [selected, setSelected] = useState("");
-  const [values, setValues] = useState<Record<string, string>>({});
   const [sparql, setSparql] = useState(() => initialSparql || PREFIXES);
   const [history, setHistory] = useState<string[]>(() => readQueryHistory());
   const [result, setResult] = useState<QueryResult | null>(null);
@@ -536,7 +386,6 @@ export function Console({
 
   useEffect(() => {
     if (initialSparql) {
-      setMode("adhoc");
       setSparql(initialSparql);
     }
   }, [initialSparql]);
@@ -547,10 +396,14 @@ export function Console({
       .then((body) => {
         if (cancelled) return;
         setCatalogue(body.queries);
-        const target =
-          (initialQuery && body.queries.find((q) => q.name === initialQuery)) || body.queries[0];
-        setSelected(target?.name ?? "");
-        if (target) setValues(initialValues(target));
+        setError(null);
+        const target = initialQuery
+          ? body.queries.find((q) => q.name === initialQuery)
+          : undefined;
+        if (target) {
+          setSelected(target.name);
+          if (!initialSparql) setSparql(target.sparql);
+        }
       })
       .catch((exc: unknown) => {
         if (!cancelled) setError(toApiError(exc));
@@ -558,22 +411,11 @@ export function Console({
     return () => {
       cancelled = true;
     };
-  }, [initialQuery, reloadTick]);
+  }, [initialQuery, initialSparql, reloadTick]);
 
   if (error !== null && catalogue === null) {
     return (
       <article className="console-panel">
-        <div className="section-banner">
-          <div className="section-banner-copy">
-            <h2 className="section-banner-title">SPARQL Console</h2>
-            <p className="section-banner-sub">
-              Could not load the saved competency queries from the backend.
-            </p>
-          </div>
-          <div className="section-banner-visual">
-            <QueryPipelineVisual />
-          </div>
-        </div>
         <ErrorState
           status={error.status}
           title="Could not load the saved queries"
@@ -589,12 +431,14 @@ export function Console({
   }
 
   const options: QueryInfo[] = catalogue;
-  const info = options.find((query) => query.name === selected);
 
   function choose(name: string) {
     const next = options.find((query) => query.name === name);
     setSelected(name);
-    setValues(next ? initialValues(next) : {});
+    setError(null);
+    setResult(null);
+    setElapsedMs(null);
+    setSparql(next ? next.sparql : PREFIXES);
   }
 
   async function run(runner: () => Promise<QueryResult>) {
@@ -612,14 +456,6 @@ export function Console({
     } finally {
       setLoading(false);
     }
-  }
-
-  function runSaved() {
-    setError(null);
-    const params = Object.fromEntries(
-      Object.entries(values).filter(([, value]) => value.trim() !== ""),
-    );
-    void run(() => savedQuery(selected, params));
   }
 
   function runAdHoc() {
@@ -662,44 +498,10 @@ export function Console({
 
   return (
     <article className="console-panel">
-      <div className="section-banner">
-        <div className="section-banner-copy">
-          <h2 className="section-banner-title">SPARQL Console</h2>
-          <p className="section-banner-sub">
-            Execute the six curated HR competency queries or run read-only SELECT, ASK, CONSTRUCT,
-            and DESCRIBE queries directly against local Oxigraph.
-          </p>
-        </div>
-        <div className="section-banner-visual">
-          <QueryPipelineVisual active={loading} />
-        </div>
-      </div>
-
-      <div className="console-tabs" role="tablist" aria-label="Query mode">
-        <button
-          type="button"
-          role="tab"
-          className="console-tab"
-          aria-selected={mode === "saved"}
-          onClick={() => setMode("saved")}
-        >
-          Saved queries
-        </button>
-        <button
-          type="button"
-          role="tab"
-          className="console-tab"
-          aria-selected={mode === "adhoc"}
-          onClick={() => setMode("adhoc")}
-        >
-          Free-form SPARQL
-        </button>
-      </div>
-
-      {mode === "saved" ? (
-        <section key="mode-saved" className="card panel-enter console-query-panel">
+      <section className="card panel-enter console-query-panel">
+        <div className="console-query-picker">
           <label htmlFor="cq" className="console-query-label">
-            Saved query
+            Start from a saved query
           </label>
           <select
             id="cq"
@@ -707,59 +509,18 @@ export function Console({
             value={selected}
             onChange={(event) => choose(event.target.value)}
           >
+            <option value="">Choose a saved query…</option>
             {options.map((query) => (
               <option key={query.name} value={query.name}>
                 {query.label}
               </option>
             ))}
           </select>
-
-          {info !== undefined && info.params.length > 0 && (
-            <div className="params">
-              {info.params.map((param) =>
-                param.type === "iri" ? (
-                  <IriParamField
-                    key={param.name}
-                    param={param}
-                    value={values[param.name] ?? ""}
-                    onChange={(next) =>
-                      setValues((current) => ({ ...current, [param.name]: next }))
-                    }
-                  />
-                ) : (
-                  <div key={param.name}>
-                    <label htmlFor={`param-${param.name}`}>
-                      {param.label}
-                      {param.required ? "" : " (optional)"}
-                    </label>
-                    <input
-                      id={`param-${param.name}`}
-                      type={inputType(param)}
-                      value={values[param.name] ?? ""}
-                      onChange={(event) =>
-                        setValues((current) => ({ ...current, [param.name]: event.target.value }))
-                      }
-                    />
-                  </div>
-                ),
-              )}
-            </div>
-          )}
-
-          <div className="action-row">
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={runSaved}
-              disabled={loading || !selected}
-            >
-              {loading ? "Running…" : "Run saved query"}
-            </button>
-          </div>
-        </section>
-      ) : (
-        <section key="mode-adhoc" className="card panel-enter console-query-panel">
-          <h3 className="card-title">Free-form SPARQL</h3>
+          <p className="shortcut-hint">
+            Loads the raw CQ template into the editor; edit its VALUES line to change parameters.
+          </p>
+        </div>
+        <h3 className="card-title">Free-form SPARQL</h3>
           <label htmlFor="sparql" className="sr-only">
             SPARQL query
           </label>
@@ -914,8 +675,7 @@ export function Console({
               )}
             </div>
           </details>
-        </section>
-      )}
+      </section>
 
       {loading && (
         <p className="status" role="status">

@@ -467,25 +467,6 @@ export function App() {
         </div>
       </main>
 
-      <footer className="portal-footer">
-        <div className="portal-footer-inner">
-          <div className="portal-footer-meta">
-            <strong>Enterprise HR Knowledge Graph</strong>
-            <span className="mono">https://example.org/hr#</span>
-          </div>
-          <div className="portal-footer-links">
-            <a href="#/">Search</a>
-            <a href="#/directory">Directory</a>
-            <a href="#/overview">Graph overview</a>
-            <a href="#/console">SPARQL Console</a>
-            <a href="#/quality">SHACL Report</a>
-            <a href="/api/docs" target="_blank" rel="noreferrer">
-              OpenAPI Docs ↗
-            </a>
-          </div>
-        </div>
-      </footer>
-
       {showTopBtn && (
         <button
           type="button"
