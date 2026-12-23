@@ -8,7 +8,7 @@ Related: [project guide](../README.md) · [approved data-pipeline spec](SPEC-dat
 
 ## Objective
 
-Define the Enterprise HR Knowledge Graph schema (classes, properties, modelling conventions) as a single Turtle file that serves as the contract for the [data-pipeline module](SPEC-data-pipeline.md) and the future queries module.
+Define the Enterprise HR Knowledge Graph schema (classes, properties, modelling conventions) as a single Turtle file that serves as the contract for the [data-pipeline module](SPEC-data-pipeline.md) and the [queries module](SPEC-queries.md).
 
 **Direct users:** developers of `data-pipeline` (producing RDF that matches the schema) and of `queries` (writing SPARQL on top of the schema). **Indirect end users:** the HR team and managers who ask CQ1-CQ5.
 
@@ -108,7 +108,7 @@ No `hr:` term is added, so the term inventory, the CQ coverage table, and every 
 
 - Turtle (RDF 1.1), RDFS + minimal OWL vocabulary (`owl:Class`, `owl:ObjectProperty`, `owl:DatatypeProperty`, `owl:FunctionalProperty`)
 - Alignment targets referenced by IRI only: FOAF (`http://xmlns.com/foaf/0.1/`) and W3C ORG (`http://www.w3.org/ns/org#`)
-- Python 3.11+, `rdflib>=7.0`, `pytest>=8.0` (versions pinned in `requirements.txt` at implementation time)
+- Python 3.11+, `rdflib==7.6.0`, `pytest==9.2.0` (pinned in [`pyproject.toml`](../pyproject.toml) and [`requirements.txt`](../requirements.txt))
 - Placeholder namespace: `https://example.org/hr#` (prefix `hr:`)
 
 ## Commands

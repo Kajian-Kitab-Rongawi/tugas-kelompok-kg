@@ -37,7 +37,7 @@ Only the fetch and enrichment refresh commands touch the network, and only when 
 | web-app | `webapp/`, `frontend/` | The API and the browser application. |
 | enrichment | `enrichment/` | Links the three synthetic skills to Wikidata items with `owl:sameAs` and `rdfs:comment`, writing a second Turtle file. |
 
-The build order is ontology, data-pipeline, then queries, enrichment, shacl-validation, and web-app. The [capability map](../specs/CAPABILITY-MAP.md) records the dependencies, and each module has a spec in [`specs/`](../specs/).
+The build order is ontology → data-pipeline → queries, enrichment, and shacl-validation (in parallel) → web-app. The [capability map](../specs/CAPABILITY-MAP.md) records the dependencies, and each module has a spec in [`specs/`](../specs/).
 
 ## Design decisions
 
@@ -55,7 +55,7 @@ The decisions below are recorded in the specs and guides linked in the last colu
 
 ## What runs where
 
-The store, the backend, and the Vite dev server each run as a separate process on the developer's machine. Everything binds to loopback, because the store has no authentication.
+The store, the backend, and the Vite dev server each run as a separate process on the developer's machine. By default all three bind loopback, because the store has no authentication. `pnpm dev:network` opts into exposing only the Vite UI on `0.0.0.0`; the API and store stay on loopback and remote browsers reach `/api` through the Vite proxy (see the [web-app guide](web-app.md#development)).
 
 ```mermaid
 flowchart TD
@@ -66,7 +66,7 @@ flowchart TD
   C -->|"store empty, a graph exists<br/>(hr-enriched.ttl when current, else hr.ttl)"| D["replace_graph<br/>PUT /store?default"] --> E
   C -->|"store empty, no graph file"| M["prints the build commands"] --> E
   E["pnpm dev:services<br/>concurrently --kill-others"] --> F["uvicorn --reload<br/>:8000"]
-  E --> G["Vite<br/>:5173, proxies /api to :8000"]
+  E --> G["Vite<br/>:5173, proxies /api to :8000<br/>(pnpm dev:network binds 0.0.0.0)"]
 ```
 
 The single-origin build drops Vite. `pnpm build` writes the bundle into `webapp/static/`, and `python -m webapp` serves the API and the UI from `127.0.0.1:8000`. The backend mounts the static files after every `/api` route, so the UI cannot shadow an endpoint. The [deployment view](c4/README.md#local-development-deployment) shows the development layout.
@@ -75,7 +75,7 @@ The single-origin build drops Vite. `pnpm build` writes the bundle into `webapp/
 
 The entity page sends three kinds of request. The page calls `/api/entity` for the profile, the neighbourhood graph component calls `/api/neighbourhood` on its own, and the contextual CQ panel calls `/api/cq/{name}` (CQ4 for an employee, CQ2 for a company, CQ5 for a position). Each route validates the IRI against the HR namespace, binds or builds a query from a template, and sends it through the store client. The entity route runs six SELECT queries (seven for a skill, which also reads its `owl:sameAs` Wikidata link), the neighbourhood route runs two, and the saved CQ route hands parameters to the query binder. The neighbourhood keeps only HR-namespace nodes. The [request-flow diagram](c4/README.md#request-flow-entity-page) shows the steps.
 
-The Directory, Graph overview, and Org Chart views, plus Compare's position skill-gap lookup, send read-only ad-hoc SPARQL through `POST /api/query`. Search calls `/api/search` and `/api/queries`; Compare also runs CQ3 and CQ4 through `/api/cq/{name}`, and the Console uses `/api/queries` for its template picker and `POST /api/query` for the editor.
+The Directory, Graph overview, and Org Chart views, plus Compare's position skill-gap lookup, send read-only ad-hoc SPARQL through `POST /api/query`. Search calls `/api/search`. Compare also runs CQ3 and CQ4 through `/api/cq/{name}`, and the Console uses `/api/queries` for its template picker and `POST /api/query` for the editor.
 
 The data-quality page is the expensive one. `/api/quality` fetches the whole default graph through the Graph Store Protocol and runs pySHACL over it on a cache miss, which takes about 12 seconds on the current 19,000-triple graph. Successful reports are cached in-process for 60 seconds per `demo` flag; errors are not cached.
 
@@ -85,7 +85,7 @@ The data-quality page is the expensive one. `/api/quality` fetches the whole def
 - Every IRI that enters a query matches `^https://example\.org/hr#[A-Za-z0-9_.-]+$` and is serialised as a `URIRef`, never spliced in as raw text.
 - The demo violations in `shapes/demo-violations.ttl` are added to an in-memory copy of the graph. They never reach a file or the store.
 - Tests run without network, Docker, or Oxigraph. The web-app tests answer SPARQL with rdflib over a fictional fixture. The optional live checks need a running store and are skipped otherwise.
-- CI runs the ontology, pipeline, enrichment, queries, validation, and web-app suites plus the frontend typecheck/build job on every pull request and every push to `main`.
+- CI runs the ontology, pipeline, enrichment, queries, validation, and web-app suites plus the frontend typecheck/build job on every pull request and every push to `main`. It also runs [`scripts/check-docs.sh`](../scripts/check-docs.sh), which rejects tracked local-only files and broken relative Markdown links; the tracked-file guard is available as a pre-commit hook via `git config core.hooksPath .githooks`.
 
 ## Where to go next
 
@@ -93,4 +93,4 @@ The data-quality page is the expensive one. `/api/quality` fetches the whole def
 - To change a module, read its spec first, because the repository changes the spec before the code ([AGENTS.md](../AGENTS.md)).
 - To see every diagram, open the [C4 diagrams](c4/README.md). To change one, edit `architecture.dsl` and rerun `docs/c4/export.sh`.
 
-Generative AI assisted in drafting this document from the specs, the guides, and the source, and in refreshing it for the current web-app views.
+Generative AI assisted in drafting this document from the specs, the guides, and the source, and in refreshing it for the current web-app views and network dev server.

@@ -61,10 +61,10 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
                 enrichment -> wikidata "Refreshes cached skill attributes from" "explicit refresh only"
             }
 
-            web = container "HR Web Application" "Eight browser views: focused Search landing page, Directory, Graph overview, Org Chart, Entity profile (timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), Compare, a read-only SPARQL console with the six CQ queries, and a Data quality page." "FastAPI, React 19, Vite 8, TypeScript" {
+            web = container "HR Web Application" "Eight browser views: focused Search landing page, Directory, Graph overview, Org Chart, Entity profile (timeline, skills, reporting chain, neighbourhood graph, Wikidata badge), Compare, a read-only SPARQL console that loads the six saved CQ templates, and a Data quality page." "FastAPI, React 19, Vite 8, TypeScript" {
                 api = component "API Routes" "Exposes eight endpoints under /api, maps store failures to 503, 504, and 502, rejects update keywords in ad-hoc queries, caches quality reports for 60 s per demo flag, serializes SHACL validation, and mounts the built UI last so it cannot shadow an API route." "Python, FastAPI, uvicorn"
                 entityReads = component "Entity Reads" "Label search, entity detail, and the depth-1 neighbourhood. Every IRI is checked against the HR namespace before it reaches a query." "Python, SPARQL"
-                console = component "Query Console Service" "Typed parameter metadata for the six saved queries, the update-keyword guard, and classification of the store's answer by Content-Type." "Python"
+                console = component "Query Console Service" "Typed metadata and raw templates for the six saved queries, the update-keyword guard, and classification of the store's answer by Content-Type." "Python"
                 storeClient = component "Store Client" "The only code that opens a connection to Oxigraph: SPARQL over POST /query and a Graph Store GET. It never calls /update." "Python, urllib"
                 devStore = component "Dev Store Helper" "Waits for Oxigraph and loads the HR graph, preferring hr-enriched.ttl when current, when the default graph is empty or with --replace. Used by pnpm dev and pnpm store:load." "Python"
                 frontend = component "React Application" "Hash-routed single page with eight views, a deterministic SVG neighbourhood graph, pinned entities, and shareable console links; no router, no force layout, no CDN." "React 19, TypeScript, Vite"
@@ -90,7 +90,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
         developer -> hrkg.store "Explores the graph through the built-in Oxigraph UI in"
 
         local = deploymentEnvironment "Local development" {
-            workstation = deploymentNode "Developer workstation" "Runs everything on loopback; nothing is exposed to the network." "Linux, macOS, or Windows" {
+            workstation = deploymentNode "Developer workstation" "Runs everything on loopback by default; pnpm dev:network exposes only the Vite UI to the network." "Linux, macOS, or Windows" {
                 docker = deploymentNode "Docker Compose" "docker-compose.yml; pnpm store:up" "Docker" {
                     oxigraph = containerInstance hrkg.store
                     volume = infrastructureNode "oxigraph-data" "Keeps the store across restarts." "Docker named volume"
@@ -99,7 +99,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
                 python = deploymentNode "Python environment" "uv sync; 127.0.0.1:8000" "Python 3.11+, uvicorn" {
                     api = containerInstance hrkg.web
                 }
-                vite = deploymentNode "Vite dev server" "pnpm dev; localhost:5173; absent in the single-origin build" "Node 24, Vite 8" {
+                vite = deploymentNode "Vite dev server" "pnpm dev; localhost:5173 (0.0.0.0 with pnpm dev:network); absent in the single-origin build" "Node 24, Vite 8" {
                     proxy = infrastructureNode "Dev proxy" "Forwards /api to the backend on :8000." "Vite server.proxy"
                 }
                 vite.proxy -> python.api "Forwards /api to" "HTTP"
@@ -162,7 +162,7 @@ workspace "Enterprise HR Knowledge Graph" "C4 model of the HR knowledge graph: o
             autolayout lr
         }
 
-        deployment hrkg "Local development" "local-development" "Local development: three processes on loopback." {
+        deployment hrkg "Local development" "local-development" "Local development: three processes; the API and store stay on loopback, and pnpm dev:network exposes only the Vite dev server." {
             include *
             autolayout lr
         }

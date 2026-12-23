@@ -1,6 +1,6 @@
 # Spec Delta: Focused Search Home
 
-Status: **Approved by the user on 2026-12-21. Amended 2026-12-23:** CQ1–CQ5 template suggestions were removed from the landing page; see [amendment 2026-12-23](#amendment-2026-12-23).
+Status: **Approved by the user on 2026-12-21; implemented. Amended 2026-12-23:** CQ1–CQ5 template suggestions were removed from the landing page; see [amendment 2026-12-23](#amendment-2026-12-23).
 
 Related: [web-app spec](SPEC-web-app.md) · [queries spec](SPEC-queries.md) · [web-app guide](../docs/web-app.md).
 
@@ -33,8 +33,8 @@ Saved CQ1–CQ5 templates are discovered and loaded in the SPARQL console: its s
 
 ### Separate destinations
 
-- **Directory (`#/directory`, proposed):** move the existing entity-category browser here, preserving its category choices and current browse behavior.
-- **Graph overview (`#/overview`, proposed):** move graph statistics, composition, ontology diagram, top skills, and top employers here.
+- **Directory (`#/directory`):** move the existing entity-category browser here, preserving its category choices and current browse behavior.
+- **Graph overview (`#/overview`):** move graph statistics, composition, ontology diagram, top skills, and top employers here.
 - Keep Org Chart, Entity, Compare, SPARQL Console, and Data Quality routes and their behavior unchanged.
 - Provide consistent navigation to Search, Directory, Graph overview, Org Chart, SPARQL Console, and Data Quality. Mark the current destination and use the same labels and placement across pages.
 
@@ -97,7 +97,7 @@ frontend/src/App.tsx                → Hash routes and consistent global naviga
 frontend/src/pages/Console.tsx      → Saved-query picker and free-form editor
 ```
 
-The page names are proposed; implementation may use existing components or extract them where appropriate. Backend code, query files, and API schemas remain unchanged.
+The implemented pages are listed above; backend code, query files, and API schemas remain unchanged.
 
 ## Code Style
 
@@ -157,7 +157,7 @@ This expert-authored spec and its manual checks do not substitute for usability 
   - Keep offline tests and build behavior unchanged.
 - **Ask first:**
   - Adding dependencies, changing backend/API contracts, changing CQ definitions, removing existing features, or replacing the current design system.
-  - Changing the proposed route names or materially changing the global navigation model.
+  - Changing the route names or materially changing the global navigation model.
 - **Never:**
   - Auto-run a CQ solely because a user selected a saved query in the console.
   - Duplicate query definitions in the frontend or make existing features inaccessible.

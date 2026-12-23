@@ -24,7 +24,7 @@ Add a dependency in `pyproject.toml`, then run `uv sync` and regenerate the expo
 uv export --format requirements.txt --no-hashes -o requirements.txt
 ```
 
-`ci.yml` installs with `astral-sh/setup-uv` and runs `uv sync --frozen` and `uv run --frozen pytest`, so CI never changes the lock file.
+`ci.yml` installs with `astral-sh/setup-uv` and runs `uv sync --frozen` and `uv run --frozen pytest`, so CI never changes the lock file. The workflow also runs [`scripts/check-docs.sh`](../scripts/check-docs.sh), which rejects tracked files matched by `.gitignore` and broken relative Markdown links; the tracked-file guard runs locally as a pre-commit hook after `git config core.hooksPath .githooks`.
 
 ## Frontend workspace
 
@@ -83,7 +83,7 @@ CI runs Python 3.11 through the `python-version` input of `setup-uv`. A local `.
 
 ## Verification
 
-On 2026-12-22: `python -m pytest tests -q` reported 440 passed and 20 skipped on Python 3.13; `pnpm typecheck` and `pnpm build` passed. On 2026-12-15 the same suite reported 410 passed and 20 skipped on Python 3.13 and Python 3.11, and `actionlint .github/workflows/ci.yml` passed.
+On 2026-12-23: `python -m pytest tests -q` reported 441 passed and 20 skipped on Python 3.13; `pnpm typecheck` and `pnpm build` passed (37 modules, Node 24.12.0, pnpm 10.32.1), and `sh scripts/check-docs.sh` passed. On 2026-12-22 the same suite reported 440 passed and 20 skipped. On 2026-12-15 it reported 410 passed and 20 skipped on Python 3.13 and Python 3.11, and `actionlint .github/workflows/ci.yml` passed.
 
 ## AI usage
 

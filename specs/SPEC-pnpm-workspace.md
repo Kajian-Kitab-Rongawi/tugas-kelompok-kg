@@ -33,7 +33,7 @@ pnpm-lock.yaml          → Replaces frontend/package-lock.json (committed)
 frontend/package.json   → Keeps existing React/Vite/TypeScript dependencies unchanged
 webapp/dev_store.py     → Waits briefly for Oxigraph readiness; auto-loads the HR graph if empty (enriched graph preferred, see delta 2026-12-19)
 tests/webapp/test_dev_store.py → Offline tests for webapp.dev_store
-.gitignore              → Ignores `node_modules/` (root and workspace) instead of only /frontend/node_modules/
+.gitignore              → Ignores `node_modules/` (root and workspace), local env overrides, and local task/agent state
 ```
 
 `frontend/package-lock.json` is removed when `pnpm-lock.yaml` is generated.

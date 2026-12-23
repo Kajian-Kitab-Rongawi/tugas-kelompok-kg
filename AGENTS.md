@@ -43,7 +43,7 @@ Use the commands in each module spec. The environment is uv-managed: run `uv syn
 | Break work down | `planning-and-task-breakdown` |
 | Implement | `incremental-implementation`, `test-driven-development` |
 | Something fails | `debugging-and-error-recovery` |
-| Before committing | `code-review-and-quality`, `code-simplification`, plus the docs/generated-file freshness sweep in Project rules |
+| Before committing | `code-review-and-quality`, `code-simplification`, `docs-freshness-sweep` (the docs/generated-file sweep in Project rules) |
 | Commit | `git-workflow-and-versioning` |
 | Record a decision | `documentation-and-adrs` |
 
